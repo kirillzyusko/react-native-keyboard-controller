@@ -1,6 +1,17 @@
+import type { CustomKeyboardProps } from "../../types";
+
 /**
- * For now null is a fallback for web
+ * A fallback for web that renders nothing in place of the custom keyboard.
+ *
+ * @param _props - Component props, accepted for API parity with native platforms.
+ * @returns Always `null`.
+ * @example
+ * ```tsx
+ * <CustomKeyboard enabled>
+ *   <EmojiPicker />
+ * </CustomKeyboard>
+ * ```
  */
-const CustomKeyboard = () => null;
+const CustomKeyboard = (_props: CustomKeyboardProps) => null;
 
 export default CustomKeyboard;

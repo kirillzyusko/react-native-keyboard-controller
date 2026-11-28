@@ -9,6 +9,7 @@ import {
 import {
   CustomKeyboard,
   KeyboardAwareScrollView,
+  KeyboardGestureArea,
 } from "react-native-keyboard-controller";
 
 const EMOJIS = [
@@ -66,22 +67,30 @@ export default function CustomKeyboardExample() {
 
   return (
     <>
-      <KeyboardAwareScrollView
-        bottomOffset={24}
-        contentContainerStyle={styles.content}
+      <KeyboardGestureArea
+        interpolator="ios"
+        offset={24}
         style={styles.container}
+        testID="custom_keyboard.gesture"
       >
-        {FIELDS.map((field, index) => (
-          <TextInput
-            key={field}
-            placeholder={`Message ${index + 1} (custom keyboard)`}
-            placeholderTextColor="#5c5c5c"
-            style={styles.input}
-            value={values[field] ?? ""}
-            onFocus={() => setFocusedField(field)}
-          />
-        ))}
-      </KeyboardAwareScrollView>
+        <KeyboardAwareScrollView
+          bottomOffset={24}
+          contentContainerStyle={styles.content}
+          keyboardDismissMode="interactive"
+          style={styles.container}
+        >
+          {FIELDS.map((field, index) => (
+            <TextInput
+              key={field}
+              placeholder={`Message ${index + 1} (custom keyboard)`}
+              placeholderTextColor="#5c5c5c"
+              style={styles.input}
+              value={values[field] ?? ""}
+              onFocus={() => setFocusedField(field)}
+            />
+          ))}
+        </KeyboardAwareScrollView>
+      </KeyboardGestureArea>
       <CustomKeyboard enabled>
         <View style={styles.keyboard} testID="custom_keyboard.content">
           <View style={styles.emojiGrid}>
@@ -96,10 +105,7 @@ export default function CustomKeyboardExample() {
               </TouchableOpacity>
             ))}
           </View>
-          <TouchableOpacity
-            style={styles.backspace}
-            onPress={backspace}
-          >
+          <TouchableOpacity style={styles.backspace} onPress={backspace}>
             <Text style={styles.backspaceText}>⌫</Text>
           </TouchableOpacity>
         </View>

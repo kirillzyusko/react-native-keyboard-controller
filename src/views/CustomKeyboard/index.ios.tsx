@@ -8,7 +8,8 @@ import type { PropsWithChildren } from "react";
 
 /**
  * A component that replaces the system keyboard with its children whenever
- * a text input becomes focused. 
+ * a text input becomes focused.
+ *
  * @param props - Component props.
  * @returns A view component that renders in place of the system keyboard.
  * @example

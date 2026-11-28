@@ -432,6 +432,49 @@ class KeyboardAnimationCallback(
     context.keepShadowNodesInSync(eventPropagationView.id)
   }
 
+  fun dragSyntheticTransition(
+    height: Double,
+    totalHeight: Double,
+  ) {
+    syntheticAnimator?.cancel()
+    syntheticAnimator = null
+
+    if (!isTransitioning || !isKeyboardInteractive) {
+      isTransitioning = true
+      duration = -1
+      pendingStartEvent = null
+
+      context.emitEvent("KeyboardController::keyboardWillHide", getEventParams(0.0))
+      context.dispatchEvent(
+        eventPropagationView.id,
+        KeyboardTransitionEvent(
+          surfaceId,
+          eventPropagationView.id,
+          KeyboardTransitionEvent.Start,
+          0.0,
+          0.0,
+          duration,
+          viewTagFocused,
+        ),
+      )
+    }
+
+    prevKeyboardHeight = height
+    val progress = if (totalHeight == 0.0) 0.0 else height / totalHeight
+    context.dispatchEvent(
+      eventPropagationView.id,
+      KeyboardTransitionEvent(
+        surfaceId,
+        eventPropagationView.id,
+        KeyboardTransitionEvent.Move,
+        height,
+        progress,
+        duration,
+        viewTagFocused,
+      ),
+    )
+  }
+
   /**
    * Emits a full animated keyboard transition (will event + Start + per-frame Move + settled
    * state) that is not backed by a real IME animation. Used by custom keyboards (panels) to

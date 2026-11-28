@@ -4,7 +4,9 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.PixelFormat
+import android.os.Build
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewTreeObserver
@@ -13,9 +15,12 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.animation.DecelerateInterpolator
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import com.facebook.react.bridge.UiThreadUtil
 import com.facebook.react.config.ReactFeatureFlags
 import com.facebook.react.uimanager.JSTouchDispatcher
+import com.facebook.react.uimanager.PointerEvents
 import com.facebook.react.uimanager.StateWrapper
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.uimanager.UIManagerHelper
@@ -32,6 +37,23 @@ import java.lang.ref.WeakReference
 
 private val TAG = CustomKeyboardHostView::class.qualifiedName
 private const val TRANSITION_DURATION_MS = 250L
+private const val DISMISS_VELOCITY_PX_PER_SECOND = 1000f
+
+object CustomKeyboardRegistry {
+  private var host: WeakReference<CustomKeyboardHostView?> = WeakReference(null)
+
+  fun register(view: CustomKeyboardHostView) {
+    host = WeakReference(view)
+  }
+
+  fun unregister(view: CustomKeyboardHostView) {
+    if (host.get() === view) {
+      host = WeakReference(null)
+    }
+  }
+
+  fun get(): CustomKeyboardHostView? = host.get()
+}
 
 @SuppressLint("ViewConstructor")
 class CustomKeyboardHostView(
@@ -48,7 +70,10 @@ class CustomKeyboardHostView(
       field = value
 
       if (value) {
-        FocusedInputHolder.get()?.let { takeOver(it) }
+        val input = FocusedInputHolder.get()
+        if (input != null && input.isAttachedToWindow && input.isFocused) {
+          takeOver(input)
+        }
       } else {
         restoreSystemKeyboard()
       }
@@ -73,6 +98,48 @@ class CustomKeyboardHostView(
       }
     }
 
+  private val backKeyListener =
+    View.OnKeyListener { view, keyCode, event ->
+      if (keyCode == KeyEvent.KEYCODE_BACK && hostView.isAttached && !isHidingPanel) {
+        if (event.action == KeyEvent.ACTION_UP) {
+          view.clearFocus()
+        }
+        true
+      } else {
+        false
+      }
+    }
+
+  private val backInvokedCallback: OnBackInvokedCallback? =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      OnBackInvokedCallback {
+        val input = takenOverInput.get()
+        if (input != null && input.isFocused) {
+          input.clearFocus()
+        } else {
+          hidePanel()
+        }
+      }
+    } else {
+      null
+    }
+  private var isBackCallbackRegistered = false
+
+  private fun setBackInterception(enabled: Boolean) {
+    val callback = backInvokedCallback ?: return
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+      return
+    }
+    val dispatcher = reactContext.currentActivity?.onBackInvokedDispatcher ?: return
+    if (enabled && !isBackCallbackRegistered) {
+      dispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
+      isBackCallbackRegistered = true
+    } else if (!enabled && isBackCallbackRegistered) {
+      dispatcher.unregisterOnBackInvokedCallback(callback)
+      isBackCallbackRegistered = false
+    }
+  }
+
   private val contentLayoutListener =
     View.OnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
       if (bottom - top != oldBottom - oldTop) {
@@ -82,6 +149,8 @@ class CustomKeyboardHostView(
 
   init {
     hostView.eventDispatcher = dispatcher
+    hostView.onAttachedCallback = { onContentHeightMayHaveChanged() }
+    pointerEvents = PointerEvents.NONE
   }
 
   // region life cycles
@@ -89,6 +158,7 @@ class CustomKeyboardHostView(
     super.onAttachedToWindow()
 
     viewTreeObserver.addOnGlobalFocusChangeListener(focusListener)
+    CustomKeyboardRegistry.register(this)
   }
 
   override fun onDetachedFromWindow() {
@@ -96,6 +166,8 @@ class CustomKeyboardHostView(
 
     viewTreeObserver.removeOnGlobalFocusChangeListener(focusListener)
     restoreSystemKeyboard(showIme = false)
+    setBackInterception(false)
+    CustomKeyboardRegistry.unregister(this)
   }
 
   override fun addView(
@@ -134,27 +206,22 @@ class CustomKeyboardHostView(
     r: Int,
     b: Int,
   ) {
-
   }
-
 
   override fun addChildrenForAccessibility(outChildren: ArrayList<View>) {
-
   }
 
-
   override fun dispatchPopulateAccessibilityEvent(event: AccessibilityEvent): Boolean = false
-
-
 
   private fun takeOver(input: EditText) {
     val previousInput = takenOverInput.get()
     if (previousInput != null && previousInput !== input) {
       previousInput.showSoftInputOnFocus = true
+      previousInput.setOnKeyListener(null)
     }
 
-
     input.showSoftInputOnFocus = false
+    input.setOnKeyListener(backKeyListener)
     takenOverInput = WeakReference(input)
 
     suspendImeEvents(true)
@@ -167,6 +234,7 @@ class CustomKeyboardHostView(
     val input = takenOverInput.get()
     takenOverInput = WeakReference(null)
     input?.showSoftInputOnFocus = true
+    input?.setOnKeyListener(null)
 
     hidePanel {
       if (showIme && input != null && input.isFocused) {
@@ -179,6 +247,77 @@ class CustomKeyboardHostView(
     reactContext.currentActivity?.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
 
   private fun contentHeight(): Int = hostView.getChildAt(0)?.height ?: 0
+
+  // region interactive dismissal
+  private var isDraggingPanel = false
+
+  fun isPanelShown(): Boolean = hostView.isAttached && !isHidingPanel
+
+  fun currentPanelHeight(): Int = (contentHeight() - hostView.translationY).toInt().coerceAtLeast(0)
+
+  fun dragPanelBy(dy: Int) {
+    if (!isPanelShown()) {
+      return
+    }
+    val height = contentHeight().toFloat()
+    if (height <= 0f) {
+      return
+    }
+
+    val newTranslation = (hostView.translationY + dy).coerceIn(0f, height)
+    if (newTranslation == hostView.translationY && isDraggingPanel) {
+      return
+    }
+
+    isDraggingPanel = true
+    hostView.animate().cancel()
+    hostView.translationY = newTranslation
+    keyboardEventsCallback()?.dragSyntheticTransition(
+      (height - newTranslation).dp,
+      height.dp,
+    )
+  }
+
+  fun releasePanelDrag(velocityY: Float) {
+    if (!isDraggingPanel || !isPanelShown()) {
+      isDraggingPanel = false
+      return
+    }
+    isDraggingPanel = false
+
+    val height = contentHeight().toFloat()
+    val translation = hostView.translationY
+    if (height <= 0f || translation <= 0f) {
+      keyboardEventsCallback()?.syncKeyboardPosition(height.dp, true)
+      return
+    }
+
+    val shouldDismiss =
+      velocityY > DISMISS_VELOCITY_PX_PER_SECOND ||
+        (velocityY > -DISMISS_VELOCITY_PX_PER_SECOND && translation > height / 2)
+
+    if (shouldDismiss) {
+      val input = takenOverInput.get()
+      if (input != null && input.isFocused) {
+        input.clearFocus()
+      } else {
+        hidePanel()
+      }
+    } else {
+      hostView
+        .animate()
+        .translationY(0f)
+        .setDuration(TRANSITION_DURATION_MS)
+        .setInterpolator(DecelerateInterpolator())
+        .start()
+      keyboardEventsCallback()?.animateSyntheticTransition(
+        height.dp,
+        true,
+        TRANSITION_DURATION_MS.toInt(),
+      )
+    }
+  }
+  // endregion
 
   private fun onContentHeightMayHaveChanged() {
     if (hostView.isAttached) {
@@ -202,7 +341,9 @@ class CustomKeyboardHostView(
   }
 
   private fun showPanel() {
+    setBackInterception(true)
     if (hostView.isAttached) {
+      onContentHeightMayHaveChanged()
       if (isHidingPanel) {
         isHidingPanel = false
         hostView.animate().cancel()
@@ -250,6 +391,7 @@ class CustomKeyboardHostView(
   }
 
   private fun hidePanel(onHidden: (() -> Unit)? = null) {
+    setBackInterception(false)
     if (!hostView.isAttached) {
       onHidden?.invoke()
       return
@@ -301,6 +443,7 @@ class CustomKeyboardRootViewGroup(
   internal var eventDispatcher: EventDispatcher? = null
   internal var stateWrapper: StateWrapper? = null
   internal var isAttached = false
+  internal var onAttachedCallback: (() -> Unit)? = null
 
   init {
     if (ReactFeatureFlags.dispatchPointerEvents) {
@@ -312,6 +455,7 @@ class CustomKeyboardRootViewGroup(
     super.onAttachedToWindow()
     isAttached = true
     setBackgroundColor(reactContext.getInputMethodColor())
+    onAttachedCallback?.invoke()
   }
 
   override fun onDetachedFromWindow() {
@@ -371,7 +515,6 @@ class CustomKeyboardRootViewGroup(
 
   override fun requestDisallowInterceptTouchEvent(disallowIntercept: Boolean) {
   }
-
 
   override fun onChildStartedNativeGesture(
     childView: View?,

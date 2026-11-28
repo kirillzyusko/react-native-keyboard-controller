@@ -1,5 +1,5 @@
 import React from "react";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { RCTCustomKeyboardView } from "../../bindings";
 
@@ -8,7 +8,8 @@ import type { PropsWithChildren } from "react";
 
 /**
  * A component that replaces the system keyboard with its children whenever
- * a text input becomes focused. 
+ * a text input becomes focused.
+ *
  * @param props - Component props.
  * @returns A view component that renders in place of the system keyboard.
  * @example
@@ -23,9 +24,17 @@ const CustomKeyboard = (props: PropsWithChildren<CustomKeyboardProps>) => {
 
   return (
     <RCTCustomKeyboardView enabled={enabled}>
-      <View collapsable={false}>{children}</View>
+      <View collapsable={false} style={styles.absolute}>
+        {children}
+      </View>
     </RCTCustomKeyboardView>
   );
 };
+
+const styles = StyleSheet.create({
+  absolute: {
+    position: "absolute",
+  },
+});
 
 export default CustomKeyboard;
