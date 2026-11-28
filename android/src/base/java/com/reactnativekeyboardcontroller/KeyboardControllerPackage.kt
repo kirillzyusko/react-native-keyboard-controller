@@ -8,6 +8,7 @@ import com.facebook.react.module.model.ReactModuleInfo
 import com.facebook.react.module.model.ReactModuleInfoProvider
 import com.facebook.react.uimanager.ViewManager
 import com.reactnativekeyboardcontroller.managers.ClippingScrollViewDecoratorViewManagerImpl
+import com.reactnativekeyboardcontroller.managers.CustomKeyboardViewManagerImpl
 import com.reactnativekeyboardcontroller.managers.KeyboardBackgroundViewManagerImpl
 import com.reactnativekeyboardcontroller.managers.KeyboardControllerViewManagerImpl
 import com.reactnativekeyboardcontroller.managers.KeyboardGestureAreaViewManagerImpl
@@ -79,6 +80,7 @@ class KeyboardControllerPackage :
         KeyboardControllerViewManagerImpl.NAME to ::KeyboardControllerViewManager,
         KeyboardGestureAreaViewManagerImpl.NAME to ::KeyboardGestureAreaViewManager,
         OverKeyboardViewManagerImpl.NAME to ::OverKeyboardViewManager,
+        CustomKeyboardViewManagerImpl.NAME to ::CustomKeyboardViewManager,
         KeyboardBackgroundViewManagerImpl.NAME to ::KeyboardBackgroundViewManager,
         ClippingScrollViewDecoratorViewManagerImpl.NAME to ::ClippingScrollViewDecoratorViewManager,
         KeyboardToolbarGroupViewManagerImpl.NAME to ::KeyboardToolbarGroupViewManager,

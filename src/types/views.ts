@@ -51,6 +51,10 @@ export type KeyboardExtenderProps = PropsWithChildren<{
   /** Removes the keyboard-styled background (the glass capsule on iOS 26+) so the content draws its own surface. Default is `false`. */
   transparent?: boolean;
 }>;
+export type CustomKeyboardProps = PropsWithChildren<{
+  /** Controls whether this `CustomKeyboard` instance should replace the system keyboard. Default is `true`. */
+  enabled?: boolean;
+}>;
 export type KeyboardToolbarGroupViewProps = PropsWithChildren<ViewProps>;
 export type ClippingScrollViewProps = PropsWithChildren<
   ViewProps & {

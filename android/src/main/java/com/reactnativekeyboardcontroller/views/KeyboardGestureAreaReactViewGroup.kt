@@ -16,6 +16,7 @@ import com.reactnativekeyboardcontroller.interactive.KeyboardAnimationController
 import com.reactnativekeyboardcontroller.interactive.interpolators.Interpolator
 import com.reactnativekeyboardcontroller.interactive.interpolators.IosInterpolator
 import com.reactnativekeyboardcontroller.interactive.interpolators.LinearInterpolator
+import com.reactnativekeyboardcontroller.views.customkeyboard.CustomKeyboardRegistry
 import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
 
@@ -120,6 +121,28 @@ class KeyboardGestureAreaReactViewGroup(
     }
 
     if (isHandling) {
+      val customKeyboard = CustomKeyboardRegistry.get()
+      if (customKeyboard?.isPanelShown() == true) {
+        if (scrollKeyboardOffScreenWhenVisible) {
+          val moveBy =
+            this.interpolator.interpolate(
+              dy.roundToInt(),
+              this.getWindowHeight() - event.rawY.toInt(),
+              customKeyboard.currentPanelHeight(),
+              offset,
+            )
+
+          if (moveBy != 0) {
+            customKeyboard.dragPanelBy(moveBy)
+          }
+        }
+
+        lastTouchY = event.y
+        lastTouchX = event.x
+        lastWindowY = bounds.top
+        return
+      }
+
       if (controller.isInsetAnimationInProgress()) {
         if (keyboardHeight == 0) {
           this.keyboardHeight = controller.getCurrentKeyboardHeight()
@@ -168,6 +191,15 @@ class KeyboardGestureAreaReactViewGroup(
 
   private fun onActionUp(event: MotionEvent) {
     velocityTracker?.addMovement(event)
+
+    val customKeyboard = CustomKeyboardRegistry.get()
+    if (customKeyboard?.isPanelShown() == true) {
+      velocityTracker?.computeCurrentVelocity(1000)
+      customKeyboard.releasePanelDrag(velocityTracker?.yVelocity ?: 0f)
+      reset()
+      return
+    }
+
     velocityTracker?.computeCurrentVelocity(VELOCITY_UNITS)
 
     val velocityY = velocityTracker?.yVelocity
@@ -189,6 +221,7 @@ class KeyboardGestureAreaReactViewGroup(
   }
 
   private fun onActionCancel() {
+    CustomKeyboardRegistry.get()?.releasePanelDrag(0f)
     // If we received a ACTION_CANCEL event, cancel any current WindowInsetsAnimation
     controller.cancel()
     // Reset our touch handling state
@@ -223,9 +256,11 @@ class KeyboardGestureAreaReactViewGroup(
     // If the user is scroll up, return true if scrollImeOnScreenWhenNotVisible is true, and
     // the IME is not currently visible
     dy < 0 -> !imeVisible && scrollKeyboardOnScreenWhenNotVisible
+
     // If the user is scroll down, start the request if scrollImeOffScreenWhenVisible is true,
     // and the IME is currently visible
     dy > 0 -> imeVisible && scrollKeyboardOffScreenWhenVisible
+
     // Otherwise, return false
     else -> false
   }
