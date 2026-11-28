@@ -21,8 +21,8 @@ const mockInterpolateFn = (
 ): number => {
   "worklet";
 
-  if (input[1] === 0) {
-    return 0;
+  if (input[1] === input[0]) {
+    return output[0];
   }
 
   const progress = (value - input[0]) / (input[1] - input[0]);
@@ -36,13 +36,21 @@ const mockState = () => require("./testUtils");
 // jest.mock registrations
 // ---------------------------------------------------------------------------
 
-jest.mock("react-native-reanimated", () => ({
-  ...require("react-native-reanimated/mock"),
-  scrollTo: (...args: unknown[]) => mockState().mockScrollTo(...args),
-  interpolate: mockInterpolateFn,
-  clamp: (value: number, min: number, max: number) =>
-    Math.min(Math.max(value, min), max),
-}));
+jest.mock("react-native-reanimated", () => {
+  const reanimatedMock = require("react-native-reanimated/mock");
+  const { useState } = require("react");
+
+  return {
+    ...reanimatedMock,
+    // The stock mock creates a new shared value on every render.
+    useSharedValue: (init: unknown) =>
+      useState(() => reanimatedMock.useSharedValue(init))[0],
+    scrollTo: (...args: unknown[]) => mockState().mockScrollTo(...args),
+    interpolate: mockInterpolateFn,
+    clamp: (value: number, min: number, max: number) =>
+      Math.min(Math.max(value, min), max),
+  };
+});
 
 jest.mock("../useSmoothKeyboardHandler", () => ({
   useSmoothKeyboardHandler: jest.fn(
@@ -85,12 +93,6 @@ jest.mock("../../hooks/useCombinedRef", () => ({
 
 jest.mock("../../../utils/findNodeHandle", () => ({
   findNodeHandle: jest.fn(() => MOCK_SV),
-}));
-
-jest.mock("../../../bindings", () => ({
-  KeyboardControllerNative: {
-    viewPositionInWindow: jest.fn().mockResolvedValue({ y: 0 }),
-  },
 }));
 
 jest.mock("../../ScrollViewWithBottomPadding", () => {

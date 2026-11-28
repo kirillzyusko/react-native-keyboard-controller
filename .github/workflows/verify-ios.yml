@@ -7,12 +7,18 @@ on:
     paths:
       - ".github/workflows/verify-ios.yml"
       - "ios/**"
+      - "example/.ruby-version"
   pull_request:
     branches:
       - main
     paths:
       - ".github/workflows/verify-ios.yml"
       - "ios/**"
+      - "example/.ruby-version"
+
+concurrency:
+  group: verify-ios-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   swift-lint:
@@ -27,7 +33,7 @@ jobs:
         env:
           WORKING_DIRECTORY: ios
   format:
-    runs-on: macOS-14
+    runs-on: macOS-15
     name: 📚 Swift Format
     defaults:
       run:
@@ -44,7 +50,7 @@ jobs:
       - name: Verify that the formatted code hasn't been changed
         run: git diff --exit-code HEAD
   objc-lint:
-    runs-on: macOS-14
+    runs-on: macOS-15
     name: 🔎 ObjC Lint
     steps:
       - uses: actions/checkout@v4
@@ -68,6 +74,11 @@ jobs:
           xcode-version: "16.4"
       - name: List all available simulators
         run: xcrun simctl list
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          working-directory: example
 
       - name: Install xcpretty
         run: gem install xcpretty

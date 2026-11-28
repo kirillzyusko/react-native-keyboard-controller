@@ -1,13 +1,9 @@
 import React, { forwardRef, useCallback, useMemo } from "react";
 import { StyleSheet } from "react-native";
-import {
-  makeMutable,
-  useAnimatedRef,
-  useAnimatedStyle,
-  useDerivedValue,
-} from "react-native-reanimated";
+import { makeMutable, useAnimatedRef } from "react-native-reanimated";
 import Reanimated from "react-native-reanimated";
 
+import { useAnimatedStyle, useDerivedValue } from "../../reanimated";
 import useCombinedRef from "../hooks/useCombinedRef";
 import ScrollViewWithBottomPadding from "../ScrollViewWithBottomPadding";
 
@@ -16,16 +12,19 @@ import { useEndVisible } from "./useEndVisible";
 import { useExtraContentPadding } from "./useExtraContentPadding";
 import { useFrozenPadding } from "./useFrozenPadding";
 
-import type { KeyboardChatScrollViewProps } from "./types";
+import type {
+  KeyboardChatScrollViewProps,
+  KeyboardChatScrollViewRef,
+} from "./types";
 import type { LayoutChangeEvent } from "react-native";
 
 const ZERO_CONTENT_PADDING = makeMutable(0);
 const ZERO_BLANK_SPACE = makeMutable(0);
 
-const KeyboardChatScrollView = forwardRef<
-  Reanimated.ScrollView,
-  React.PropsWithChildren<KeyboardChatScrollViewProps>
->(
+const KeyboardChatScrollView: React.ForwardRefExoticComponent<
+  React.PropsWithChildren<KeyboardChatScrollViewProps> &
+    React.RefAttributes<KeyboardChatScrollViewRef>
+> = forwardRef<KeyboardChatScrollViewRef, KeyboardChatScrollViewProps>(
   (
     {
       children,
@@ -65,6 +64,7 @@ const KeyboardChatScrollView = forwardRef<
       offset,
       blankSpace,
       extraContentPadding,
+      initialContentOffsetY: rest.contentOffset?.y,
     });
 
     useExtraContentPadding({

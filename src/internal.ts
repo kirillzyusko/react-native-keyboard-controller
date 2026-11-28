@@ -12,8 +12,10 @@ type WorkletHandler = {
   unregisterFromEvents: (viewTag: number) => void;
 };
 
-type WorkletHandlerOrWorkletHandlerObject =
-  | WorkletHandler
+type WorkletHandlerContainer =
+  | {
+      current: WorkletHandler;
+    }
   | {
       workletEventHandler: WorkletHandler;
     };
@@ -35,9 +37,14 @@ export function useEventHandlerRegistration(
   viewTagRef: React.MutableRefObject<ComponentOrHandle>,
 ) {
   const onRegisterHandler = (handler: EventHandlerProcessed<never, never>) => {
-    const currentHandler =
-      handler as unknown as WorkletHandlerOrWorkletHandlerObject;
+    const currentHandler = handler as unknown as WorkletHandlerContainer;
+    let registeredViewTag: number | null = null;
+    let isRegistrationCancelled = false;
     const attachWorkletHandlers = () => {
+      if (isRegistrationCancelled) {
+        return;
+      }
+
       const viewTag = findNodeHandle(viewTagRef.current);
 
       if (__DEV__ && !viewTag) {
@@ -50,8 +57,10 @@ export function useEventHandlerRegistration(
         if ("workletEventHandler" in currentHandler) {
           currentHandler.workletEventHandler.registerForEvents(viewTag);
         } else {
-          currentHandler.registerForEvents(viewTag);
+          currentHandler.current.registerForEvents(viewTag);
         }
+
+        registeredViewTag = viewTag;
       }
     };
 
@@ -63,13 +72,15 @@ export function useEventHandlerRegistration(
     }
 
     return () => {
-      const viewTag = findNodeHandle(viewTagRef.current);
+      isRegistrationCancelled = true;
 
-      if (viewTag) {
+      if (registeredViewTag) {
         if ("workletEventHandler" in currentHandler) {
-          currentHandler.workletEventHandler.unregisterFromEvents(viewTag);
+          currentHandler.workletEventHandler.unregisterFromEvents(
+            registeredViewTag,
+          );
         } else {
-          currentHandler.unregisterFromEvents(viewTag);
+          currentHandler.current.unregisterFromEvents(registeredViewTag);
         }
       }
     };

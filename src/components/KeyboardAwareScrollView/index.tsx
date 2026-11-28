@@ -10,19 +10,20 @@ import Reanimated, {
   interpolate,
   runOnUI,
   scrollTo,
-  useAnimatedReaction,
   useAnimatedRef,
-  useAnimatedStyle,
-  useDerivedValue,
   useSharedValue,
 } from "react-native-reanimated";
 
-import { KeyboardControllerNative } from "../../bindings";
 import {
   useFocusedInputHandler,
   useReanimatedFocusedInput,
   useWindowDimensions,
 } from "../../hooks";
+import {
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useDerivedValue,
+} from "../../reanimated";
 import { findNodeHandle } from "../../utils/findNodeHandle";
 import useCombinedRef from "../hooks/useCombinedRef";
 import useScrollState from "../hooks/useScrollState";
@@ -125,6 +126,7 @@ const KeyboardAwareScrollView = forwardRef<
     const currentKeyboardFrameHeight = useSharedValue(0);
     const keyboardHeight = useSharedValue(0);
     const keyboardWillAppear = useSharedValue(false);
+    const keyboardWillHide = useSharedValue(false);
     const tag = useSharedValue(-1);
     const initialKeyboardSize = useSharedValue(0);
     const scrollBeforeKeyboardMovement = useSharedValue(0);
@@ -135,32 +137,24 @@ const KeyboardAwareScrollView = forwardRef<
     const ghostViewSpace = useSharedValue(-1);
     const pendingSelectionForFocus = useSharedValue(false);
     const selectionUpdatedSinceHide = useSharedValue(false);
-    const scrollViewPageY = useSharedValue(0);
 
     const { height } = useWindowDimensions();
 
+    const syncScrollViewTarget = useCallback(() => {
+      // eslint-disable-next-line react-compiler/react-compiler
+      scrollViewTarget.value = findNodeHandle(scrollViewAnimatedRef.current);
+    }, []);
     const onScrollViewLayout = useCallback(
-      async (e: LayoutChangeEvent) => {
-        const handle = findNodeHandle(scrollViewAnimatedRef.current);
-
-        scrollViewTarget.value = handle;
-
+      (e: LayoutChangeEvent) => {
+        syncScrollViewTarget();
         onLayout?.(e);
-
-        if (handle !== null) {
-          try {
-            const { y } = await KeyboardControllerNative.viewPositionInWindow(
-              handle,
-            );
-
-            scrollViewPageY.value = y;
-          } catch {
-            // ignore
-          }
-        }
       },
-      [onLayout],
+      [onLayout, syncScrollViewTarget],
     );
+
+    useEffect(() => {
+      syncScrollViewTarget();
+    }, [syncScrollViewTarget]);
 
     /**
      * Function that will scroll a ScrollView as keyboard gets moving.
@@ -205,7 +199,9 @@ const KeyboardAwareScrollView = forwardRef<
           return interpolatedScrollTo;
         }
 
-        if (point < scrollViewPageY.value) {
+        const contentY = layout.value?.layout.contentY || 0;
+
+        if (contentY + inputHeight < scrollPosition.value) {
           const positionOnScreen = visibleRect - bottomOffset;
           const topOfScreen = scrollPosition.value + point;
 
@@ -234,7 +230,12 @@ const KeyboardAwareScrollView = forwardRef<
         // insets mode: `ScrollViewWithBottomPadding` extends scrollable area without
         // changing layout, so when the keyboard hides and we're at the end of the
         // ScrollView we must manually scroll back.
-        if (!keyboardWillAppear.value && ghostViewSpace.value > 0) {
+        if (
+          enabled &&
+          keyboardWillHide.value &&
+          keyboardHeight.value > 0 &&
+          ghostViewSpace.value > 0
+        ) {
           scrollTo(
             scrollViewAnimatedRef,
             0,
@@ -252,7 +253,7 @@ const KeyboardAwareScrollView = forwardRef<
 
         return false;
       },
-      [mode],
+      [enabled, mode],
     );
     const performScrollWithPositionRestoration = useCallback(
       (newPosition: number) => {
@@ -260,7 +261,6 @@ const KeyboardAwareScrollView = forwardRef<
 
         const prevScroll = scrollPosition.value;
 
-        // eslint-disable-next-line react-compiler/react-compiler
         scrollPosition.value = newPosition;
         maybeScroll(keyboardHeight.value, true);
         scrollPosition.value = prevScroll;
@@ -287,7 +287,7 @@ const KeyboardAwareScrollView = forwardRef<
 
       const customHeight = lastSelection.value?.selection.end.y;
 
-      if (!input.value?.layout || !customHeight) {
+      if (!input.value?.layout || customHeight === undefined) {
         return false;
       }
 
@@ -388,8 +388,8 @@ const KeyboardAwareScrollView = forwardRef<
             keyboardHeight.value !== e.height && e.height > 0;
 
           keyboardWillAppear.value = e.height > 0 && keyboardHeight.value === 0;
+          keyboardWillHide.value = e.height === 0;
 
-          const keyboardWillHide = e.height === 0;
           const focusWasChanged =
             (tag.value !== e.target && e.target !== -1) ||
             keyboardWillChangeSize;
@@ -398,7 +398,7 @@ const KeyboardAwareScrollView = forwardRef<
             initialKeyboardSize.value = keyboardHeight.value;
           }
 
-          if (keyboardWillHide) {
+          if (keyboardWillHide.value) {
             // on back transition need to interpolate as [0, keyboardHeight]
             initialKeyboardSize.value = 0;
             scrollPosition.value = scrollBeforeKeyboardMovement.value;
@@ -475,6 +475,13 @@ const KeyboardAwareScrollView = forwardRef<
         },
         onMove: (e) => {
           "worklet";
+
+          if (
+            pendingSelectionForFocus.value &&
+            lastSelection.value?.target !== tag.value
+          ) {
+            return;
+          }
 
           if (removeGhostPadding(e.height)) {
             return;
@@ -581,8 +588,9 @@ const KeyboardAwareScrollView = forwardRef<
     );
 
     const padding = useDerivedValue(
-      () => (enabled ? currentKeyboardFrameHeight.value : 0),
-      [enabled],
+      () =>
+        enabled && mode === "insets" ? currentKeyboardFrameHeight.value : 0,
+      [enabled, mode],
     );
     // layout mode only: a spacer view whose paddingBottom grows with the keyboard.
     // The `+ 1` ensures the scroll view never reaches its absolute end during animation,
@@ -596,20 +604,6 @@ const KeyboardAwareScrollView = forwardRef<
       [enabled, mode],
     );
 
-    if (mode === "layout") {
-      return (
-        <ScrollViewComponent
-          ref={onRef}
-          {...rest}
-          scrollEventThrottle={16}
-          onLayout={onScrollViewLayout}
-        >
-          {children}
-          {enabled && <Reanimated.View style={layoutSpacerStyle} />}
-        </ScrollViewComponent>
-      );
-    }
-
     return (
       <ScrollViewWithBottomPadding
         ref={onRef}
@@ -620,6 +614,9 @@ const KeyboardAwareScrollView = forwardRef<
         onLayout={onScrollViewLayout}
       >
         {children}
+        {enabled && mode === "layout" && (
+          <Reanimated.View style={layoutSpacerStyle} />
+        )}
       </ScrollViewWithBottomPadding>
     );
   },

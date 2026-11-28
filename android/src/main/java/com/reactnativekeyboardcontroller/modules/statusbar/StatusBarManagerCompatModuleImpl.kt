@@ -31,7 +31,10 @@ class StatusBarManagerCompatModuleImpl(
   fun setHidden(hidden: Boolean) {
     UiThreadUtil.runOnUiThread {
       if (hidden) {
-        getController()?.hide(WindowInsetsCompat.Type.statusBars())
+        getController()?.run {
+          systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+          hide(WindowInsetsCompat.Type.statusBars())
+        }
       } else {
         getController()?.show(WindowInsetsCompat.Type.statusBars())
       }
@@ -82,16 +85,20 @@ class StatusBarManagerCompatModuleImpl(
   }
 
   fun setTranslucent(translucent: Boolean) {
-    if (!isEnabled()) {
-      return original.setTranslucent(translucent)
-    }
-
-    if (BuildConfig.IS_EDGE_TO_EDGE_ENABLED) {
-      Logger.w(TAG, "StatusBarModule: Ignored status bar change, current activity is edge-to-edge.")
-      return
-    }
-
+    // `<StatusBar />` can call this method before `KeyboardProvider` is mounted, so its state is checked
+    // on the UI thread. Otherwise the original implementation replaces the insets listener of
+    // `KeyboardProvider` with the one that removes the top inset for the whole view hierarchy.
     UiThreadUtil.runOnUiThread {
+      if (!isEnabled()) {
+        original.setTranslucent(translucent)
+        return@runOnUiThread
+      }
+
+      if (BuildConfig.IS_EDGE_TO_EDGE_ENABLED) {
+        Logger.w(TAG, "StatusBarModule: Ignored status bar change, current activity is edge-to-edge.")
+        return@runOnUiThread
+      }
+
       view()?.forceStatusBarTranslucent(translucent)
     }
   }

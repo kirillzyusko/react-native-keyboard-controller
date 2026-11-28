@@ -3,6 +3,7 @@ import { expect } from "detox";
 
 import { waitForElementById } from "../awaitable";
 import { getDevicePreference } from "../env/devicePreferences";
+import { expectElementAboveKeyboard, getKeyboardTop } from "../keyboard";
 
 const TIMEOUT_FOR_LONG_OPERATIONS = 30000;
 
@@ -114,7 +115,8 @@ export const switchToEmojiKeyboard = async () => {
 
     await uiDevice.click(emojiButtonCoordinates.x, emojiButtonCoordinates.y);
   } else {
-    await device.tap(emojiButtonCoordinates);
+    // iOS exposes a hidden duplicate after the active Emoji button.
+    await element(by.label("Emoji")).atIndex(0).tap();
   }
 };
 
@@ -137,7 +139,7 @@ export const scrollDownUntilElementIsVisible = async (
   await waitFor(element(by.id(elementId)))
     .toBeVisible()
     .whileElement(by.id(scrollViewId))
-    .scroll(100, "down", x, y);
+    .scroll(200, "down", x, y);
 };
 
 export const scrollUpUntilElementIsBarelyVisible = async (
@@ -145,6 +147,7 @@ export const scrollUpUntilElementIsBarelyVisible = async (
   elementId: string,
 ): Promise<void> => {
   const distanceToScroll = device.getPlatform() === "ios" ? 80 : 50;
+  const keyboardTop = getKeyboardTop();
 
   for (;;) {
     await element(by.id(scrollViewId)).scroll(
@@ -159,7 +162,7 @@ export const scrollUpUntilElementIsBarelyVisible = async (
       if (device.getPlatform() === "ios") {
         await expect(element(by.id(elementId))).toBeVisible();
       } else {
-        // on Android visible is always true
+        await expectElementAboveKeyboard(elementId, keyboardTop);
         await element(by.id(elementId)).tap({ x: 0, y: 25 });
       }
     } catch (e) {

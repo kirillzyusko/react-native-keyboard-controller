@@ -6,6 +6,14 @@ import type {
   NativeEvent,
 } from "./types";
 
+export {
+  useAnimatedProps,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useDerivedValue,
+  useHandler,
+} from "react-native-reanimated";
+
 const NOOP = () => () => {};
 
 export const useAnimatedKeyboardHandler: KeyboardHandlerHook<

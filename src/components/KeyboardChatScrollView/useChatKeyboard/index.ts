@@ -1,7 +1,9 @@
-import { scrollTo, useSharedValue } from "react-native-reanimated";
+import { useCallback } from "react";
+import { useSharedValue } from "react-native-reanimated";
 
 import { useKeyboardHandler } from "../../../hooks";
 import useScrollState from "../../hooks/useScrollState";
+import { safeScrollTo } from "../../utils/safeScrollTo";
 
 import {
   clampedScrollTarget,
@@ -57,25 +59,25 @@ function useChatKeyboard(
     onLayout,
     onContentSizeChange,
   } = useScrollState(scrollViewRef);
-  const clampScrollIfNeeded = (
-    effective: number,
-    totalPaddingForMaxScroll?: number,
-  ) => {
-    "worklet";
+  const clampScrollIfNeeded = useCallback(
+    (effective: number, totalPaddingForMaxScroll?: number) => {
+      "worklet";
 
-    const paddingForMax =
-      totalPaddingForMaxScroll !== undefined
-        ? totalPaddingForMaxScroll
-        : effective;
-    const maxScroll = Math.max(
-      size.value.height - layout.value.height + paddingForMax,
-      0,
-    );
+      const paddingForMax =
+        totalPaddingForMaxScroll !== undefined
+          ? totalPaddingForMaxScroll
+          : effective;
+      const maxScroll = Math.max(
+        size.value.height - layout.value.height + paddingForMax,
+        0,
+      );
 
-    if (scroll.value > maxScroll) {
-      scrollTo(scrollViewRef, 0, maxScroll, false);
-    }
-  };
+      if (scroll.value > maxScroll) {
+        safeScrollTo(scrollViewRef, 0, maxScroll, false);
+      }
+    },
+    [scrollViewRef, scroll, layout, size],
+  );
 
   useKeyboardHandler(
     {
@@ -83,11 +85,17 @@ function useChatKeyboard(
         "worklet";
 
         if (freeze.value) {
+          if (!inverted) {
+            // The frozen transition doesn't shift the content, so the next
+            // one must not undo a shift (same sentinel as "whenAtEnd").
+            // eslint-disable-next-line react-compiler/react-compiler
+            offsetBeforeScroll.value = -1;
+          }
+
           return;
         }
 
         if (e.height > 0) {
-          // eslint-disable-next-line react-compiler/react-compiler
           targetKeyboardHeight.value = e.height;
           closing.value = false;
         } else {
@@ -218,7 +226,7 @@ function useChatKeyboard(
               return;
             }
 
-            scrollTo(scrollViewRef, 0, 0, false);
+            safeScrollTo(scrollViewRef, 0, 0, false);
 
             return;
           }
@@ -247,7 +255,7 @@ function useChatKeyboard(
               // When at end, allow scrolling back (snap to end + reduce padding)
               if (wasAtEnd) {
                 padding.value = effective;
-                scrollTo(scrollViewRef, 0, 0, false);
+                safeScrollTo(scrollViewRef, 0, 0, false);
               } else if (closing.value) {
                 // Not at end: reduce padding to avoid gap
                 padding.value = effective;
@@ -261,7 +269,7 @@ function useChatKeyboard(
           const target =
             offsetBeforeScroll.value + padding.value - scrollEffective;
 
-          scrollTo(scrollViewRef, 0, target, false);
+          safeScrollTo(scrollViewRef, 0, target, false);
         } else {
           const effective = getEffectiveHeight(
             e.height,
@@ -316,7 +324,7 @@ function useChatKeyboard(
               0,
             );
 
-            scrollTo(scrollViewRef, 0, Math.min(keepAt, maxScroll), false);
+            safeScrollTo(scrollViewRef, 0, Math.min(keepAt, maxScroll), false);
 
             return;
           }
@@ -329,7 +337,7 @@ function useChatKeyboard(
             actualTotalPadding,
           );
 
-          scrollTo(scrollViewRef, 0, target, false);
+          safeScrollTo(scrollViewRef, 0, target, false);
 
           // Track actual (clamped) displacement during open for symmetric close
           if (!closing.value) {
@@ -355,6 +363,10 @@ function useChatKeyboard(
         // Record actual scroll displacement so close can be symmetric
         if (effective > 0 && offsetBeforeScroll.value !== -1) {
           actualOpenShift.value = scroll.value - offsetBeforeScroll.value;
+        } else if (effective === 0) {
+          // Fully closed: a later close event (Android sends one when a Modal
+          // gives the focus back) must not reuse the previous shift
+          actualOpenShift.value = 0;
         }
       },
     },

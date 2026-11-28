@@ -7,11 +7,7 @@
 
 #import "KeyboardExtenderManager.h"
 
-#if __has_include("react_native_keyboard_controller-Swift.h")
-#import "react_native_keyboard_controller-Swift.h"
-#else
-#import <react_native_keyboard_controller/react_native_keyboard_controller-Swift.h>
-#endif
+#import "KeyboardControllerSwiftInterop.h"
 
 #ifdef RCT_NEW_ARCH_ENABLED
 #import <React/RCTSurfaceTouchHandler.h>
@@ -21,7 +17,7 @@
 #import <react/renderer/components/RNKC/RCTComponentViewHelpers.h>
 #import <react/renderer/components/RNKC/RNKCKeyboardExtenderComponentDescriptor.h>
 
-#import "RCTFabricComponentsPlugins.h"
+#import <React/RCTFabricComponentsPlugins.h>
 #endif
 
 #import <React/RCTTouchHandler.h>
@@ -38,6 +34,7 @@ RCT_EXPORT_MODULE(KeyboardExtenderManager)
 
 // Expose the `enabled` prop to React Native
 RCT_EXPORT_VIEW_PROPERTY(enabled, BOOL)
+RCT_EXPORT_VIEW_PROPERTY(transparent, BOOL)
 
 + (BOOL)requiresMainQueueSetup
 {
@@ -62,6 +59,8 @@ RCT_EXPORT_VIEW_PROPERTY(enabled, BOOL)
 @implementation KeyboardExtender {
   UIView *_contentView;
   UIView *_sharedInputAccessoryView;
+  NSHashTable<UIView<UITextInput> *> *_attachedInputs;
+  BOOL _isObserving;
 #ifdef RCT_NEW_ARCH_ENABLED
   RCTSurfaceTouchHandler *_touchHandler;
 #else
@@ -87,31 +86,52 @@ RCT_EXPORT_VIEW_PROPERTY(enabled, BOOL)
 - (instancetype)init
 {
   if (self = [super init]) {
+    static const auto defaultProps = std::make_shared<const KeyboardExtenderProps>();
+    _props = defaultProps;
     _touchHandler = [RCTSurfaceTouchHandler new];
-    _contentView = [[UIView alloc] initWithFrame:CGRectZero];
-  }
 #else
 - (instancetype)initWithBridge:(RCTBridge *)bridge
 {
   self = [super initWithFrame:CGRectZero];
   if (self) {
     _touchHandler = [[RCTTouchHandler alloc] initWithBridge:bridge];
-    _contentView = [[UIView alloc] initWithFrame:CGRectZero];
-  }
 #endif
+    _contentView = [[UIView alloc] initWithFrame:CGRectZero];
+    _attachedInputs = [NSHashTable weakObjectsHashTable];
+  }
   [_touchHandler attachToView:_contentView];
-  [self setupObservers];
+  [self startObserving];
   return self;
 }
 
 - (void)dealloc
 {
-  [[NSNotificationCenter defaultCenter] removeObserver:self];
+  [self stopObserving];
 }
 
-// MARK: Listeners
-- (void)setupObservers
+#ifdef RCT_NEW_ARCH_ENABLED
+- (void)prepareForRecycle
 {
+  // clean up local variables state
+  _enabled = NO;
+  _transparent = NO;
+  [self detachInputAccessoryView];
+  _sharedInputAccessoryView = nil;
+
+  // clean up listeners
+  [self stopObserving];
+
+  [super prepareForRecycle];
+}
+#endif
+
+// MARK: Listeners
+- (void)startObserving
+{
+  if (_isObserving) {
+    return;
+  }
+
   [[NSNotificationCenter defaultCenter] addObserver:self
                                            selector:@selector(handleTextInputDidBeginEditing:)
                                                name:UITextFieldTextDidBeginEditingNotification
@@ -121,6 +141,19 @@ RCT_EXPORT_VIEW_PROPERTY(enabled, BOOL)
                                            selector:@selector(handleTextInputDidBeginEditing:)
                                                name:UITextViewTextDidBeginEditingNotification
                                              object:nil];
+
+  _isObserving = YES;
+}
+
+- (void)stopObserving
+{
+  if (!_isObserving) {
+    return;
+  }
+
+  [[NSNotificationCenter defaultCenter] removeObserver:self];
+
+  _isObserving = NO;
 }
 
 - (void)handleTextInputDidBeginEditing:(NSNotification *)notification
@@ -147,7 +180,8 @@ RCT_EXPORT_VIEW_PROPERTY(enabled, BOOL)
   _sharedInputAccessoryView = [KeyboardExtenderContainerView
       createWithFrame:CGRectMake(
                           0, 0, UIScreen.mainScreen.bounds.size.width, internalFrame.size.height)
-          contentView:_contentView];
+          contentView:_contentView
+          transparent:_transparent];
 }
 
 - (void)attachInputAccessoryViewTo:(UIView<UITextInput> *)input
@@ -163,6 +197,7 @@ RCT_EXPORT_VIEW_PROPERTY(enabled, BOOL)
   } else if ([input isKindOfClass:[UITextView class]]) {
     ((UITextView *)input).inputAccessoryView = _sharedInputAccessoryView;
   }
+  [_attachedInputs addObject:input];
 
   // Refresh input view to apply changes
   [input reloadInputViews];
@@ -170,13 +205,9 @@ RCT_EXPORT_VIEW_PROPERTY(enabled, BOOL)
 
 - (void)detachInputAccessoryView
 {
-  // Remove the accessory view from the current text input
-  UIResponder *firstResponder = [UIResponder current];
-  if ([firstResponder isKindOfClass:[UITextField class]] ||
-      [firstResponder isKindOfClass:[UITextView class]]) {
-    UIView<UITextInput> *textInput = (UIView<UITextInput> *)firstResponder;
+  // Remove the accessory view from every text input this extender attached to
+  for (UIView<UITextInput> *textInput in _attachedInputs.allObjects) {
     if (textInput.inputAccessoryView == _sharedInputAccessoryView) {
-      // Assign the inputAccessoryView
       if ([textInput isKindOfClass:[UITextField class]]) {
         ((UITextField *)textInput).inputAccessoryView = nil;
       } else if ([textInput isKindOfClass:[UITextView class]]) {
@@ -185,6 +216,7 @@ RCT_EXPORT_VIEW_PROPERTY(enabled, BOOL)
       [textInput reloadInputViews];
     }
   }
+  [_attachedInputs removeAllObjects];
 }
 
 // MARK: touch handling
@@ -222,7 +254,13 @@ RCT_EXPORT_VIEW_PROPERTY(enabled, BOOL)
 #ifdef RCT_NEW_ARCH_ENABLED
 - (void)updateProps:(Props::Shared const &)props oldProps:(Props::Shared const &)oldProps
 {
+  [self startObserving];
+
   const auto &newViewProps = *std::static_pointer_cast<const KeyboardExtenderProps>(props);
+
+  if (newViewProps.transparent != self.transparent) {
+    [self updateTransparentState:newViewProps.transparent];
+  }
 
   if (newViewProps.enabled != self.enabled) {
     [self updateEnabledState:newViewProps.enabled];
@@ -237,7 +275,30 @@ RCT_EXPORT_VIEW_PROPERTY(enabled, BOOL)
 
   [self updateEnabledState:enabled];
 }
+
+- (void)setTransparent:(BOOL)transparent
+{
+  [self updateTransparentState:transparent];
+}
 #endif
+
+- (void)updateTransparentState:(BOOL)transparent
+{
+  _transparent = transparent;
+
+  if (!_sharedInputAccessoryView) {
+    return;
+  }
+
+  // the container background is fixed at creation, so re-create it with the new value
+  [self detachInputAccessoryView];
+  [_contentView removeFromSuperview];
+  _sharedInputAccessoryView = nil;
+
+  if (_enabled) {
+    [self updateEnabledState:YES];
+  }
+}
 
 - (void)updateEnabledState:(BOOL)enabled
 {

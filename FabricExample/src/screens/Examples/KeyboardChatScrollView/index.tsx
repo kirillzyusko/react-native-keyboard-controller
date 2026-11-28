@@ -1,4 +1,4 @@
-import { LegendList } from "@legendapp/list";
+import { LegendList } from "@legendapp/list/react-native";
 import { FlashList } from "@shopify/flash-list";
 import React, {
   useCallback,
@@ -17,6 +17,7 @@ import {
   View,
 } from "react-native";
 import {
+  type KeyboardChatScrollViewRef,
   KeyboardEffects,
   KeyboardGestureArea,
   KeyboardStickyView,
@@ -38,15 +39,13 @@ import styles, {
   contentContainerStyle,
   invertedContentContainerStyle,
 } from "./styles";
-import VirtualizedListScrollView, {
-  type VirtualizedListScrollViewRef,
-} from "./VirtualizedListScrollView";
+import VirtualizedListScrollView from "./VirtualizedListScrollView";
 
 import type { LayoutChangeEvent, ScrollViewProps } from "react-native";
 
 function KeyboardChatScrollViewPlayground() {
-  const chatScrollViewRef = useRef<VirtualizedListScrollViewRef | null>(null);
-  const scrollRef = useRef<VirtualizedListScrollViewRef>(null);
+  const chatScrollViewRef = useRef<KeyboardChatScrollViewRef | null>(null);
+  const scrollRef = useRef<KeyboardChatScrollViewRef>(null);
   const [text, setText] = useState("");
   const [inputHeight, setInputHeight] = useState(TEXT_INPUT_HEIGHT);
   const extraContentPadding = useSharedValue(0);
@@ -89,10 +88,14 @@ function KeyboardChatScrollViewPlayground() {
     setText("");
   }, [addMessage, text]);
 
-  useEffect(() => {
+  const scrollToEnd = useCallback(() => {
     chatScrollViewRef.current?.scrollToEnd({ animated: true });
     scrollRef.current?.scrollToEnd({ animated: true });
-  }, [messages]);
+  }, []);
+
+  useEffect(() => {
+    scrollToEnd();
+  }, [messages, scrollToEnd]);
 
   const memoList = useCallback(
     (props: ScrollViewProps) => (
@@ -160,6 +163,10 @@ function KeyboardChatScrollViewPlayground() {
             <VirtualizedListScrollView
               ref={scrollRef}
               extraContentPadding={extraContentPadding}
+              // a native stack lays out the pushed screen twice on iOS (the
+              // header is taken into account only in the second pass), so the
+              // end has to be reached again when the viewport changes
+              onLayout={scrollToEnd}
             >
               {messages.map((message, index) => (
                 <Message key={index} {...message} />
@@ -169,7 +176,7 @@ function KeyboardChatScrollViewPlayground() {
           <KeyboardStickyView offset={stickyViewOffset} style={styles.composer}>
             <View
               style={[
-                StyleSheet.absoluteFillObject,
+                StyleSheet.absoluteFill,
                 { overflow: "hidden" },
                 styles.input,
               ]}
@@ -178,7 +185,7 @@ function KeyboardChatScrollViewPlayground() {
                 blurAmount={32}
                 blurType="light"
                 reducedTransparencyFallbackColor="white"
-                style={StyleSheet.absoluteFillObject}
+                style={StyleSheet.absoluteFill}
               />
             </View>
             <TextInput

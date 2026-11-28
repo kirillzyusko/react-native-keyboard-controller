@@ -5,6 +5,7 @@ on:
       - ".github/workflows/ios-e2e-test.yml"
       - "react-native-keyboard-controller.podspec"
       - "package.json"
+      - "yarn.lock"
       - "ios/**"
       - "example/**"
       - "e2e/**"
@@ -16,13 +17,14 @@ on:
       - ".github/workflows/ios-e2e-test.yml"
       - "react-native-keyboard-controller.podspec"
       - "package.json"
+      - "yarn.lock"
       - "ios/**"
       - "example/**"
       - "e2e/**"
       - "src/**"
 
 concurrency:
-  group: ios-e2e-${{ github.ref }}
+  group: ios-e2e-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -39,7 +41,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20.x
+          node-version: 22.x
           cache: "yarn"
       - uses: maxim-lobanov/setup-xcode@v1
         with:
@@ -76,6 +78,11 @@ jobs:
           echo "CCACHE_FILECLONE=true" >> $GITHUB_ENV
           echo "CCACHE_DEPEND=true" >> $GITHUB_ENV
           echo "CCACHE_INODECACHE=true" >> $GITHUB_ENV
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+          working-directory: example
       - name: Restore Pods cache
         uses: actions/cache@v4
         with:
@@ -86,16 +93,22 @@ jobs:
           key: ${{ runner.os }}-xcode-${{ matrix.config.xcode }}-pods-${{ hashFiles('**/Podfile.lock') }}
           restore-keys: |
             ${{ runner.os }}-xcode-${{ matrix.config.xcode }}-pods-
-      - name: Install pods
-        working-directory: ${{ env.WORKING_DIRECTORY }}/ios
-        run: export USE_CCACHE=1 && pod install || pod update --repo-update
       - name: Restore DerivedData cache
+        # Restore before pod install so cached codegen files are regenerated.
         uses: actions/cache@v5
         with:
           path: example/ios/build
           key: ${{ runner.os }}-e2e-derived-data-xcode-${{ matrix.config.xcode }}-${{ hashFiles('**/Podfile.lock', '**/Gemfile.lock', '**/package.json', '**/yarn.lock') }}
           restore-keys: |
             ${{ runner.os }}-e2e-derived-data-xcode-${{ matrix.config.xcode }}-
+      - name: Install pods
+        working-directory: ${{ env.WORKING_DIRECTORY }}/ios
+        run: |
+          if ! bundle exec pod install; then
+            bundle exec pod update --repo-update
+          fi
+        env:
+          USE_CCACHE: "1"
       - name: Build app
         working-directory: e2e
         run: yarn build-example:ios
@@ -172,7 +185,7 @@ jobs:
           simulator-name: ${{ matrix.devices.iphone }}
           simulator-version: ${{ matrix.devices.os }}
       - name: Install AppleSimulatorUtils
-        run: brew tap wix/brew && brew install wix/brew/applesimutils
+        run: brew install --formula wix/brew/applesimutils
       - name: Save yarn cache directory path
         id: yarn-cache-dir-path
         run: echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT

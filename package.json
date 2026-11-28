@@ -1,6 +1,6 @@
 {
   "name": "react-native-keyboard-controller",
-  "version": "1.22.0",
+  "version": "1.24.0",
   "description": "Keyboard manager which works in identical way on both iOS and Android",
   "main": "lib/commonjs/index",
   "module": "lib/module/index",
@@ -14,14 +14,17 @@
     "ios",
     "common",
     "cpp",
+    "Package.swift",
     "react-native-keyboard-controller.podspec",
     "react-native.config.js",
     "jest",
+    "AGENTS.MD",
     "!lib/typescript/example",
     "!android/detekt.yml",
     "!android/build",
     "!android/src/test",
     "!android/.gradle",
+    "!android/.cxx",
     "!android/gradle",
     "!android/gradlew",
     "!android/gradlew.bat",
@@ -37,14 +40,15 @@
   ],
   "scripts": {
     "format": "prettier '**/*' --ignore-unknown --write",
+    "generate-ios-spm-header": "node scripts/generate-ios-spm-header.js",
     "test": "jest",
     "typescript": "tsc --noEmit --project tsconfig.build.json",
     "lint": "eslint --quiet \"**/*.{js,ts,tsx}\"",
     "lint-clang": "find ios/ -iname *.h -o -iname *.m -o -iname *.mm | grep -v -e Pods -e build | xargs clang-format -i -n --Werror",
-    "prepare": "bob build > /dev/null 2>&1",
+    "prepare": "bob build",
     "release": "release-it",
     "example": "yarn --cwd example",
-    "pods": "cd example && pod-install --quiet",
+    "pods": "yarn --cwd example bundle-install && yarn --cwd example pods",
     "bootstrap": "yarn example && yarn && yarn pods"
   },
   "keywords": [
@@ -113,13 +117,12 @@
     "eslint-plugin-react-perf": "^3.3.2",
     "husky": "^6.0.0",
     "jest": "^29.6.3",
-    "pod-install": "^0.1.0",
     "prettier": "^2.8.8",
-    "react": "19.1.0",
+    "react": "19.3.0",
     "react-native": "0.81.4",
     "react-native-builder-bob": "^0.18.0",
     "react-native-reanimated": "3.19.2",
-    "react-test-renderer": "19.1.0",
+    "react-test-renderer": "19.3.0",
     "release-it": "^14.2.2",
     "typescript": "5.8.3"
   },
@@ -180,6 +183,9 @@
         }
       ]
     ]
+  },
+  "swiftpmConfig": {
+    "name": "KeyboardController"
   },
   "codegenConfig": {
     "name": "RNKC",

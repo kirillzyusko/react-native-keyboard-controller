@@ -4,6 +4,7 @@ on:
     paths:
       - ".github/workflows/android-e2e-test.yml"
       - "package.json"
+      - "yarn.lock"
       - "android/**"
       - "example/**"
       - "e2e/**"
@@ -14,10 +15,15 @@ on:
     paths:
       - ".github/workflows/android-e2e-test.yml"
       - "package.json"
+      - "yarn.lock"
       - "android/**"
       - "example/**"
       - "e2e/**"
       - "src/**"
+
+concurrency:
+  group: android-e2e-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -25,9 +31,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       WORKING_DIRECTORY: example
-    concurrency:
-      group: android-e2e-${{ github.ref }}
-      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - name: Free Disk Space (Ubuntu)
@@ -39,7 +42,7 @@ jobs:
           android: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 20.x
+          node-version: 22.x
           cache: "yarn"
       - name: Setup JDK 17
         uses: actions/setup-java@v4
@@ -90,15 +93,13 @@ jobs:
     timeout-minutes: 90
     env:
       WORKING_DIRECTORY: example
-    concurrency:
-      group: android-e2e-${{ matrix.devices.api }}-${{ github.ref }}
-      cancel-in-progress: true
     strategy:
       matrix:
         devices:
           [
             { api: 28, target: default, soft-check: false },
             { api: 31, target: google_apis, soft-check: true },
+            { api: "37.0", target: google_apis, soft-check: true },
           ]
     needs: build
     steps:
@@ -117,7 +118,7 @@ jobs:
           path: example/android/app/build/outputs/apk/
       - uses: actions/setup-node@v4
         with:
-          node-version: 20.x
+          node-version: 22.x
           cache: "yarn"
       - name: Setup JDK 17
         uses: actions/setup-java@v4
@@ -164,7 +165,9 @@ jobs:
           disable-animations: false
           avd-name: e2e_emulator_${{ matrix.devices.api }}
           arch: x86_64
-          script: SOFT_CHECK=${{ matrix.devices.soft-check }} yarn test-example:android-${{ matrix.devices.api }}
+          script: |
+            adb shell settings put secure stylus_handwriting_enabled 0
+            SOFT_CHECK=${{ matrix.devices.soft-check }} yarn test-example:android-${{ matrix.devices.api }}
       - uses: actions/upload-artifact@v4
         if: ${{ failure() }}
         with:

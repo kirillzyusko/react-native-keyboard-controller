@@ -1,12 +1,9 @@
+import { useMemo } from "react";
 import { Platform } from "react-native";
-import {
-  Easing,
-  useAnimatedReaction,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
+import { Easing, useSharedValue, withTiming } from "react-native-reanimated";
 
 import { useKeyboardHandler } from "../../hooks";
+import { useAnimatedReaction } from "../../reanimated";
 
 const IS_ANDROID_ELEVEN_OR_HIGHER =
   Platform.OS === "android" && Platform.Version >= 30;
@@ -30,7 +27,7 @@ const TELEGRAM_ANDROID_TIMING_CONFIG = {
  * Hook that uses default transitions for iOS and Android > 11, and uses
  * custom interpolation on Android < 11 to achieve more smooth animation.
  *
- * @param handler - Object containing keyboard event handlers.
+ * @param unstableHandler - Object containing keyboard event handlers.
  * @param [deps] - Dependencies array for the effect.
  * @example
  * ```ts
@@ -47,9 +44,11 @@ const TELEGRAM_ANDROID_TIMING_CONFIG = {
  * ```
  */
 export const useSmoothKeyboardHandler: typeof useKeyboardHandler = (
-  handler,
+  unstableHandler,
   deps,
 ) => {
+  // eslint-disable-next-line react-compiler/react-compiler, react-hooks/exhaustive-deps
+  const handler = useMemo(() => unstableHandler, deps ?? []);
   const target = useSharedValue(-1);
   const height = useSharedValue(0);
   const persistedHeight = useSharedValue(0);
@@ -73,8 +72,15 @@ export const useSmoothKeyboardHandler: typeof useKeyboardHandler = (
 
       return event;
     },
-    (evt) => {
-      if (!evt) {
+    (evt, previous) => {
+      // A dependency change restarts the mapper with the same keyboard frame.
+      // Replaying it can race with a pending focused-input layout measurement.
+      if (
+        !evt ||
+        (evt.height === previous?.height &&
+          evt.target === previous?.target &&
+          evt.progress === previous?.progress)
+      ) {
         return;
       }
       handler.onMove?.(evt);
@@ -82,7 +88,6 @@ export const useSmoothKeyboardHandler: typeof useKeyboardHandler = (
       // dispatch `onEnd`
       if (evt.height === height.value) {
         handler.onEnd?.(evt);
-        // eslint-disable-next-line react-compiler/react-compiler
         persistedHeight.value = height.value;
       }
     },

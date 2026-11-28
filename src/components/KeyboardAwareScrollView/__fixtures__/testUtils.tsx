@@ -10,6 +10,8 @@ import type {
 } from "react-native-keyboard-controller";
 import type { SharedValue } from "react-native-reanimated";
 
+const KeyboardAwareScrollView = require("../index").default;
+
 // ---------------------------------------------------------------------------
 // Constants (derived from real device logs)
 // ---------------------------------------------------------------------------
@@ -28,6 +30,8 @@ export const INPUT_LAYOUT_A = {
   x: 0,
   absoluteX: 16,
   width: 394.67,
+  contentX: 16,
+  contentY: 165.67,
 };
 
 export const INPUT_LAYOUT_B = {
@@ -37,6 +41,8 @@ export const INPUT_LAYOUT_B = {
   x: 0,
   absoluteX: 16,
   width: 121,
+  contentX: 16,
+  contentY: 579.67,
 };
 
 // ---------------------------------------------------------------------------
@@ -125,8 +131,6 @@ export const kbEvent = (height: number, target: number): NativeEvent => ({
 export const renderKeyboardAwareScrollView = async (
   bottomOffset = BOTTOM_OFFSET,
 ) => {
-  const KeyboardAwareScrollView = require("../index").default;
-
   render(
     <KeyboardAwareScrollView bottomOffset={bottomOffset}>
       <View />
@@ -137,6 +141,12 @@ export const renderKeyboardAwareScrollView = async (
     mockCapturedOnLayout.current?.({
       nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 812 } },
     } as LayoutChangeEvent);
+
+    // Let `synchronize` continue after `await update`, then drain its scheduled frame.
+    await Promise.resolve();
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => resolve());
+    });
   });
 };
 

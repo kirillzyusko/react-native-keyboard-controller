@@ -47,9 +47,12 @@ function useChatKeyboard(
 
   const padding = useSharedValue(0);
   const currentHeight = useSharedValue(0);
-  const contentOffsetY = useSharedValue(0);
+  const contentOffsetY = useSharedValue(options.initialContentOffsetY ?? 0);
   const targetKeyboardHeight = useSharedValue(0);
   const prevAbsorption = useSharedValue(0);
+  const isInteractiveDismissal = useSharedValue(false);
+  // Set by a transition that ran while frozen and so applied no content shift.
+  const lastTransitionFrozen = useSharedValue(false);
 
   const {
     layout,
@@ -57,7 +60,7 @@ function useChatKeyboard(
     offset: scroll,
     onLayout,
     onContentSizeChange,
-  } = useScrollState(scrollViewRef);
+  } = useScrollState(scrollViewRef, options.initialContentOffsetY);
 
   useKeyboardHandler(
     {
@@ -65,12 +68,20 @@ function useChatKeyboard(
         "worklet";
 
         if (freeze.value) {
+          // eslint-disable-next-line react-compiler/react-compiler
+          lastTransitionFrozen.value = true;
+
           return;
         }
 
         if (e.height > 0) {
-          // eslint-disable-next-line react-compiler/react-compiler
           targetKeyboardHeight.value = e.height;
+        }
+
+        if (lastTransitionFrozen.value) {
+          // The frozen transition didn't shift the content: nothing to undo.
+          lastTransitionFrozen.value = false;
+          prevAbsorption.value = padding.value;
         }
 
         const effective = getEffectiveHeight(
@@ -108,6 +119,17 @@ function useChatKeyboard(
           blankSpace.value,
           effective + extraContentPadding.value,
         );
+
+        // `onInteractive` owns the native scroll offset. When its final
+        // keyboardWillHide event arrives, consume the marker so this
+        // transition only removes the inset and does not scroll programmatically.
+        if (isInteractiveDismissal.value) {
+          isInteractiveDismissal.value = false;
+          padding.value = effective;
+          prevAbsorption.value = minimumPaddingAbsorbed;
+
+          return;
+        }
 
         // persistent mode: when keyboard shrinks, clamp to valid range
         if (
@@ -220,6 +242,11 @@ function useChatKeyboard(
           inverted,
           actualTotalPadding,
         );
+      },
+      onInteractive: () => {
+        "worklet";
+
+        isInteractiveDismissal.value = true;
       },
       onMove: () => {
         "worklet";

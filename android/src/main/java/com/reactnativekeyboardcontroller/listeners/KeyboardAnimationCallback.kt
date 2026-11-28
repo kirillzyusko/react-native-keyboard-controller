@@ -27,6 +27,7 @@ import com.reactnativekeyboardcontroller.extensions.emitEvent
 import com.reactnativekeyboardcontroller.extensions.isKeyboardAnimation
 import com.reactnativekeyboardcontroller.extensions.keepShadowNodesInSync
 import com.reactnativekeyboardcontroller.extensions.keyboardType
+import com.reactnativekeyboardcontroller.extensions.progress
 import com.reactnativekeyboardcontroller.interactive.InteractiveKeyboardProvider
 import com.reactnativekeyboardcontroller.log.Logger
 import com.reactnativekeyboardcontroller.traversal.FocusedInputHolder
@@ -103,7 +104,7 @@ class KeyboardAnimationCallback(
               eventPropagationView.id,
               KeyboardTransitionEvent.Start,
               this.persistentKeyboardHeight,
-              1.0,
+              this.persistentKeyboardHeight.progress,
               0,
               viewTagFocused,
             ),
@@ -115,7 +116,7 @@ class KeyboardAnimationCallback(
               eventPropagationView.id,
               KeyboardTransitionEvent.End,
               this.persistentKeyboardHeight,
-              1.0,
+              this.persistentKeyboardHeight.progress,
               0,
               viewTagFocused,
             ),
@@ -135,6 +136,8 @@ class KeyboardAnimationCallback(
 
     layoutObserver = FocusedInputObserver(view = view, eventPropagationView = eventPropagationView, context = context)
     view.viewTreeObserver.addOnGlobalFocusChangeListener(focusListener)
+    // input can be focused before we attach the listener (e.g. `autoFocus` inside `Modal`)
+    focusListener.onGlobalFocusChanged(null, view.findFocus())
   }
 
   /**
@@ -175,8 +178,7 @@ class KeyboardAnimationCallback(
 
     if (isKeyboardFullyVisible && !isKeyboardSizeEqual && !isResizeHandledInCallbackMethods) {
       Logger.i(TAG, "onApplyWindowInsets: ${this.persistentKeyboardHeight} -> $keyboardHeight")
-      layoutObserver?.syncUpLayout()
-      this.onKeyboardResized(keyboardHeight)
+      this.syncKeyboardPosition(keyboardHeight, true)
 
       return insets
     }
@@ -224,14 +226,12 @@ class KeyboardAnimationCallback(
       this.persistentKeyboardHeight = keyboardHeight
     }
 
-    layoutObserver?.syncUpLayout()
-
     // keyboard gets resized - we do not want to have a default animated transition
     // so we skip these animations
     val isKeyboardResized = keyboardHeight != 0.0 && prevKeyboardHeight != keyboardHeight
     val isKeyboardShown = isKeyboardVisible && prevKeyboardHeight != 0.0
     if (isKeyboardResized && isKeyboardShown && isResizeHandledInCallbackMethods) {
-      onKeyboardResized(keyboardHeight)
+      syncKeyboardPosition(keyboardHeight, true)
       animationsToSkip.add(animation)
 
       return bounds
@@ -249,7 +249,7 @@ class KeyboardAnimationCallback(
     pendingStartEvent =
       PendingKeyboardStartEvent(
         keyboardHeight,
-        if (!isKeyboardVisible) 0.0 else 1.0,
+        keyboardHeight.progress,
         duration,
         viewTagFocused,
       )
@@ -363,7 +363,7 @@ class KeyboardAnimationCallback(
             eventPropagationView.id,
             KeyboardTransitionEvent.End,
             keyboardHeight,
-            if (!isKeyboardVisible) 0.0 else 1.0,
+            keyboardHeight.progress,
             duration,
             viewTagFocused,
           ),
@@ -391,13 +391,18 @@ class KeyboardAnimationCallback(
     val keyboardHeight = height ?: getCurrentKeyboardHeight()
     // update internal state
     isKeyboardVisible = isVisible ?: isKeyboardVisible()
+    if (isKeyboardVisible) {
+      persistentKeyboardHeight = keyboardHeight
+    }
     prevKeyboardHeight = keyboardHeight
     isTransitioning = false
     duration = 0
     pendingStartEvent = null
 
+    layoutObserver?.syncUpLayout()
+
     context.emitEvent(
-      "KeyboardController::" + if (!isKeyboardVisible) "keyboardDidHide" else "keyboardDidShow",
+      "KeyboardController::" + if (!isKeyboardVisible) "keyboardWillHide" else "keyboardWillShow",
       getEventParams(keyboardHeight),
     )
     // dispatch full lifecycle of onStart/onMove/onEnd events to update RN animated value and
@@ -414,12 +419,17 @@ class KeyboardAnimationCallback(
           eventPropagationView.id,
           eventName,
           keyboardHeight,
-          if (!isKeyboardVisible) 0.0 else 1.0,
+          keyboardHeight.progress,
           duration,
           viewTagFocused,
         ),
       )
     }
+    context.emitEvent(
+      "KeyboardController::" + if (!isKeyboardVisible) "keyboardDidHide" else "keyboardDidShow",
+      getEventParams(keyboardHeight),
+    )
+    context.keepShadowNodesInSync(eventPropagationView.id)
   }
 
   /**
@@ -516,37 +526,6 @@ class KeyboardAnimationCallback(
     layoutObserver?.destroy()
   }
 
-  /*
-   * Method that dispatches necessary events when keyboard gets resized
-   */
-  private fun onKeyboardResized(keyboardHeight: Double) {
-    duration = 0
-
-    context.emitEvent("KeyboardController::keyboardWillShow", getEventParams(keyboardHeight))
-    listOf(
-      KeyboardTransitionEvent.Start,
-      KeyboardTransitionEvent.Move,
-      KeyboardTransitionEvent.End,
-    ).forEach { eventName ->
-      context.dispatchEvent(
-        eventPropagationView.id,
-        KeyboardTransitionEvent(
-          surfaceId,
-          eventPropagationView.id,
-          eventName,
-          keyboardHeight,
-          1.0,
-          0,
-          viewTagFocused,
-        ),
-      )
-    }
-    context.emitEvent("KeyboardController::keyboardDidShow", getEventParams(keyboardHeight))
-    context.keepShadowNodesInSync(eventPropagationView.id)
-
-    this.persistentKeyboardHeight = keyboardHeight
-  }
-
   private fun isKeyboardVisible(): Boolean {
     val insets = ViewCompat.getRootWindowInsets(view)
 
@@ -572,6 +551,7 @@ class KeyboardAnimationCallback(
     val event = pendingStartEvent ?: return
 
     pendingStartEvent = null
+    layoutObserver?.syncUpLayout()
     context.dispatchEvent(
       eventPropagationView.id,
       KeyboardTransitionEvent(

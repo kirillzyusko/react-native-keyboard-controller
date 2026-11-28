@@ -14,19 +14,15 @@
 #import "FocusedInputTextChangedEvent.h"
 #import "KeyboardMoveEvent.h"
 
-#if __has_include("react_native_keyboard_controller-Swift.h")
-#import "react_native_keyboard_controller-Swift.h"
-#else
-#import <react_native_keyboard_controller/react_native_keyboard_controller-Swift.h>
-#endif
+#import "KeyboardControllerSwiftInterop.h"
 
 #import <react/renderer/components/RNKC/EventEmitters.h>
 #import <react/renderer/components/RNKC/Props.h>
 #import <react/renderer/components/RNKC/RCTComponentViewHelpers.h>
 #import <react/renderer/components/RNKC/RNKCKeyboardControllerViewComponentDescriptor.h>
 
+#import <React/RCTFabricComponentsPlugins.h>
 #import "KeyboardControllerModule-Header.h"
-#import "RCTFabricComponentsPlugins.h"
 
 using namespace facebook::react;
 
@@ -76,6 +72,8 @@ using namespace facebook::react;
             int parentScrollViewTarget = [event[@"parentScrollViewTarget"] integerValue];
             double absoluteY = [event[@"layout"][@"absoluteY"] doubleValue];
             double absoluteX = [event[@"layout"][@"absoluteX"] doubleValue];
+            double contentY = [event[@"layout"][@"contentY"] doubleValue];
+            double contentX = [event[@"layout"][@"contentX"] doubleValue];
             double y = [event[@"layout"][@"y"] doubleValue];
             double x = [event[@"layout"][@"x"] doubleValue];
             double width = [event[@"layout"][@"width"] doubleValue];
@@ -90,12 +88,14 @@ using namespace facebook::react;
                             .parentScrollViewTarget = parentScrollViewTarget,
                             .layout = facebook::react::KeyboardControllerViewEventEmitter::
                                 OnFocusedInputLayoutChangedLayout{
-                                    .absoluteY = absoluteY,
-                                    .absoluteX = absoluteX,
-                                    .height = height,
-                                    .width = width,
                                     .x = x,
-                                    .y = y}});
+                                    .y = y,
+                                    .width = width,
+                                    .height = height,
+                                    .absoluteX = absoluteX,
+                                    .absoluteY = absoluteY,
+                                    .contentX = contentX,
+                                    .contentY = contentY}});
 
             FocusedInputLayoutChangedEvent *inputChangedEvent =
                 [[FocusedInputLayoutChangedEvent alloc] initWithReactTag:@(self.tag) event:event];
@@ -108,7 +108,7 @@ using namespace facebook::react;
                 self->_eventEmitter)
                 ->onFocusedInputTextChanged(
                     facebook::react::KeyboardControllerViewEventEmitter::OnFocusedInputTextChanged{
-                        .text = std::string([text UTF8String])});
+                        .text = std::string([text UTF8String] ?: "")});
 
             FocusedInputTextChangedEvent *textChangedEvent =
                 [[FocusedInputTextChangedEvent alloc] initWithReactTag:@(self.tag) text:text];
@@ -188,6 +188,7 @@ using namespace facebook::react;
                           .progress = [progress doubleValue],
                           .duration = [duration intValue],
                           .target = [target intValue]});
+              [KeyboardController.shared keepShadowNodesInSync:@(self.tag)];
             }
             if ([event isEqualToString:@"onKeyboardMoveInteractive"]) {
               std::dynamic_pointer_cast<const facebook::react::KeyboardControllerViewEventEmitter>(
@@ -212,12 +213,6 @@ using namespace facebook::react;
         }
         onNotify:^(NSString *event, NSDictionary *data) {
           [KeyboardController.shared sendEvent:event body:data];
-        }
-        onRequestAnimation:^() {
-          // no-op for fabric
-        }
-        onCancelAnimation:^(){
-            // no-op for fabric
         }];
   }
 
