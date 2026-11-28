@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.res.Configuration
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.core.view.ViewCompat
@@ -92,6 +93,17 @@ class EdgeToEdgeReactViewGroup(
     super.onDetachedFromWindow()
 
     this.deactivate()
+  }
+
+  override fun requestChildFocus(
+    child: View?,
+    focused: View?,
+  ) {
+    super.requestChildFocus(child, focused)
+    // a view can get focus before it's attached to the window (e.g. `autoFocus` of a header search bar
+    // in `react-native-screens`): `OnGlobalFocusChangeListener` is not called for it, so we check
+    // the focused input ourselves once the view is attached
+    post { callback?.layoutObserver?.syncFocusedInput() }
   }
 
   override fun onConfigurationChanged(newConfig: Configuration) {
