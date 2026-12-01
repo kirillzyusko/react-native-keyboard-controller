@@ -1,0 +1,55 @@
+---
+slug: release-1-25
+title: Version 1.25 — more reliable keyboard and input tracking 🎯
+authors: [kirill]
+tags: [react-native, keyboard, ios, android]
+keywords:
+  [
+    react-native-keyboard-controller,
+    useKeyboardHandler,
+    onSync,
+    KeyboardAvoidingView,
+    KeyboardAwareScrollView,
+  ]
+---
+
+`1.25.0` is a small release focused on keyboard and input timing. It fixes a few cases where a screen opens, rotates, or changes focus while the keyboard is already visible.
+
+<!-- truncate -->
+
+## 🎯 Get the current keyboard state with `onSync`
+
+If a screen mounts with the keyboard already open, it can miss the events that reported the keyboard height. `useKeyboardHandler` now has an optional `onSync` callback that reports the current height and progress when the handler attaches. It also runs when a frozen screen becomes active again. [`useKeyboardHandler`](/docs/next/api/hooks/keyboard/use-keyboard-handler)
+
+Use it to initialize the shared values that your animation callbacks update.
+
+```tsx
+useKeyboardHandler({
+  onSync: (event) => {
+    "worklet";
+    height.value = event.height;
+    progress.value = event.progress;
+  },
+});
+```
+
+`KeyboardAvoidingView` already uses `onSync` internally. For example, when you dismiss the keyboard as you navigate to a screen with a `KeyboardAvoidingView`, the new screen no longer keeps the old keyboard padding. [#1802](https://github.com/kirillzyusko/react-native-keyboard-controller/pull/1802)
+
+## ⌨️ Keep the focused input in view
+
+`useFocusedInputHandler` can now deliver the current selection when it attaches after an input has already received focus. On Android this fixes a case where `KeyboardAwareScrollView` left an empty `autoFocus` number-pad field behind the keyboard until you typed. [#1812](https://github.com/kirillzyusko/react-native-keyboard-controller/pull/1812)
+
+On Android, the library now keeps the visible keyboard height in sync when it changes without an animation, such as during rotation. Show and hide listeners also receive the matching `will` and `did` events during these updates. [#1803](https://github.com/kirillzyusko/react-native-keyboard-controller/pull/1803), [#1804](https://github.com/kirillzyusko/react-native-keyboard-controller/pull/1804)
+
+## 🍎 Two iOS focus fixes
+
+- The library restores the original input delegate as soon as the field loses focus. This prevents a crash when a native view is recycled for a masked input. [#1808](https://github.com/kirillzyusko/react-native-keyboard-controller/pull/1808)
+- Finding a `KeyboardToolbar.Group` now uses a class check. This removes per-view reflection from the focus handler on screens with large view hierarchies. [#1809](https://github.com/kirillzyusko/react-native-keyboard-controller/pull/1809)
+
+## 📦 Upgrading
+
+```sh
+yarn add react-native-keyboard-controller@1.25.0
+```
+
+Rebuild your app after updating. If your iOS app uses CocoaPods, run `pod install` in `ios/` first.
