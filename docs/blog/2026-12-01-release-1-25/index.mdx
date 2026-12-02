@@ -31,7 +31,7 @@ keywords:
 
 ## 🎯 Get the current keyboard state with `onSync`
 
-If a screen mounts with the keyboard already open, it can miss the events that reported the keyboard height. `useKeyboardHandler` now has an optional `onSync` callback that reports the current height and progress when the handler attaches. It also runs when a frozen screen becomes active again. [`useKeyboardHandler`](/docs/next/api/hooks/keyboard/use-keyboard-handler)
+If a screen mounts with the keyboard already open, it can miss the events that reported the keyboard height. [`useKeyboardHandler`](/docs/next/api/hooks/keyboard/use-keyboard-handler) now has an optional `onSync` callback that reports the current height and progress when the handler attaches. It also runs when a frozen screen becomes active again.
 
 Use it to initialize the shared values that your animation callbacks update.
 
@@ -45,7 +45,7 @@ useKeyboardHandler({
 });
 ```
 
-Closing the keyboard while opening a new screen could leave a gap at the bottom. `KeyboardAvoidingView` saved the keyboard height as the screen mounted. The handler saw the keyboard close and removed the padding, but the saved height could arrive later and bring the padding back. Now the view reads and applies the current height in `onSync`, after the handler attaches.
+Say you tap a button that closes the keyboard and opens a new screen. The keyboard is gone, but the new screen still has a gap at the bottom. That could happen when `KeyboardAvoidingView` applied a height it had read before the keyboard closed. Now it uses `onSync` to read the current height when it starts listening.
 
 ## ⌨️ Keep the focused input in view
 
