@@ -38,6 +38,7 @@
 <h2 class="anchor anchorWithStickyNavbar_LWe7" id="-whats-next">🤔 What's next?<a class="hash-link" aria-label="Direct link to 🤔 What's next?" title="Direct link to 🤔 What's next?" href="https://kirillzyusko.github.io/react-native-keyboard-controller/pr-preview/pr-1818/blog/release-1-25#-whats-next">​</a></h2>
 <p>I'm still working on keeping the keyboard in sync with the screen during an interactive back swipe on iOS. <code>onSync</code> is a small part of that work, and I hope to ship the back-swipe fix soon.</p>
 <p>I'm also working on <code>CustomKeyboard</code>, a component for replacing the system keyboard with your own UI. The goal is to make the switch feel like it does in native apps, for example when a chat app swaps the system keyboard for its own emoji picker.</p>
+<p>When I work through open issues, bug reports from <a href="https://github.com/sponsors/kirillzyusko" target="_blank" rel="noopener noreferrer">sponsors</a> get first priority.</p>
 <p>Follow along for previews and updates on <a href="https://x.com/ziusko" target="_blank" rel="noopener noreferrer">X</a> and <a href="https://github.com/kirillzyusko/react-native-keyboard-controller" target="_blank" rel="noopener noreferrer">GitHub</a>. 😊</p>]]></content:encoded>
             <category>react-native</category>
             <category>keyboard</category>
