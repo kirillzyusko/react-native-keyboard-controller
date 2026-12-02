@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://kirillzyusko.github.io/react-native-keyboard-controller/pr-preview/pr-1818/blog</id>
     <title>Keyboard Controller Blog</title>
-    <updated>2026-12-01T00:00:00.000Z</updated>
+    <updated>2026-12-03T00:00:00.000Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <link rel="alternate" href="https://kirillzyusko.github.io/react-native-keyboard-controller/pr-preview/pr-1818/blog"/>
     <subtitle>Keyboard Controller Blog</subtitle>
@@ -11,7 +11,7 @@
         <title type="html"><![CDATA[Version 1.25 — more reliable keyboard and input tracking 🎯]]></title>
         <id>https://kirillzyusko.github.io/react-native-keyboard-controller/pr-preview/pr-1818/blog/release-1-25</id>
         <link href="https://kirillzyusko.github.io/react-native-keyboard-controller/pr-preview/pr-1818/blog/release-1-25"/>
-        <updated>2026-12-01T00:00:00.000Z</updated>
+        <updated>2026-12-03T00:00:00.000Z</updated>
         <summary type="html"><![CDATA[1.25.0 is a small release focused on keyboard and input timing. It fixes a few cases where a screen opens, rotates, or changes focus while the keyboard is already visible.]]></summary>
         <content type="html"><![CDATA[<p><code>1.25.0</code> is a small release focused on keyboard and input timing. It fixes a few cases where a screen opens, rotates, or changes focus while the keyboard is already visible.</p>
 <div class="center"><img src="https://kirillzyusko.github.io/react-native-keyboard-controller/pr-preview/pr-1818/assets/images/sync-fdc993fca47ba05fd26bd14f39940bc2.png" alt="The chat screen appears with the keyboard already visible before its worklet handler attaches on the UI thread." width="217" height="434"></div>
@@ -37,7 +37,7 @@
 <h2 class="anchor anchorWithStickyNavbar_LWe7" id="-whats-next">🤔 What's next?<a class="hash-link" aria-label="Direct link to 🤔 What's next?" title="Direct link to 🤔 What's next?" href="https://kirillzyusko.github.io/react-native-keyboard-controller/pr-preview/pr-1818/blog/release-1-25#-whats-next">​</a></h2>
 <p>I'm still working on keeping the keyboard in sync with the screen during an interactive back swipe on iOS. <code>onSync</code> is a small part of that work, and I hope to ship the back-swipe fix soon.</p>
 <p>I'm also working on <code>CustomKeyboard</code>, a component for replacing the system keyboard with your own UI. The goal is to make the switch feel like it does in native apps, for example when a chat app swaps the system keyboard for its own emoji picker.</p>
-<p>I want this to be an open-source library people can rely on, so fixing bugs is also a priority. There are about 100 open issues, and I expect to close some of them soon. As I work through them, bug reports from <a href="https://github.com/sponsors/kirillzyusko" target="_blank" rel="noopener noreferrer">sponsors</a> get first priority.</p>
+<p>I want this to be an open-source library people can rely on, so fixing bugs is also a priority. There are about 100 open issues, and I expect to close some of them soon. As I work through them, bug reports from <a href="https://github.com/sponsors/kirillzyusko" target="_blank" rel="noopener noreferrer">sponsors</a> get first priority. 💖</p>
 <p>Follow along for previews and updates on <a href="https://x.com/ziusko" target="_blank" rel="noopener noreferrer">X</a> and <a href="https://github.com/kirillzyusko/react-native-keyboard-controller" target="_blank" rel="noopener noreferrer">GitHub</a>. 😊</p>]]></content>
         <author>
             <name>Kirill Zyusko</name>
