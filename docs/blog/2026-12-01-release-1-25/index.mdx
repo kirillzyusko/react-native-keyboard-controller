@@ -51,7 +51,7 @@ Say you tap a button that closes the keyboard and opens a new screen. The keyboa
 
 With `useFocusedInputHandler`, `onSelectionChange` now receives the current selection whenever the handler attaches while an input is already focused, even if the caret hasn't moved. Like `onSync` in `useKeyboardHandler`, it gives the handler the current state when it starts listening.
 
-Apps can upgrade without changing how they call the hook. That change to the public contract is one reason for the minor version bump. On Android, it also lets `KeyboardAwareScrollView` bring an `autoFocus` field into view as soon as the keyboard opens. Previously, it could stay hidden until you typed. 😬
+On Android, `KeyboardAwareScrollView` uses that initial selection to bring an `autoFocus` field into view as soon as the keyboard opens. Previously, the field could stay hidden until you typed. 😬 The fix changes when `onSelectionChange` can fire, so it ships in a minor release. For existing apps, upgrading is enough to get the fix.
 
 ## 🤖 Consistent keyboard events on Android
 
