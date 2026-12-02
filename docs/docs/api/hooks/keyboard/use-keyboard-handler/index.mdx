@@ -77,7 +77,18 @@ Since `onMove` handler on iOS is based on `CADisplayLink` usage - you may need t
 
 This function is called after the handler gets attached: when a component is mounted and when a frozen screen becomes active again. The event contains **current** state of the keyboard: `height` and `progress` that the keyboard has at this moment, `target` of the currently focused `TextInput` (`-1` if there is no focused input) and `duration` equal to `0`.
 
-Events dispatched while the handler was not attached are not delivered to it. Use `onSync` to initialize values that other handlers update, i. e. when a component is mounted while the keyboard is already visible:
+Events dispatched while the handler was not attached are not delivered to it. Use `onSync` to initialize values that other handlers update. For example, when a chat opens from a search field with the keyboard already visible, the chat can use `onSync` to position its message field above the keyboard as soon as it mounts.
+
+<div className="row margin-bottom--md" style={{ flexDirection: "row-reverse" }}>
+  <div className="col col--3 text--center">
+    <img
+      className="margin-bottom--sm"
+      src={require("./sync.png").default}
+      alt="A chat opens over the conversation list with its message field above the already visible keyboard."
+      width={217}
+    />
+  </div>
+  <div className="col col--9">
 
 ```ts
 useKeyboardHandler(
@@ -91,6 +102,9 @@ useKeyboardHandler(
   [],
 );
 ```
+
+  </div>
+</div>
 
 #### `onStart`
 
