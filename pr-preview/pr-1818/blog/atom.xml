@@ -52,7 +52,7 @@
         <title type="html"><![CDATA[Version 1.24 — Swift Package Manager and on-demand Android view managers 📦]]></title>
         <id>https://kirillzyusko.github.io/react-native-keyboard-controller/pr-preview/pr-1818/blog/release-1-24</id>
         <link href="https://kirillzyusko.github.io/react-native-keyboard-controller/pr-preview/pr-1818/blog/release-1-24"/>
-        <updated>2026-11-20T00:00:00.000Z</updated>
+        <updated>2026-11-23T00:00:00.000Z</updated>
         <summary type="html"><![CDATA[Version 1.24.0 is an intentionally small release ahead of React Native 0.89. It adds Swift Package Manager (SwiftPM) support on iOS and on-demand view managers on Android.]]></summary>
         <content type="html"><![CDATA[<p>Version <code>1.24.0</code> is an intentionally small release ahead of React Native 0.89. It adds Swift Package Manager (SwiftPM) support on iOS and on-demand view managers on Android.</p>
 <!-- -->
@@ -88,7 +88,7 @@
         <title type="html"><![CDATA[Version 1.23 — precise input tracking, fewer preload artifacts, and transparent KeyboardExtender 🎯]]></title>
         <id>https://kirillzyusko.github.io/react-native-keyboard-controller/pr-preview/pr-1818/blog/release-1-23</id>
         <link href="https://kirillzyusko.github.io/react-native-keyboard-controller/pr-preview/pr-1818/blog/release-1-23"/>
-        <updated>2026-11-04T00:00:00.000Z</updated>
+        <updated>2026-11-05T00:00:00.000Z</updated>
         <summary type="html"><![CDATA[1.23.0 is intentionally a small release. There is no big new component this]]></summary>
         <content type="html"><![CDATA[<p><code>1.23.0</code> is intentionally a small release. There is no big new component this
 time — instead it makes <code>KeyboardAwareScrollView</code> track the focused input more
