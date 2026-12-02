@@ -55,7 +55,7 @@ Apps can upgrade without changing how they call the hook. That change to the pub
 
 ## 🤖 Consistent keyboard events on Android
 
-Android can report a new keyboard height without the usual animation callbacks, for example during rotation. The native code now uses the same path to sync the keyboard position in those cases and when an open keyboard resizes, such as when switching to the emoji keyboard.
+Android can report a new keyboard height without the usual animation callbacks, for example during rotation. The native implementation now uses the same code path to sync the keyboard position in those cases and when an open keyboard resizes (such as when switching to the emoji keyboard).
 
 Both cases now update the keyboard height and dispatch the same sequence. Worklets get `onStart`, `onMove`, and `onEnd`, and JavaScript listeners get the matching `will` and `did` events. That keeps keyboard hooks and JavaScript listeners in sync even when Android skips the animation callbacks.
 
