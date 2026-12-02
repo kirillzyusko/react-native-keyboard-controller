@@ -33,13 +33,13 @@ useKeyboardHandler({
 });
 ```
 
-Previously, if you dismissed the keyboard while navigating to a screen with `KeyboardAvoidingView`, the new screen could keep an empty space at the bottom. The view read the keyboard height on the JavaScript thread as it mounted, and that value could arrive on the UI thread after the keyboard had finished closing. `KeyboardAvoidingView` now uses `onSync` to read and apply the current height and progress on the UI thread, so a stale value from mount can no longer bring the padding back.
+Closing the keyboard while opening a new screen could leave a gap at the bottom. `KeyboardAvoidingView` saved the keyboard height as the screen mounted. The handler saw the keyboard close and removed the padding, but the saved height could arrive later and bring the padding back. Now the view reads and applies the current height in `onSync`, after the handler attaches.
 
 ## ⌨️ Keep the focused input in view
 
 With `useFocusedInputHandler`, `onSelectionChange` now receives the current selection whenever the handler attaches while an input is already focused, even if the caret hasn't moved. Like `onSync` in `useKeyboardHandler`, it gives the handler the current state when it starts listening.
 
-Apps can upgrade without changing how they call the hook. That change to the public contract is one reason for the minor version bump. On Android, it also lets `KeyboardAwareScrollView` bring an empty `autoFocus` number-pad field into view as soon as the keyboard opens. Previously, it could stay hidden until you typed.
+Apps can upgrade without changing how they call the hook. That change to the public contract is one reason for the minor version bump. On Android, it also lets `KeyboardAwareScrollView` bring an `autoFocus` field into view as soon as the keyboard opens. Previously, it could stay hidden until you typed. 😬
 
 ## 🤖 Consistent keyboard events on Android
 
@@ -62,8 +62,8 @@ Rebuild your app after updating. If your iOS app uses CocoaPods, run `pod instal
 
 ## 🤔 What's next?
 
-We're still working on keeping the keyboard in sync with the screen during an interactive back swipe on iOS. `onSync` is a small part of that work, and we hope to ship the back-swipe fix soon.
+I'm still working on keeping the keyboard in sync with the screen during an interactive back swipe on iOS. `onSync` is a small part of that work, and I hope to ship the back-swipe fix soon.
 
-We're also working on `CustomKeyboard`, a component for replacing the system keyboard with your own UI. The goal is to make the switch feel like it does in native apps, for example when a chat app swaps the system keyboard for its own emoji picker.
+I'm also working on `CustomKeyboard`, a component for replacing the system keyboard with your own UI. The goal is to make the switch feel like it does in native apps, for example when a chat app swaps the system keyboard for its own emoji picker.
 
 Follow along for previews and updates on [X](https://x.com/ziusko) and [GitHub](https://github.com/kirillzyusko/react-native-keyboard-controller). 😊
