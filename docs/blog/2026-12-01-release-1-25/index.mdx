@@ -62,7 +62,7 @@ Both cases now update the keyboard height and dispatch the same sequence. Workle
 ## 🍎 Two iOS focus fixes
 
 - The library restores the original input delegate as soon as the field loses focus. This prevents a crash when a native view is recycled for a masked input.
-- The library checks for `KeyboardToolbar.Group` when an input gets focus, even in apps that never render a toolbar. It now checks the native view class directly, reducing main-thread work on every focus change. That makes stalls less likely on older or lower-end devices, especially on screens with many views.
+- When a text input gets focus, the library looks for `KeyboardToolbar.Group` in the native view hierarchy, even in apps that never render a toolbar. It now checks the native view class directly, reducing main-thread work on every focus change. That makes stalls less likely on older or lower-end devices, especially on screens with many views.
 
 ## 📦 Upgrading
 
