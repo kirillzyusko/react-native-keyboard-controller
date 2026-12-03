@@ -2024,7 +2024,7 @@ useKeyboardHandler(
 );
 ```
 
-![A back swipe reveals the conversation list while the chat and its keyboard stay aligned.](/react-native-keyboard-controller/pr-preview/pr-1821/assets/images/sync-fdc993fca47ba05fd26bd14f39940bc2.png)
+![A back swipe reveals the conversation list while the chat and its keyboard stay aligned.](/react-native-keyboard-controller/pr-preview/pr-1821/assets/images/sync-6f5524516d698e0a52d73aabc8375216.png)
 
 ```
 useKeyboardHandler(
@@ -2057,7 +2057,7 @@ useKeyboardHandler(
 );
 ```
 
-![](/react-native-keyboard-controller/pr-preview/pr-1821/assets/images/start-a9b2253477d85f1a00999a610260b136.png)
+![](/react-native-keyboard-controller/pr-preview/pr-1821/assets/images/start-db0758bcd8b7eeed2bea701fba399a01.png)
 
 ```
 useKeyboardHandler(
@@ -2090,7 +2090,7 @@ useKeyboardHandler(
 );
 ```
 
-![](/react-native-keyboard-controller/pr-preview/pr-1821/assets/images/move-d62a207d1b4916e657e907a4f632531f.png)
+![](/react-native-keyboard-controller/pr-preview/pr-1821/assets/images/move-4e2b254962e4ad916a65421a26670c11.png)
 
 ```
 useKeyboardHandler(
@@ -2126,7 +2126,7 @@ useKeyboardHandler(
 );
 ```
 
-![](/react-native-keyboard-controller/pr-preview/pr-1821/assets/images/interactive-1d817ea77bac8ce5855b595cca76577a.png)
+![](/react-native-keyboard-controller/pr-preview/pr-1821/assets/images/interactive-447748cfd670f3a9633097cffdfe80fc.png)
 
 ```
 useKeyboardHandler(
@@ -2166,7 +2166,7 @@ useKeyboardHandler(
 );
 ```
 
-![](/react-native-keyboard-controller/pr-preview/pr-1821/assets/images/end-a7dce8ea32c767ed618cad77a536ef68.png)
+![](/react-native-keyboard-controller/pr-preview/pr-1821/assets/images/end-c6f16742f8930357de96ba82c12fd65b.png)
 
 ```
 useKeyboardHandler(
