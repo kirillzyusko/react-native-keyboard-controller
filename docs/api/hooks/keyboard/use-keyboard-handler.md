@@ -7,6 +7,9 @@
 ```
 useKeyboardHandler(
   {
+    onSync: (e) => {
+      "worklet";
+    },
     onStart: (e) => {
       "worklet";
     },
@@ -26,7 +29,7 @@ useKeyboardHandler(
 
 Worklet directives
 
-Don't forget to add `worklet` directive to all `onStart`/`onMove`/`onInteractive`/`onEnd` handlers. Otherwise your code will throw exception.
+Don't forget to add `worklet` directive to all `onSync`/`onStart`/`onMove`/`onInteractive`/`onEnd` handlers. Otherwise your code will throw exception.
 
 These handlers are not workletized by default, since it's not a part of `reanimated` package.
 
@@ -48,6 +51,42 @@ Since `onMove` handler on iOS is based on `CADisplayLink` usage - you may need t
 
 ### Handlers[​](/react-native-keyboard-controller/docs/api/hooks/keyboard/use-keyboard-handler.md#handlers "Direct link to Handlers")
 
+#### `onSync`[​](/react-native-keyboard-controller/docs/api/hooks/keyboard/use-keyboard-handler.md#onsync "Direct link to onsync")
+
+<!-- -->
+
+This function is called after the handler gets attached: when a component is mounted and when a frozen screen becomes active again. The event contains **current** state of the keyboard: `height` and `progress` that the keyboard has at this moment, `target` of the currently focused `TextInput` (`-1` if there is no focused input) and `duration` equal to `0`.
+
+Events dispatched while the handler was not attached are not delivered to it. Use `onSync` to initialize values that other handlers update. For example, when a chat opens with an auto-focused message field, the keyboard may already be visible by the time the handler attaches. `onSync` lets the chat position its message field using the current keyboard height.
+
+```
+useKeyboardHandler(
+  {
+    onSync: (e) => {
+      "worklet";
+      progress.value = e.progress;
+      height.value = e.height;
+    },
+  },
+  [],
+);
+```
+
+![A back swipe reveals the conversation list while the chat and its keyboard stay aligned.](/react-native-keyboard-controller/assets/images/sync-6f5524516d698e0a52d73aabc8375216.png)
+
+```
+useKeyboardHandler(
+  {
+    onSync: (e) => {
+      "worklet";
+      progress.value = e.progress;
+      height.value = e.height;
+    },
+  },
+  [],
+);
+```
+
 #### `onStart`[​](/react-native-keyboard-controller/docs/api/hooks/keyboard/use-keyboard-handler.md#onstart "Direct link to onstart")
 
 <!-- -->
@@ -66,7 +105,7 @@ useKeyboardHandler(
 );
 ```
 
-![](/react-native-keyboard-controller/assets/images/start-c5a5b4c6fc1253662e75d2afccfaca36.png)
+![](/react-native-keyboard-controller/assets/images/start-db0758bcd8b7eeed2bea701fba399a01.png)
 
 ```
 useKeyboardHandler(
@@ -99,7 +138,7 @@ useKeyboardHandler(
 );
 ```
 
-![](/react-native-keyboard-controller/assets/images/move-897e3fe5308b086400bf8409326216a8.png)
+![](/react-native-keyboard-controller/assets/images/move-8c8772cb45706c8cf91fc6af337a380d.png)
 
 ```
 useKeyboardHandler(
@@ -135,7 +174,7 @@ useKeyboardHandler(
 );
 ```
 
-![](/react-native-keyboard-controller/assets/images/interactive-68b80f7c75246c4f04c6612ad96464dc.png)
+![](/react-native-keyboard-controller/assets/images/interactive-fc208771aed69b9b0f0fb411ffe55fec.png)
 
 ```
 useKeyboardHandler(
@@ -175,7 +214,7 @@ useKeyboardHandler(
 );
 ```
 
-![](/react-native-keyboard-controller/assets/images/end-c49034cb57db9ee21dad686875646d23.png)
+![](/react-native-keyboard-controller/assets/images/end-c6f16742f8930357de96ba82c12fd65b.png)
 
 ```
 useKeyboardHandler(
