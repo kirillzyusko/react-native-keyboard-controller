@@ -156,7 +156,7 @@ To fix this, you must either:
 
 Without one of these solutions, users won't be able to scroll or interact with content in the minimum padding area.
 
-### `onContentInsetChange` (since 1.21.7)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-chat-scroll-view.md#oncontentinsetchange "Direct link to oncontentinsetchange")
+### `onContentInsetChange`[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-chat-scroll-view.md#oncontentinsetchange "Direct link to oncontentinsetchange")
 
 A callback fired whenever the effective content inset changes — i.e. the static [`contentInset`](https://reactnative.dev/docs/scrollview#contentinset) prop combined with the dynamic keyboard-driven padding (`keyboardPadding + extraContentPadding`, or `blankSpace` when it dominates).
 
@@ -172,7 +172,7 @@ When to use it?
 
 On **Android**, the synthetic content inset is *not* included in the native `onScroll` event payload (because the inset is simulated at the React Native layer rather than reported by the native `ScrollView`). Use `onContentInsetChange` to track the current inset alongside scroll offsets.
 
-### `onEndVisible` (since 1.21.7)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-chat-scroll-view.md#onendvisible "Direct link to onendvisible")
+### `onEndVisible`[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-chat-scroll-view.md#onendvisible "Direct link to onendvisible")
 
 A callback fired whenever the visibility of the content "end" changes — **both** when the user arrives at the end and when they leave it. The boolean parameter reflects the new state.
 
