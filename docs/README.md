@@ -32,7 +32,7 @@ The site has two doc versions: `1.x` (released, served at `/docs`) is a copy of 
 yarn release
 ```
 
-Mark features that need a newer library version with the version that introduced them. Features available in `1.14.x` have no tag: older versions get about 0.1% of weekly npm downloads.
+Mark features that need a newer library version with the version that introduced them. Features available in `1.14.x` have no tag: older versions get about 0.1% of weekly npm downloads. A feature released in the same minor as its page (`1.21.7` on a `1.21.0` page) has no tag either.
 
 - a page: `sidebar_custom_props: { since: "1.18.0" }` in the front matter (shown after the title and in the sidebar);
 - a heading: `` ### `preload` <Since version="1.18.0" /> `` (`remark-since.js` drops the space before `<Since />`, so the heading anchor stays the same);
