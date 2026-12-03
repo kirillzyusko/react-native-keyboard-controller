@@ -7,6 +7,8 @@ keywords:
     disabled,
     setEnabled,
   ]
+sidebar_custom_props:
+  since: "1.8.0"
 ---
 
 # useKeyboardController

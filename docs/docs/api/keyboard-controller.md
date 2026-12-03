@@ -52,7 +52,7 @@ This method is used to restore the default `windowSoftInputMode` (`softwareKeybo
 KeyboardController.setDefaultMode();
 ```
 
-### `preload` <div className="label ios"></div>
+### `preload` <div className="label ios"></div><Since version="1.18.0" />
 
 ```ts
 static preload(): void;
@@ -64,25 +64,25 @@ This method preloads the keyboard to prevent noticeable delay when the user focu
 KeyboardController.preload();
 ```
 
-### `dismiss`
+### `dismiss`<Since version="1.10.0" />
 
 ```ts
 static dismiss(options?: DismissOptions): Promise<void>;
 ```
 
-This method is used to hide the keyboard. It triggers the dismissal of the keyboard. The method returns promise that will be resolved only when keyboard is fully hidden (if keyboard is already hidden it will resolve immediately):
+This method is used to hide the keyboard. It triggers the dismissal of the keyboard. The method returns promise <Since version="1.15.0" /> that will be resolved only when keyboard is fully hidden (if keyboard is already hidden it will resolve immediately):
 
 ```ts
 await KeyboardController.dismiss();
 ```
 
-If you want to hide a keyboard and keep focus then you can pass `keepFocus` option:
+If you want to hide a keyboard and keep focus then you can pass `keepFocus` <Since version="1.15.0" /> option:
 
 ```ts
 await KeyboardController.dismiss({ keepFocus: true });
 ```
 
-If you want to hide keyboard immediately (i. e. without animation), you can pass `animated` option:
+If you want to hide keyboard immediately (i. e. without animation), you can pass `animated` <Since version="1.19.0" /> option:
 
 ```ts
 await KeyboardController.dismiss({ animated: false });
@@ -94,7 +94,7 @@ The equivalent method from `react-native` relies on specific internal components
 In contrast, the described method enables keyboard dismissal for any focused input, extending functionality beyond the limitations of the default implementation.
 :::
 
-### `isVisible`
+### `isVisible`<Since version="1.15.0" />
 
 ```ts
 static isVisible(): boolean;
@@ -108,7 +108,7 @@ if (KeyboardController.isVisible()) {
 }
 ```
 
-### `state`
+### `state`<Since version="1.15.0" />
 
 ```ts
 static state(): KeyboardEventData;
@@ -129,7 +129,7 @@ type KeyboardEventData = {
 };
 ```
 
-### `setFocusTo`
+### `setFocusTo`<Since version="1.11.0" />
 
 ```ts
 static setFocusTo(direction: "prev" | "current" | "next"): void;

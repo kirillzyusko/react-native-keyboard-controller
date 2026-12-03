@@ -8,6 +8,8 @@ keywords:
     focused input,
     layout,
   ]
+sidebar_custom_props:
+  since: "1.9.0"
 ---
 
 # useReanimatedFocusedInput
@@ -51,7 +53,7 @@ type FocusedInputLayoutChangedEvent = {
 };
 ```
 
-### `update`
+### `update`<Since version="1.20.0" />
 
 To update the focused input, use `update` function. Thus you can query the position on demand from JS thread.
 

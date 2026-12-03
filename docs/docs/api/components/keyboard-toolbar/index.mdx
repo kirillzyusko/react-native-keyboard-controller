@@ -10,6 +10,8 @@ keywords:
     keyboard previous input,
     keyboard done button,
   ]
+sidebar_custom_props:
+  since: "1.11.0"
 ---
 
 # KeyboardToolbar
@@ -39,7 +41,7 @@ import toolbar from "./toolbar.lottie.json";
 - **Extends ViewProps** 📜: Supports all the props that `View` component has.
 - **Compound component pattern** 🔌: Mix and match sub-components for granular control over the toolbar's structure.
 
-## Compound Components
+## Compound Components<Since version="1.19.0" />
 
 The new API uses sub-components as children of `KeyboardToolbar`. These allow for precise customization, such as conditional rendering of buttons or injecting custom elements.
 
@@ -332,7 +334,7 @@ The property that allows to specify custom text for `Done` button.
 </KeyboardToolbar>
 ```
 
-### `<KeyboardToolbar.Group>`
+### `<KeyboardToolbar.Group>`<Since version="1.21.0" />
 
 This component defines a group of inputs that form an isolated navigation region. When the user presses the prev/next arrows on `KeyboardToolbar`, the focus will only cycle through inputs **within the same group**. Inputs outside the group are not reachable from within, and inputs inside the group are not reachable from outside.
 
@@ -354,15 +356,15 @@ When a grouped input is focused, the toolbar's prev/next buttons reflect the pos
 
 ## Props
 
-### [`View Props`](https://reactnative.dev/docs/view#props)
+### [`View Props`](https://reactnative.dev/docs/view#props)<Since version="1.14.0" />
 
 Inherits [View Props](https://reactnative.dev/docs/view#props).
 
-### [`KeyboardStickyViewProps`](./keyboard-sticky-view)
+### [`KeyboardStickyViewProps`](./keyboard-sticky-view)<Since version="1.15.0" />
 
 Inherits [KeyboardStickyViewProps](./keyboard-sticky-view).
 
-### `insets`
+### `insets`<Since version="1.16.8" />
 
 An object containing `left` and `right` properties that define the `KeyboardToolbar` padding. This helps prevent overlap with system UI elements, especially in landscape orientation:
 
@@ -376,7 +378,7 @@ const insets = useSafeAreaInsets();
 <KeyboardToolbar insets={insets} />;
 ```
 
-### `opacity`
+### `opacity`<Since version="1.12.0" />
 
 This property allows to specify the opacity of the toolbar container. The value must be specified in hexadecimal format. Default value is `FF`.
 

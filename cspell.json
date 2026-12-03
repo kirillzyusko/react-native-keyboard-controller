@@ -210,7 +210,8 @@
     "NDEBUG",
     "subpaths",
     "swiftpm",
-    "xcframeworks"
+    "xcframeworks",
+    "nums"
   ],
   "ignorePaths": [
     "node_modules",

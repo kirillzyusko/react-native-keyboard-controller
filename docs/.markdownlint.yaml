@@ -3,6 +3,6 @@ default: true
 # Disable checks for line length
 MD013: false
 
-# Disable check for inline html (badges)
+# Disable check for inline html (platform labels and version tags)
 MD033:
-  allowed_elements: ["div"]
+  allowed_elements: ["div", "Since"]

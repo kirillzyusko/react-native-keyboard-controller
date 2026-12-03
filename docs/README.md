@@ -24,6 +24,22 @@ yarn build
 
 This command generates static content into the `build` directory and can be served using any static contents hosting service.
 
+## Versions
+
+The site has two doc versions: `1.x` (released, served at `/docs`) is a copy of `docs` in `versioned_docs/version-1.x`, and `next` (`/docs/next`) is the `docs` folder itself. After publishing a release, copy `docs` to `1.x`:
+
+```bash
+yarn release
+```
+
+Mark features that need a newer library version with the version that introduced them:
+
+- a page: `sidebar_custom_props: { since: "1.18.0" }` in the front matter (shown after the title and in the sidebar);
+- a heading: `` ### `preload`<Since version="1.18.0" /> `` (no space before `<Since />`, so the heading anchor stays the same);
+- an option in text: `` `keepFocus` <Since version="1.15.0" /> ``.
+
+The removed per-minor versions (`/docs/1.17.0/...`) redirect to the same pages of `1.x`, see `redirects.js`.
+
 ## Deployment
 
 Using SSH:

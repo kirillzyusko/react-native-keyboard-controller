@@ -2,6 +2,9 @@
 // Note: type annotations allow type checking and IDEs autocompletion
 
 const { themes } = require("prism-react-renderer");
+
+const { createRedirects, redirects } = require("./redirects");
+
 const lightCodeTheme = themes.github;
 const darkCodeTheme = themes.dracula;
 
@@ -47,72 +50,15 @@ const config = {
           sidebarPath: require.resolve("./sidebars.js"),
           editUrl:
             "https://github.com/kirillzyusko/react-native-keyboard-controller/tree/main/docs/",
+          // `1.x` is a copy of `docs` (see `yarn release`), so edits go to `docs`
+          editCurrentVersion: true,
           versions: {
-            "1.0.0": {
-              label: "1.0.0-1.3.0",
+            "current": {
+              label: "next",
+              path: "next",
             },
-            "1.4.0": {
-              label: "1.4.0",
-            },
-            "1.5.0": {
-              label: "1.5.0",
-            },
-            "1.6.0": {
-              label: "1.6.0",
-            },
-            "1.7.0": {
-              label: "1.7.0",
-            },
-            "1.8.0": {
-              label: "1.8.0",
-            },
-            "1.9.0": {
-              label: "1.9.0",
-            },
-            "1.10.0": {
-              label: "1.10.0",
-            },
-            "1.11.0": {
-              label: "1.11.0",
-            },
-            "1.12.0": {
-              label: "1.12.0",
-            },
-            "1.13.0": {
-              label: "1.13.0",
-            },
-            "1.14.0": {
-              label: "1.14.0",
-            },
-            "1.15.0": {
-              label: "1.15.0",
-            },
-            "1.16.0": {
-              label: "1.16.0",
-            },
-            "1.17.0": {
-              label: "1.17.0",
-            },
-            "1.18.0": {
-              label: "1.18.0",
-            },
-            "1.19.0": {
-              label: "1.19.0",
-            },
-            "1.20.0": {
-              label: "1.20.0",
-            },
-            "1.21.0": {
-              label: "1.21.0",
-            },
-            "1.22.0": {
-              label: "1.22.0",
-            },
-            "1.23.0": {
-              label: "1.23.0-1.24.0",
-            },
-            "1.25.0": {
-              label: "1.25.0",
+            "1.x": {
+              label: "1.x",
             },
           },
         },
@@ -133,6 +79,15 @@ const config = {
   ],
   plugins: [
     [
+      "@docusaurus/plugin-client-redirects",
+      {
+        // pages of the removed per-minor doc versions (`/docs/1.17.0/...`)
+        // and pages that moved to another path
+        createRedirects,
+        redirects,
+      },
+    ],
+    [
       "@signalwire/docusaurus-plugin-llms-txt",
       {
         // Plugin options
@@ -142,7 +97,7 @@ const config = {
           "Documentation for react-native-keyboard-controller. Package that allows to control each frame of keyboard movement in react native.",
         content: {
           includePages: true,
-          excludeRoutes: ["**/docs/1.*/**", "**/docs/next/**"],
+          excludeRoutes: ["**/docs/next/**"],
           enableMarkdownFiles: true,
           enableLlmsFullTxt: true,
         },

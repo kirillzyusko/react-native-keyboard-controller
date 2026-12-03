@@ -36,7 +36,7 @@ This guide provides a concise overview of the main UI components in `react-nativ
 If you are building a chat application, check out the dedicated [guide](./building-chat-app) that explores pitfalls of building chat app layout and shows how to solve them using [`KeyboardChatScrollView`](../api/components/keyboard-chat-scroll-view) component.
 :::
 
-## [`KeyboardAvoidingView`](../api/components/keyboard-avoiding-view)
+## [`KeyboardAvoidingView`](../api/components/keyboard-avoiding-view)<Since version="1.7.0" />
 
 import Lottie from "lottie-react";
 import Video from "@site/src/components/Video";
@@ -63,7 +63,7 @@ Use `KeyboardAvoidingView` when you need to prevent the keyboard from hiding imp
 
 You can control how it adjusts using the `behavior` prop (`padding`, `height`, `position`, `translate-with-padding`). Use `keyboardVerticalOffset` to account for navigation headers, or enable `automaticOffset` to have headers and modals handled automatically.
 
-## [`KeyboardStickyView`](../api/components/keyboard-sticky-view)
+## [`KeyboardStickyView`](../api/components/keyboard-sticky-view)<Since version="1.9.0" />
 
 `KeyboardStickyView` is designed specifically to make a view "sticky" to the top edge of the keyboard, moving perfectly in sync with it as it animates.
 
@@ -90,7 +90,7 @@ Unlike `KeyboardAvoidingView`, it achieves this using only _vertical translation
 
 You can use the `offset` prop to fine-tune its vertical position relative to the keyboard's edge.
 
-## [`KeyboardAwareScrollView`](../api/components/keyboard-aware-scroll-view)
+## [`KeyboardAwareScrollView`](../api/components/keyboard-aware-scroll-view)<Since version="1.10.0" />
 
 <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
   <Lottie
@@ -105,7 +105,7 @@ For screens with scrollable content and multiple inputs, such as forms or long l
 
 Key props like `bottomOffset` help control the spacing below the focused input, while `extraKeyboardSpace` can add padding at the bottom when needed.
 
-## [`KeyboardToolbar`](../api/components/keyboard-toolbar)
+## [`KeyboardToolbar`](../api/components/keyboard-toolbar)<Since version="1.11.0" />
 
 <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
   <Lottie
@@ -120,7 +120,7 @@ To enhance the usability of forms with multiple `TextInput` fields, consider `Ke
 
 A major benefit is its use of the library's native focus control logic (`KeyboardController.setFocusTo`), simplifying development by handling the complexities of switching focus between inputs for you. It's highly customizable in appearance and behavior, allowing seamless integration into your app's design.
 
-## [`OverKeyboardView`](../api/views/over-keyboard-view)
+## [`OverKeyboardView`](../api/views/over-keyboard-view)<Since version="1.14.0" />
 
 <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
   <Lottie
@@ -135,7 +135,7 @@ A major benefit is its use of the library's native focus control logic (`Keyboar
 
 Its key difference from a standard `Modal` is precisely this ability to keep the keyboard open and active, enabling more seamless keyboard-centric interactions. Its usage is straightforward, primarily controlled via the `visible` boolean prop.
 
-## [`KeyboardExtender`](../api/views/keyboard-extender)
+## [`KeyboardExtender`](../api/views/keyboard-extender)<Since version="1.18.0" />
 
 <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
   <Lottie
@@ -152,7 +152,7 @@ It's perfect for adding quick action buttons or other custom input helpers direc
 
 Use the `enabled` prop to toggle its activation based on `TextInput` focus, and note that it **cannot contain other `TextInput`s** inside.
 
-## [`KeyboardBackgroundView`](../api/views/keyboard-background-view)
+## [`KeyboardBackgroundView`](../api/views/keyboard-background-view)<Since version="1.18.0" />
 
 <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
   <Lottie
@@ -179,7 +179,7 @@ It’s not meant to manage layout, respond to keyboard events, or overlay conten
 Use this when you want your UI to feel like it shares the same visual space as the system keyboard — particularly helpful for sticky toolbars, soft shadows, or themed transitions.
 :::
 
-## [`KeyboardEffects`](../api/components/keyboard-effects)
+## [`KeyboardEffects`](../api/components/keyboard-effects)<Since version="1.22.0" />
 
 <Video src="/video/keyboard-effects.webm" autoPlay loop muted />
 
