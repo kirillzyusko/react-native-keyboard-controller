@@ -1,6 +1,6 @@
 # react-native-keyboard-controller
 
-> Documentation for react-native-keyboard-controller. Package that allows to control each frame of keyboard movement in react native.
+> Documentation for react-native-keyboard-controller. Package that allows to control each frame of keyboard movement in react native. APIs marked as iOS only or Android only are no-ops on other platforms, so use them without `Platform.OS` checks.
 
 
 ## react-native-keyboard-controller

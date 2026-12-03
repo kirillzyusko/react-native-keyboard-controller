@@ -1,4 +1,4 @@
-# KeyboardStickyView
+# KeyboardStickyView (since 1.9.0)
 
 A `KeyboardStickyView` component seamlessly ensures that a designated view sticks to the keyboard's movements, maintaining visibility and interaction. Often referred to as a **keyboard accessory** or **keyboard accessory view**, it helps you enhance the user experience by preventing important UI elements from being obscured by the keyboard, creating a smooth and user-friendly interface in your React Native application.
 
@@ -29,7 +29,7 @@ const StickyFooter = () => {
 
 ## Props[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-sticky-view.md#props "Direct link to Props")
 
-### `enabled`[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-sticky-view.md#enabled "Direct link to enabled")
+### `enabled` (since 1.15.0)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-sticky-view.md#enabled "Direct link to enabled")
 
 A boolean prop indicating whether `KeyboardStickyView` is enabled or disabled. If disabled then view will be moved to its initial position (as keyboard would be closed) and will not react on keyboard movements. Default is `true`.
 

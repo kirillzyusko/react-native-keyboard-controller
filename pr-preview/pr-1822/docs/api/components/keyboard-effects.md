@@ -1,4 +1,4 @@
-# KeyboardEffects
+# KeyboardEffects (since 1.22.0)
 
 A `KeyboardEffects` component lets you render arbitrary content — colors, gradients, images, animations — **behind** the keyboard. Rendering an opaque view is enough to give the keyboard a solid, branded background instead of the default system blur. The `translucent` prop goes a step further for *animated* effects — it removes the native blur/backdrop entirely so a moving gradient or Skia shader shows through crisp and unaltered (the same idea behind the Apple Intelligence / Siri keyboard glow).
 
@@ -45,7 +45,7 @@ Multiple instances
 
 Multiple mounted `KeyboardEffects` instances share a single native keyboard state, reconciled the same way React Native's `StatusBar` reconciles multiple instances: each instance's `translucent` value sits on a shared stack, and whichever instance was mounted (or updated) most recently wins. When that instance unmounts, the keyboard falls back to the value of the next-most-recently-mounted instance still on screen — not straight to opaque.
 
-### `rounded`[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-effects.md#rounded "Direct link to rounded")
+### `rounded` (since 1.22.3)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-effects.md#rounded "Direct link to rounded")
 
 A boolean prop indicating whether the effect view should match the keyboard's rounded top corners. When `true` (default), content behind an opaque keyboard is clipped to those corners. Set it to `false` to ignore the automatic corner rounding and fully cover the keyboard bounds — useful when a scrollable surface behind the keyboard should remain completely occluded.
 

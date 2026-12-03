@@ -1,4 +1,4 @@
-# KeyboardToolbar
+# KeyboardToolbar (since 1.11.0)
 
 `KeyboardToolbar` is a view that sticky to the keyboard and has **next** and **previous** buttons for switching between inputs as well as **Done** button for closing the keyboard.
 
@@ -15,7 +15,7 @@ This component is fully customizable and allows you to define any behavior for p
 * **Extends ViewProps** 📜: Supports all the props that `View` component has.
 * **Compound component pattern** 🔌: Mix and match sub-components for granular control over the toolbar's structure.
 
-## Compound Components[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-toolbar.md#compound-components "Direct link to compound-components")
+## Compound Components (since 1.19.0)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-toolbar.md#compound-components "Direct link to compound-components")
 
 The new API uses sub-components as children of `KeyboardToolbar`. These allow for precise customization, such as conditional rendering of buttons or injecting custom elements.
 
@@ -305,7 +305,7 @@ The property that allows to specify custom text for `Done` button.
 </KeyboardToolbar>
 ```
 
-### `<KeyboardToolbar.Group>`[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-toolbar.md#keyboardtoolbargroup "Direct link to keyboardtoolbargroup")
+### `<KeyboardToolbar.Group>` (since 1.21.0)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-toolbar.md#keyboardtoolbargroup "Direct link to keyboardtoolbargroup")
 
 This component defines a group of inputs that form an isolated navigation region. When the user presses the prev/next arrows on `KeyboardToolbar`, the focus will only cycle through inputs **within the same group**. Inputs outside the group are not reachable from within, and inputs inside the group are not reachable from outside.
 
@@ -327,15 +327,15 @@ When a grouped input is focused, the toolbar's prev/next buttons reflect the pos
 
 ## Props[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-toolbar.md#props "Direct link to Props")
 
-### [`View Props`](https://reactnative.dev/docs/view#props)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-toolbar.md#view-props "Direct link to view-props")
+### [`View Props`](https://reactnative.dev/docs/view#props) (since 1.14.0)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-toolbar.md#view-props "Direct link to view-props")
 
 Inherits [View Props](https://reactnative.dev/docs/view#props).
 
-### [`KeyboardStickyViewProps`](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-sticky-view.md)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-toolbar.md#keyboardstickyviewprops "Direct link to keyboardstickyviewprops")
+### [`KeyboardStickyViewProps`](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-sticky-view.md) (since 1.15.0)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-toolbar.md#keyboardstickyviewprops "Direct link to keyboardstickyviewprops")
 
 Inherits [KeyboardStickyViewProps](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-sticky-view.md).
 
-### `insets`[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-toolbar.md#insets "Direct link to insets")
+### `insets` (since 1.16.8)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-toolbar.md#insets "Direct link to insets")
 
 An object containing `left` and `right` properties that define the `KeyboardToolbar` padding. This helps prevent overlap with system UI elements, especially in landscape orientation:
 
@@ -349,7 +349,7 @@ const insets = useSafeAreaInsets();
 <KeyboardToolbar insets={insets} />;
 ```
 
-### `opacity`[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-toolbar.md#opacity "Direct link to opacity")
+### `opacity` (since 1.12.0)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-toolbar.md#opacity "Direct link to opacity")
 
 This property allows to specify the opacity of the toolbar container. The value must be specified in hexadecimal format. Default value is `FF`.
 

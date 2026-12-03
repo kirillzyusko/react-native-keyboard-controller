@@ -1,4 +1,4 @@
-# KeyboardExtender
+# KeyboardExtender (since 1.18.0)
 
 <!-- -->
 
@@ -29,7 +29,7 @@ While both components serve similar purposes they are intended for different use
 
 A boolean prop indicating whether the component is enabled or disabled. If it's `true`, the component attaches to the keyboard. If it's `false`, it detaches.
 
-### `transparent`[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/views/keyboard-extender.md#transparent "Direct link to transparent")
+### `transparent` (since 1.23.0)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/views/keyboard-extender.md#transparent "Direct link to transparent")
 
 A boolean prop that removes the keyboard-styled background, so your content draws its own surface (for example a floating "Done" button). Default is `false`.
 

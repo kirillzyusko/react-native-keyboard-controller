@@ -1,4 +1,4 @@
-# KeyboardAvoidingView
+# KeyboardAvoidingView (since 1.7.0)
 
 This component will automatically adjust its height, position, or bottom padding based on the keyboard height to remain visible while the virtual keyboard is displayed.
 
@@ -104,7 +104,7 @@ Inherits [View Props](https://reactnative.dev/docs/view#props).
 
 Specify how to react to the presence of the keyboard. Could be one value of:
 
-* `translate-with-padding` - Combines **translation** (moves the view up) with **paddingTop** that gets applied only once per animation. As a result this mode delivers **the best** possible performance. It is commonly used in **chat-like** apps.
+* `translate-with-padding` (since 1.16.5) - Combines **translation** (moves the view up) with **paddingTop** that gets applied only once per animation. As a result this mode delivers **the best** possible performance. It is commonly used in **chat-like** apps.
 
 Building a chat app?
 
@@ -177,7 +177,7 @@ const headerHeight = useHeaderHeight() + (StatusBar.currentHeight ?? 0);
 
 Since `StatusBar.currentHeight` is an **Android-only** property, using `?? 0` ensures it doesn't cause issues on iOS. This approach avoids the need for `Platform.OS` or `Platform.select` checks.
 
-### `automaticOffset`[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-avoiding-view.md#automaticoffset "Direct link to automaticoffset")
+### `automaticOffset` (since 1.21.0)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-avoiding-view.md#automaticoffset "Direct link to automaticoffset")
 
 When `true`, the view automatically detects its position on screen, accounting for navigation headers, modals, and other layout offsets. This means `keyboardVerticalOffset` becomes purely additive extra space rather than compensation for unknown positioning.
 

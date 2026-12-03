@@ -1,4 +1,4 @@
-# useKeyboardHandler
+# useKeyboardHandler (since 1.4.0)
 
 `useKeyboardHandler` is a hook that offers low-level but more powerful API in comparison to `useKeyboardAnimation`. Using this hook you are getting an access to keyboard lifecycle events and you can easily determine the moment of the beginning animation, the end of the animation and get keyboard position in every frame of the animation.
 
@@ -46,12 +46,12 @@ Since `onMove` handler on iOS is based on `CADisplayLink` usage - you may need t
 
 * `height` - height of the keyboard;
 * `progress` - a value between `0` (closed) and `1` (opened) indicating relative keyboard position;
-* `duration` - duration of the animation;
-* `target` - tag of the focused `TextInput` (or `-1` if the tag is not found).
+* `duration` (since 1.6.0) - duration of the animation;
+* `target` (since 1.6.0) - tag of the focused `TextInput` (or `-1` if the tag is not found).
 
 ### Handlers[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/hooks/keyboard/use-keyboard-handler.md#handlers "Direct link to Handlers")
 
-#### `onSync`[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/hooks/keyboard/use-keyboard-handler.md#onsync "Direct link to onsync")
+#### `onSync` (since 1.25.0)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/hooks/keyboard/use-keyboard-handler.md#onsync "Direct link to onsync")
 
 <!-- -->
 
@@ -138,7 +138,7 @@ useKeyboardHandler(
 );
 ```
 
-![](/react-native-keyboard-controller/pr-preview/pr-1822/assets/images/move-4e2b254962e4ad916a65421a26670c11.png)
+![](/react-native-keyboard-controller/pr-preview/pr-1822/assets/images/move-8c8772cb45706c8cf91fc6af337a380d.png)
 
 ```
 useKeyboardHandler(
@@ -153,7 +153,7 @@ useKeyboardHandler(
 );
 ```
 
-#### `onInteractive`[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/hooks/keyboard/use-keyboard-handler.md#oninteractive "Direct link to oninteractive")
+#### `onInteractive` (since 1.5.0)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/hooks/keyboard/use-keyboard-handler.md#oninteractive "Direct link to oninteractive")
 
 <!-- -->
 
@@ -174,7 +174,7 @@ useKeyboardHandler(
 );
 ```
 
-![](/react-native-keyboard-controller/pr-preview/pr-1822/assets/images/interactive-447748cfd670f3a9633097cffdfe80fc.png)
+![](/react-native-keyboard-controller/pr-preview/pr-1822/assets/images/interactive-fc208771aed69b9b0f0fb411ffe55fec.png)
 
 ```
 useKeyboardHandler(

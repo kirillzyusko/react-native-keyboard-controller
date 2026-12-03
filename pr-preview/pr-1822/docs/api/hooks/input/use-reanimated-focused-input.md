@@ -1,4 +1,4 @@
-# useReanimatedFocusedInput
+# useReanimatedFocusedInput (since 1.9.0)
 
 Hook that returns an information about `TextInput` that currently has a focus. Returns `null` if no input has focus.
 
@@ -39,7 +39,7 @@ type FocusedInputLayoutChangedEvent = {
 };
 ```
 
-### `update`[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/hooks/input/use-reanimated-focused-input.md#update "Direct link to update")
+### `update` (since 1.20.0)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/hooks/input/use-reanimated-focused-input.md#update "Direct link to update")
 
 To update the focused input, use `update` function. Thus you can query the position on demand from JS thread.
 

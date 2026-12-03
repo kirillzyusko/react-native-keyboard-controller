@@ -1,4 +1,4 @@
-# useKeyboardState
+# useKeyboardState (since 1.17.0)
 
 `useKeyboardState` is a hook which gives an access to current keyboard state. This hook combines data from `KeyboardController.state()` and `KeyboardController.isVisible()` methods and makes it reactive (i. e. triggers a re-render when keyboard state/visibility has changed).
 

@@ -1,4 +1,4 @@
-# useKeyboardController
+# useKeyboardController (since 1.8.0)
 
 `useKeyboardController` is a hook which gives an access to the state of the `react-native-keyboard-controller` library. It return two values:
 
