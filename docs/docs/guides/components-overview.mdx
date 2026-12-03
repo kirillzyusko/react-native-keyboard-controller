@@ -36,7 +36,7 @@ This guide provides a concise overview of the main UI components in `react-nativ
 If you are building a chat application, check out the dedicated [guide](./building-chat-app) that explores pitfalls of building chat app layout and shows how to solve them using [`KeyboardChatScrollView`](../api/components/keyboard-chat-scroll-view) component.
 :::
 
-## [`KeyboardAvoidingView`](../api/components/keyboard-avoiding-view) <Since version="1.7.0" />
+## [`KeyboardAvoidingView`](../api/components/keyboard-avoiding-view)
 
 import Lottie from "lottie-react";
 import Video from "@site/src/components/Video";
@@ -63,7 +63,7 @@ Use `KeyboardAvoidingView` when you need to prevent the keyboard from hiding imp
 
 You can control how it adjusts using the `behavior` prop (`padding`, `height`, `position`, `translate-with-padding`). Use `keyboardVerticalOffset` to account for navigation headers, or enable `automaticOffset` to have headers and modals handled automatically.
 
-## [`KeyboardStickyView`](../api/components/keyboard-sticky-view) <Since version="1.9.0" />
+## [`KeyboardStickyView`](../api/components/keyboard-sticky-view)
 
 `KeyboardStickyView` is designed specifically to make a view "sticky" to the top edge of the keyboard, moving perfectly in sync with it as it animates.
 
@@ -90,7 +90,7 @@ Unlike `KeyboardAvoidingView`, it achieves this using only _vertical translation
 
 You can use the `offset` prop to fine-tune its vertical position relative to the keyboard's edge.
 
-## [`KeyboardAwareScrollView`](../api/components/keyboard-aware-scroll-view) <Since version="1.10.0" />
+## [`KeyboardAwareScrollView`](../api/components/keyboard-aware-scroll-view)
 
 <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
   <Lottie
@@ -105,7 +105,7 @@ For screens with scrollable content and multiple inputs, such as forms or long l
 
 Key props like `bottomOffset` help control the spacing below the focused input, while `extraKeyboardSpace` can add padding at the bottom when needed.
 
-## [`KeyboardToolbar`](../api/components/keyboard-toolbar) <Since version="1.11.0" />
+## [`KeyboardToolbar`](../api/components/keyboard-toolbar)
 
 <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
   <Lottie
@@ -120,7 +120,7 @@ To enhance the usability of forms with multiple `TextInput` fields, consider `Ke
 
 A major benefit is its use of the library's native focus control logic (`KeyboardController.setFocusTo`), simplifying development by handling the complexities of switching focus between inputs for you. It's highly customizable in appearance and behavior, allowing seamless integration into your app's design.
 
-## [`OverKeyboardView`](../api/views/over-keyboard-view) <Since version="1.14.0" />
+## [`OverKeyboardView`](../api/views/over-keyboard-view)
 
 <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
   <Lottie

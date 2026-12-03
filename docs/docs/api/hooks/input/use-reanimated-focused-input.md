@@ -8,8 +8,6 @@ keywords:
     focused input,
     layout,
   ]
-sidebar_custom_props:
-  since: "1.9.0"
 ---
 
 # useReanimatedFocusedInput

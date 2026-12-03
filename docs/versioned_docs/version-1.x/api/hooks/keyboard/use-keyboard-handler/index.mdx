@@ -13,8 +13,6 @@ keywords:
     react hook,
   ]
 sidebar_position: 3
-sidebar_custom_props:
-  since: "1.4.0"
 ---
 
 import CodeBlock from "@theme/CodeBlock";
@@ -70,8 +68,8 @@ Since `onMove` handler on iOS is based on `CADisplayLink` usage - you may need t
 
 - `height` - height of the keyboard;
 - `progress` - a value between `0` (closed) and `1` (opened) indicating relative keyboard position;
-- `duration` <Since version="1.6.0" /> - duration of the animation;
-- `target` <Since version="1.6.0" /> - tag of the focused `TextInput` (or `-1` if the tag is not found).
+- `duration` - duration of the animation;
+- `target` - tag of the focused `TextInput` (or `-1` if the tag is not found).
 
 ### Handlers
 
@@ -176,7 +174,7 @@ export const onMoveCode = (
 </div>
 <div className="mobile">{onMoveCode}</div>
 
-#### `onInteractive` <Since version="1.5.0" />
+#### `onInteractive`
 
 export const onInteractiveCode = (
   <CodeBlock language="ts">

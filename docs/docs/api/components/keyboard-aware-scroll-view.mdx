@@ -7,8 +7,6 @@ keywords:
     aware scroll view,
   ]
 description: ScrollView that effortlessly handles keyboard appearance, automatically scrolls to focused TextInput and provides a native-like performance
-sidebar_custom_props:
-  since: "1.10.0"
 ---
 
 # KeyboardAwareScrollView
@@ -69,7 +67,7 @@ Below is a table with the most important functions and their support in various 
 
 Inherits [ScrollView Props](https://reactnative.dev/docs/scrollview#props).
 
-### `ScrollViewComponent` <Since version="1.14.0" />
+### `ScrollViewComponent`
 
 Custom component that will be used as a `ScrollView`. Default is `ScrollView`.
 
@@ -96,15 +94,15 @@ This property is equivalent to [extraHeight](https://github.com/APSL/react-nativ
 If you specified `snapToOffsets` to your `ScrollView` then `KeyboardAwareScrollView` will automatically respect to these values and an actual `bottomOffset` may be bigger (but focused input will be always above the keyboard anyway).
 :::
 
-### `disableScrollOnKeyboardHide` <Since version="1.10.3" />
+### `disableScrollOnKeyboardHide`
 
 Prevents automatic scrolling of the `ScrollView` when the keyboard gets hidden, maintaining the current screen position. Default is `false`.
 
-### `enabled` <Since version="1.10.5" />
+### `enabled`
 
 A boolean prop indicating whether `KeyboardAwareScrollView` is enabled or disabled. Default is `true`.
 
-### `extraKeyboardSpace` <Since version="1.12.2" />
+### `extraKeyboardSpace`
 
 Adjusting the bottom spacing of `KeyboardAwareScrollView`. Default is `0`.
 

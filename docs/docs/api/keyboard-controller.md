@@ -64,7 +64,7 @@ This method preloads the keyboard to prevent noticeable delay when the user focu
 KeyboardController.preload();
 ```
 
-### `dismiss` <Since version="1.10.0" />
+### `dismiss`
 
 ```ts
 static dismiss(options?: DismissOptions): Promise<void>;
@@ -129,7 +129,7 @@ type KeyboardEventData = {
 };
 ```
 
-### `setFocusTo` <Since version="1.11.0" />
+### `setFocusTo`
 
 ```ts
 static setFocusTo(direction: "prev" | "current" | "next"): void;
