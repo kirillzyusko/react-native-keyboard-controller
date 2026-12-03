@@ -29,7 +29,7 @@ const StickyFooter = () => {
 
 ## Props[​](/react-native-keyboard-controller/docs/api/components/keyboard-sticky-view.md#props "Direct link to Props")
 
-### `enabled`[​](/react-native-keyboard-controller/docs/api/components/keyboard-sticky-view.md#enabled "Direct link to enabled")
+### `enabled` (since 1.15.0)[​](/react-native-keyboard-controller/docs/api/components/keyboard-sticky-view.md#enabled "Direct link to enabled")
 
 A boolean prop indicating whether `KeyboardStickyView` is enabled or disabled. If disabled then view will be moved to its initial position (as keyboard would be closed) and will not react on keyboard movements. Default is `true`.
 

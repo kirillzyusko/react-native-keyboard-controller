@@ -1,4 +1,4 @@
-# useKeyboardState
+# useKeyboardState (since 1.17.0)
 
 `useKeyboardState` is a hook which gives an access to current keyboard state. This hook combines data from `KeyboardController.state()` and `KeyboardController.isVisible()` methods and makes it reactive (i. e. triggers a re-render when keyboard state/visibility has changed).
 
@@ -36,7 +36,7 @@ type KeyboardState = {
 
 ## 🚫 Common Pitfalls[​](/react-native-keyboard-controller/docs/api/hooks/keyboard/use-keyboard-state.md#-common-pitfalls "Direct link to 🚫 Common Pitfalls")
 
-### ⚠️ Avoid Unnecessary Re-renders[​](/react-native-keyboard-controller/docs/api/hooks/keyboard/use-keyboard-state.md#️-avoid-unnecessary-re-renders "Direct link to ⚠️ Avoid Unnecessary Re-renders")
+### ⚠️ Avoid Unnecessary Re-renders[​](/react-native-keyboard-controller/docs/api/hooks/keyboard/use-keyboard-state.md#️-avoid-unnecessary-re-renders "Direct link to ⚠��️ Avoid Unnecessary Re-renders")
 
 If you need to access the keyboard `state` in callbacks or event handlers then consider to use [KeyboardController.state()](/react-native-keyboard-controller/docs/api/keyboard-controller.md#state) or [KeyboardController.isVisible()](/react-native-keyboard-controller/docs/api/keyboard-controller.md#isvisible) methods instead. This allows you to retrieve values as needed without triggering unnecessary re-renders.
 

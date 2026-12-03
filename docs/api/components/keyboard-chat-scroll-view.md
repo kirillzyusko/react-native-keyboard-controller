@@ -1,4 +1,4 @@
-# KeyboardChatScrollView
+# KeyboardChatScrollView (since 1.21.0)
 
 `KeyboardChatScrollView` is a purpose-built component for chat application layouts. It handles keyboard appearance, interactive dismissal, and content repositioning with smooth 60/120 FPS animations — all the keyboard behaviors that chat apps need, but general-purpose components ***struggle*** to deliver.
 

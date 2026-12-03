@@ -32,15 +32,15 @@ A callback function which is fired every time when user changes a text (types/de
 
 A callback function which is fired when user selects text in focused input.
 
-### `statusBarTranslucent`[​](/react-native-keyboard-controller/docs/api/views/keyboard-controller-view.md#statusbartranslucent- "Direct link to statusbartranslucent-")
+### `statusBarTranslucent` (Android only, no-op on other platforms)[​](/react-native-keyboard-controller/docs/api/views/keyboard-controller-view.md#statusbartranslucent- "Direct link to statusbartranslucent-")
 
 A boolean prop to indicate whether `StatusBar` should be translucent on `Android` or not.
 
-### `navigationBarTranslucent`[​](/react-native-keyboard-controller/docs/api/views/keyboard-controller-view.md#navigationbartranslucent- "Direct link to navigationbartranslucent-")
+### `navigationBarTranslucent` (Android only, no-op on other platforms)[​](/react-native-keyboard-controller/docs/api/views/keyboard-controller-view.md#navigationbartranslucent- "Direct link to navigationbartranslucent-")
 
 A boolean prop to indicate whether [NavigationBar](https://m2.material.io/design/platform-guidance/android-bars.html#android-navigation-bar) should be translucent on `Android` or not.
 
-### `preserveEdgeToEdge`[​](/react-native-keyboard-controller/docs/api/views/keyboard-controller-view.md#preserveedgetoedge- "Direct link to preserveedgetoedge-")
+### `preserveEdgeToEdge` (Android only, no-op on other platforms; since 1.16.0)[​](/react-native-keyboard-controller/docs/api/views/keyboard-controller-view.md#preserveedgetoedge- "Direct link to preserveedgetoedge-")
 
 A boolean property indicating whether to keep [edge-to-edge](https://developer.android.com/develop/ui/views/layout/edge-to-edge) mode always enabled (even when you disable the module). This is useful if you are using an external library to enable it and don't want this library to disable it.
 

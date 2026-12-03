@@ -84,7 +84,7 @@ If you have ***sticky elements*** above the keyboard and want to extend the keyb
 
 This property acts as [extraScrollHeight](https://github.com/APSL/react-native-keyboard-aware-scroll-view/tree/9eee405f7b3e261faf86a0fc8e495288d91c853e?tab=readme-ov-file#props) from original [react-native-keyboard-aware-scroll-view](https://github.com/APSL/react-native-keyboard-aware-scroll-view) package.
 
-### `mode`[​](/react-native-keyboard-controller/docs/api/components/keyboard-aware-scroll-view.md#mode "Direct link to mode")
+### `mode` (since 1.21.4)[​](/react-native-keyboard-controller/docs/api/components/keyboard-aware-scroll-view.md#mode "Direct link to mode")
 
 Controls how keyboard space is created at the bottom of the `ScrollView`. Default is `"insets"`.
 
@@ -242,7 +242,7 @@ export function Example() {
 
 ## Methods[​](/react-native-keyboard-controller/docs/api/components/keyboard-aware-scroll-view.md#methods "Direct link to Methods")
 
-### `assureFocusedInputVisible`[​](/react-native-keyboard-controller/docs/api/components/keyboard-aware-scroll-view.md#assurefocusedinputvisible "Direct link to assurefocusedinputvisible")
+### `assureFocusedInputVisible` (since 1.20.0)[​](/react-native-keyboard-controller/docs/api/components/keyboard-aware-scroll-view.md#assurefocusedinputvisible "Direct link to assurefocusedinputvisible")
 
 A method that assures that focused input is visible and not obscured by keyboard or other elements.
 

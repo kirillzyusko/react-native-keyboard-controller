@@ -55,7 +55,7 @@ Frequently asked questions and answers on them
 
 - [Building a chat app](/docs/guides/building-chat-app.md): A guide that explores the challenges of building chat app layouts and shows how to solve them using the KeyboardChatScrollView component
 - [Building own hook](/docs/guides/building-own-hook.md): Default hooks may not perfectly fit in your app, because it changes/restores softInputMode on mount/unmount of the component where it's used.
-- [Compatibility](/docs/guides/compatibility.md): Compatibility of library with different react-native versions and architectures
+- [Compatibility](/docs/guides/compatibility.md): Compatibility of library with different react-native versions and architectures, and react-native-reanimated versions
 - [Components Overview](/docs/guides/components-overview.md): Overview and comparison of view and components available in this package
 - [First animation](/docs/guides/first-animation.md): To build your first animation you will need to use two hooks: useKeyboardAnimation or useReanimatedKeyboardAnimation.
 - [Interactive Keyboard](/docs/guides/interactive-keyboard.md): This guide focuses on adding an ability to dismiss keyboard interactively. Below you can see a step by step guide which will explain how different pieces of the code work together.
@@ -189,7 +189,7 @@ Inherits [View Props](https://reactnative.dev/docs/view#props).
 
 Specify how to react to the presence of the keyboard. Could be one value of:
 
-* `translate-with-padding` - Combines **translation** (moves the view up) with **paddingTop** that gets applied only once per animation. As a result this mode delivers **the best** possible performance. It is commonly used in **chat-like** apps.
+* `translate-with-padding` (since 1.16.5) - Combines **translation** (moves the view up) with **paddingTop** that gets applied only once per animation. As a result this mode delivers **the best** possible performance. It is commonly used in **chat-like** apps.
 
 Building a chat app?
 
@@ -262,7 +262,7 @@ const headerHeight = useHeaderHeight() + (StatusBar.currentHeight ?? 0);
 
 Since `StatusBar.currentHeight` is an **Android-only** property, using `?? 0` ensures it doesn't cause issues on iOS. This approach avoids the need for `Platform.OS` or `Platform.select` checks.
 
-### `automaticOffset`[​](/react-native-keyboard-controller/docs/api/components/keyboard-avoiding-view.md#automaticoffset "Direct link to automaticoffset")
+### `automaticOffset` (since 1.21.0)[​](/react-native-keyboard-controller/docs/api/components/keyboard-avoiding-view.md#automaticoffset "Direct link to automaticoffset")
 
 When `true`, the view automatically detects its position on screen, accounting for navigation headers, modals, and other layout offsets. This means `keyboardVerticalOffset` becomes purely additive extra space rather than compensation for unknown positioning.
 
@@ -375,7 +375,7 @@ If you have ***sticky elements*** above the keyboard and want to extend the keyb
 
 This property acts as [extraScrollHeight](https://github.com/APSL/react-native-keyboard-aware-scroll-view/tree/9eee405f7b3e261faf86a0fc8e495288d91c853e?tab=readme-ov-file#props) from original [react-native-keyboard-aware-scroll-view](https://github.com/APSL/react-native-keyboard-aware-scroll-view) package.
 
-### `mode`[​](/react-native-keyboard-controller/docs/api/components/keyboard-aware-scroll-view.md#mode "Direct link to mode")
+### `mode` (since 1.21.4)[​](/react-native-keyboard-controller/docs/api/components/keyboard-aware-scroll-view.md#mode "Direct link to mode")
 
 Controls how keyboard space is created at the bottom of the `ScrollView`. Default is `"insets"`.
 
@@ -533,7 +533,7 @@ export function Example() {
 
 ## Methods[​](/react-native-keyboard-controller/docs/api/components/keyboard-aware-scroll-view.md#methods "Direct link to Methods")
 
-### `assureFocusedInputVisible`[​](/react-native-keyboard-controller/docs/api/components/keyboard-aware-scroll-view.md#assurefocusedinputvisible "Direct link to assurefocusedinputvisible")
+### `assureFocusedInputVisible` (since 1.20.0)[​](/react-native-keyboard-controller/docs/api/components/keyboard-aware-scroll-view.md#assurefocusedinputvisible "Direct link to assurefocusedinputvisible")
 
 A method that assures that focused input is visible and not obscured by keyboard or other elements.
 
@@ -613,7 +613,7 @@ const styles = StyleSheet.create({
 
 ---
 
-# KeyboardChatScrollView
+# KeyboardChatScrollView (since 1.21.0)
 
 `KeyboardChatScrollView` is a purpose-built component for chat application layouts. It handles keyboard appearance, interactive dismissal, and content repositioning with smooth 60/120 FPS animations — all the keyboard behaviors that chat apps need, but general-purpose components ***struggle*** to deliver.
 
@@ -1044,7 +1044,7 @@ chatScrollViewRef.current?.scrollToEnd();
 
 ---
 
-# KeyboardEffects
+# KeyboardEffects (since 1.22.0)
 
 A `KeyboardEffects` component lets you render arbitrary content — colors, gradients, images, animations — **behind** the keyboard. Rendering an opaque view is enough to give the keyboard a solid, branded background instead of the default system blur. The `translucent` prop goes a step further for *animated* effects — it removes the native blur/backdrop entirely so a moving gradient or Skia shader shows through crisp and unaltered (the same idea behind the Apple Intelligence / Siri keyboard glow).
 
@@ -1135,7 +1135,7 @@ const StickyFooter = () => {
 
 ## Props[​](/react-native-keyboard-controller/docs/api/components/keyboard-sticky-view.md#props "Direct link to Props")
 
-### `enabled`[​](/react-native-keyboard-controller/docs/api/components/keyboard-sticky-view.md#enabled "Direct link to enabled")
+### `enabled` (since 1.15.0)[​](/react-native-keyboard-controller/docs/api/components/keyboard-sticky-view.md#enabled "Direct link to enabled")
 
 A boolean prop indicating whether `KeyboardStickyView` is enabled or disabled. If disabled then view will be moved to its initial position (as keyboard would be closed) and will not react on keyboard movements. Default is `true`.
 
@@ -1184,7 +1184,7 @@ This component is fully customizable and allows you to define any behavior for p
 * **Extends ViewProps** 📜: Supports all the props that `View` component has.
 * **Compound component pattern** 🔌: Mix and match sub-components for granular control over the toolbar's structure.
 
-## Compound Components[​](/react-native-keyboard-controller/docs/api/components/keyboard-toolbar.md#compound-components "Direct link to Compound Components")
+## Compound Components (since 1.19.0)[​](/react-native-keyboard-controller/docs/api/components/keyboard-toolbar.md#compound-components "Direct link to compound-components")
 
 The new API uses sub-components as children of `KeyboardToolbar`. These allow for precise customization, such as conditional rendering of buttons or injecting custom elements.
 
@@ -1474,7 +1474,7 @@ The property that allows to specify custom text for `Done` button.
 </KeyboardToolbar>
 ```
 
-### `<KeyboardToolbar.Group>`[​](/react-native-keyboard-controller/docs/api/components/keyboard-toolbar.md#keyboardtoolbargroup "Direct link to keyboardtoolbargroup")
+### `<KeyboardToolbar.Group>` (since 1.21.0)[​](/react-native-keyboard-controller/docs/api/components/keyboard-toolbar.md#keyboardtoolbargroup "Direct link to keyboardtoolbargroup")
 
 This component defines a group of inputs that form an isolated navigation region. When the user presses the prev/next arrows on `KeyboardToolbar`, the focus will only cycle through inputs **within the same group**. Inputs outside the group are not reachable from within, and inputs inside the group are not reachable from outside.
 
@@ -1500,11 +1500,11 @@ When a grouped input is focused, the toolbar's prev/next buttons reflect the pos
 
 Inherits [View Props](https://reactnative.dev/docs/view#props).
 
-### [`KeyboardStickyViewProps`](/react-native-keyboard-controller/docs/api/components/keyboard-sticky-view.md)[​](/react-native-keyboard-controller/docs/api/components/keyboard-toolbar.md#keyboardstickyviewprops "Direct link to keyboardstickyviewprops")
+### [`KeyboardStickyViewProps`](/react-native-keyboard-controller/docs/api/components/keyboard-sticky-view.md) (since 1.15.0)[​](/react-native-keyboard-controller/docs/api/components/keyboard-toolbar.md#keyboardstickyviewprops "Direct link to keyboardstickyviewprops")
 
 Inherits [KeyboardStickyViewProps](/react-native-keyboard-controller/docs/api/components/keyboard-sticky-view.md).
 
-### `insets`[​](/react-native-keyboard-controller/docs/api/components/keyboard-toolbar.md#insets "Direct link to insets")
+### `insets` (since 1.16.8)[​](/react-native-keyboard-controller/docs/api/components/keyboard-toolbar.md#insets "Direct link to insets")
 
 An object containing `left` and `right` properties that define the `KeyboardToolbar` padding. This helps prevent overlap with system UI elements, especially in landscape orientation:
 
@@ -1905,7 +1905,7 @@ type FocusedInputLayoutChangedEvent = {
 };
 ```
 
-### `update`[​](/react-native-keyboard-controller/docs/api/hooks/input/use-reanimated-focused-input.md#update "Direct link to update")
+### `update` (since 1.20.0)[​](/react-native-keyboard-controller/docs/api/hooks/input/use-reanimated-focused-input.md#update "Direct link to update")
 
 To update the focused input, use `update` function. Thus you can query the position on demand from JS thread.
 
@@ -2027,7 +2027,7 @@ Since `onMove` handler on iOS is based on `CADisplayLink` usage - you may need t
 
 ### Handlers[​](/react-native-keyboard-controller/docs/api/hooks/keyboard/use-keyboard-handler.md#handlers "Direct link to Handlers")
 
-#### `onSync`[​](/react-native-keyboard-controller/docs/api/hooks/keyboard/use-keyboard-handler.md#onsync "Direct link to onsync")
+#### `onSync` (since 1.25.0)[​](/react-native-keyboard-controller/docs/api/hooks/keyboard/use-keyboard-handler.md#onsync "Direct link to onsync")
 
 <!-- -->
 
@@ -2208,7 +2208,7 @@ useKeyboardHandler(
 
 ---
 
-# useKeyboardState
+# useKeyboardState (since 1.17.0)
 
 `useKeyboardState` is a hook which gives an access to current keyboard state. This hook combines data from `KeyboardController.state()` and `KeyboardController.isVisible()` methods and makes it reactive (i. e. triggers a re-render when keyboard state/visibility has changed).
 
@@ -2246,7 +2246,7 @@ type KeyboardState = {
 
 ## 🚫 Common Pitfalls[​](/react-native-keyboard-controller/docs/api/hooks/keyboard/use-keyboard-state.md#-common-pitfalls "Direct link to 🚫 Common Pitfalls")
 
-### ⚠️ Avoid Unnecessary Re-renders[​](/react-native-keyboard-controller/docs/api/hooks/keyboard/use-keyboard-state.md#️-avoid-unnecessary-re-renders "Direct link to ⚠️ Avoid Unnecessary Re-renders")
+### ⚠️ Avoid Unnecessary Re-renders[​](/react-native-keyboard-controller/docs/api/hooks/keyboard/use-keyboard-state.md#️-avoid-unnecessary-re-renders "Direct link to ⚠��️ Avoid Unnecessary Re-renders")
 
 If you need to access the keyboard `state` in callbacks or event handlers then consider to use [KeyboardController.state()](/react-native-keyboard-controller/docs/api/keyboard-controller.md#state) or [KeyboardController.isVisible()](/react-native-keyboard-controller/docs/api/keyboard-controller.md#isvisible) methods instead. This allows you to retrieve values as needed without triggering unnecessary re-renders.
 
@@ -2464,7 +2464,7 @@ The `KeyboardController` module in React Native provides a convenient set of met
 
 ## Methods[​](/react-native-keyboard-controller/docs/api/keyboard-controller.md#methods "Direct link to Methods")
 
-### `setInputMode`[​](/react-native-keyboard-controller/docs/api/keyboard-controller.md#setinputmode- "Direct link to setinputmode-")
+### `setInputMode` (Android only, no-op on other platforms)[​](/react-native-keyboard-controller/docs/api/keyboard-controller.md#setinputmode- "Direct link to setinputmode-")
 
 ```
 static setInputMode(mode: AndroidSoftInputModes): void;
@@ -2484,7 +2484,7 @@ info
 
 A combination of `adjustResize` + `edge-to-edge` mode will result in behavior similar to `adjustNothing` - in this case window is not resized automatically and content is not moved along with the keyboard position. And it becomes a responsibility of developer to handle keyboard appearance (thus it'll match iOS behavior).
 
-### `setDefaultMode`[​](/react-native-keyboard-controller/docs/api/keyboard-controller.md#setdefaultmode- "Direct link to setdefaultmode-")
+### `setDefaultMode` (Android only, no-op on other platforms)[​](/react-native-keyboard-controller/docs/api/keyboard-controller.md#setdefaultmode- "Direct link to setdefaultmode-")
 
 ```
 static setDefaultMode(): void;
@@ -2496,7 +2496,7 @@ This method is used to restore the default `windowSoftInputMode` (`softwareKeybo
 KeyboardController.setDefaultMode();
 ```
 
-### `preload`[​](/react-native-keyboard-controller/docs/api/keyboard-controller.md#preload- "Direct link to preload-")
+### `preload` (iOS only, no-op on other platforms; since 1.18.0)[​](/react-native-keyboard-controller/docs/api/keyboard-controller.md#preload- "Direct link to preload-")
 
 ```
 static preload(): void;
@@ -2514,19 +2514,19 @@ KeyboardController.preload();
 static dismiss(options?: DismissOptions): Promise<void>;
 ```
 
-This method is used to hide the keyboard. It triggers the dismissal of the keyboard. The method returns promise that will be resolved only when keyboard is fully hidden (if keyboard is already hidden it will resolve immediately):
+This method is used to hide the keyboard. It triggers the dismissal of the keyboard. The method returns promise (since 1.15.0) that will be resolved only when keyboard is fully hidden (if keyboard is already hidden it will resolve immediately):
 
 ```
 await KeyboardController.dismiss();
 ```
 
-If you want to hide a keyboard and keep focus then you can pass `keepFocus` option:
+If you want to hide a keyboard and keep focus then you can pass `keepFocus` (since 1.15.0) option:
 
 ```
 await KeyboardController.dismiss({ keepFocus: true });
 ```
 
-If you want to hide keyboard immediately (i. e. without animation), you can pass `animated` option:
+If you want to hide keyboard immediately (i. e. without animation), you can pass `animated` (since 1.19.0) option:
 
 ```
 await KeyboardController.dismiss({ animated: false });
@@ -2538,7 +2538,7 @@ The equivalent method from `react-native` relies on specific internal components
 
 In contrast, the described method enables keyboard dismissal for any focused input, extending functionality beyond the limitations of the default implementation.
 
-### `isVisible`[​](/react-native-keyboard-controller/docs/api/keyboard-controller.md#isvisible "Direct link to isvisible")
+### `isVisible` (since 1.15.0)[​](/react-native-keyboard-controller/docs/api/keyboard-controller.md#isvisible "Direct link to isvisible")
 
 ```
 static isVisible(): boolean;
@@ -2552,7 +2552,7 @@ if (KeyboardController.isVisible()) {
 }
 ```
 
-### `state`[​](/react-native-keyboard-controller/docs/api/keyboard-controller.md#state "Direct link to state")
+### `state` (since 1.15.0)[​](/react-native-keyboard-controller/docs/api/keyboard-controller.md#state "Direct link to state")
 
 ```
 static state(): KeyboardEventData;
@@ -2643,7 +2643,7 @@ Also have a look on [example](https://github.com/kirillzyusko/react-native-keybo
 
 ## Props[​](/react-native-keyboard-controller/docs/api/keyboard-provider.md#props "Direct link to Props")
 
-### `statusBarTranslucent`[​](/react-native-keyboard-controller/docs/api/keyboard-provider.md#statusbartranslucent- "Direct link to statusbartranslucent-")
+### `statusBarTranslucent` (Android only, no-op on other platforms)[​](/react-native-keyboard-controller/docs/api/keyboard-provider.md#statusbartranslucent- "Direct link to statusbartranslucent-")
 
 A boolean prop to indicate whether `StatusBar` should be translucent on `Android` or not.
 
@@ -2651,11 +2651,11 @@ Important defaults
 
 By default this library stretches to full screen (`edge-to-edge` mode) and status bar becomes translucent. But the library tries to use standard RN app behavior and automatically applies padding from top to look like a standard RN app. If you use `translucent` prop for `StatusBar` component - it will not work anymore. You'll need to specify it on provider level. For more info [see](https://github.com/kirillzyusko/react-native-keyboard-controller/pull/30) this PR.
 
-### `navigationBarTranslucent`[​](/react-native-keyboard-controller/docs/api/keyboard-provider.md#navigationbartranslucent- "Direct link to navigationbartranslucent-")
+### `navigationBarTranslucent` (Android only, no-op on other platforms)[​](/react-native-keyboard-controller/docs/api/keyboard-provider.md#navigationbartranslucent- "Direct link to navigationbartranslucent-")
 
 A boolean prop to indicate whether [NavigationBar](https://m2.material.io/design/platform-guidance/android-bars.html#android-navigation-bar) should be translucent on `Android` or not.
 
-### `preserveEdgeToEdge`[​](/react-native-keyboard-controller/docs/api/keyboard-provider.md#preserveedgetoedge- "Direct link to preserveedgetoedge-")
+### `preserveEdgeToEdge` (Android only, no-op on other platforms; since 1.16.0)[​](/react-native-keyboard-controller/docs/api/keyboard-provider.md#preserveedgetoedge- "Direct link to preserveedgetoedge-")
 
 A boolean property indicating whether to keep [edge-to-edge](https://developer.android.com/develop/ui/views/layout/edge-to-edge) mode always enabled (even when you disable the module). This is useful if you are using an external library to enable it and don't want this library to disable it.
 
@@ -2663,7 +2663,7 @@ Good to know
 
 If you use [react-native-edge-to-edge](https://github.com/zoontek/react-native-edge-to-edge), then `statusBarTranslucent`, `navigationBarTranslucent` and `preserveEdgeToEdge` are automatically set to `true`, so you don't need to worry about them.
 
-### `preload`[​](/react-native-keyboard-controller/docs/api/keyboard-provider.md#preload- "Direct link to preload-")
+### `preload` (iOS only, no-op on other platforms; since 1.18.0)[​](/react-native-keyboard-controller/docs/api/keyboard-provider.md#preload- "Direct link to preload-")
 
 A boolean prop that determines whether to preload the keyboard to eliminate the initial focus lag (improve TTI). Defaults to `true`.
 
@@ -2698,7 +2698,7 @@ const App = () => {
 
 ---
 
-# KeyboardBackgroundView
+# KeyboardBackgroundView (since 1.18.0)
 
 <!-- -->
 
@@ -2875,15 +2875,15 @@ A callback function which is fired every time when user changes a text (types/de
 
 A callback function which is fired when user selects text in focused input.
 
-### `statusBarTranslucent`[​](/react-native-keyboard-controller/docs/api/views/keyboard-controller-view.md#statusbartranslucent- "Direct link to statusbartranslucent-")
+### `statusBarTranslucent` (Android only, no-op on other platforms)[​](/react-native-keyboard-controller/docs/api/views/keyboard-controller-view.md#statusbartranslucent- "Direct link to statusbartranslucent-")
 
 A boolean prop to indicate whether `StatusBar` should be translucent on `Android` or not.
 
-### `navigationBarTranslucent`[​](/react-native-keyboard-controller/docs/api/views/keyboard-controller-view.md#navigationbartranslucent- "Direct link to navigationbartranslucent-")
+### `navigationBarTranslucent` (Android only, no-op on other platforms)[​](/react-native-keyboard-controller/docs/api/views/keyboard-controller-view.md#navigationbartranslucent- "Direct link to navigationbartranslucent-")
 
 A boolean prop to indicate whether [NavigationBar](https://m2.material.io/design/platform-guidance/android-bars.html#android-navigation-bar) should be translucent on `Android` or not.
 
-### `preserveEdgeToEdge`[​](/react-native-keyboard-controller/docs/api/views/keyboard-controller-view.md#preserveedgetoedge- "Direct link to preserveedgetoedge-")
+### `preserveEdgeToEdge` (Android only, no-op on other platforms; since 1.16.0)[​](/react-native-keyboard-controller/docs/api/views/keyboard-controller-view.md#preserveedgetoedge- "Direct link to preserveedgetoedge-")
 
 A boolean property indicating whether to keep [edge-to-edge](https://developer.android.com/develop/ui/views/layout/edge-to-edge) mode always enabled (even when you disable the module). This is useful if you are using an external library to enable it and don't want this library to disable it.
 
@@ -2894,7 +2894,7 @@ A boolean prop indicating whether the view is active or not. If it's `true` then
 
 ---
 
-# KeyboardExtender
+# KeyboardExtender (since 1.18.0)
 
 <!-- -->
 
@@ -2925,7 +2925,7 @@ While both components serve similar purposes they are intended for different use
 
 A boolean prop indicating whether the component is enabled or disabled. If it's `true`, the component attaches to the keyboard. If it's `false`, it detaches.
 
-### `transparent`[​](/react-native-keyboard-controller/docs/api/views/keyboard-extender.md#transparent "Direct link to transparent")
+### `transparent` (since 1.23.0)[​](/react-native-keyboard-controller/docs/api/views/keyboard-extender.md#transparent "Direct link to transparent")
 
 A boolean prop that removes the keyboard-styled background, so your content draws its own surface (for example a floating "Done" button). Default is `false`.
 
@@ -3078,22 +3078,22 @@ This component is available only for Android >= 11. For Android < 11 it will ren
 
 Extra distance to the keyboard. Default is `0`.
 
-### `interpolator`[​](/react-native-keyboard-controller/docs/api/views/keyboard-gesture-area.md#interpolator- "Direct link to interpolator-")
+### `interpolator` (Android only, no-op on other platforms)[​](/react-native-keyboard-controller/docs/api/views/keyboard-gesture-area.md#interpolator- "Direct link to interpolator-")
 
 String with possible values `linear` and `ios`:
 
 * **ios** - interactive keyboard dismissing will work as in iOS: swipes in non-keyboard area will not affect keyboard positioning, but if your swipe touches keyboard - keyboard will follow finger position.
 * **linear** - gestures inside the component will linearly affect the position of the keyboard, i.e. if the user swipes down by 20 pixels, then the keyboard will also be moved down by 20 pixels, even if the gesture was not made over the keyboard area.
 
-### `showOnSwipeUp`[​](/react-native-keyboard-controller/docs/api/views/keyboard-gesture-area.md#showonswipeup- "Direct link to showonswipeup-")
+### `showOnSwipeUp` (Android only, no-op on other platforms)[​](/react-native-keyboard-controller/docs/api/views/keyboard-gesture-area.md#showonswipeup- "Direct link to showonswipeup-")
 
 A boolean prop which allows to customize interactive keyboard behavior. If set to `true` then it allows to show keyboard (if it's already closed) by swipe up gesture. `false` by default.
 
-### `enableSwipeToDismiss`[​](/react-native-keyboard-controller/docs/api/views/keyboard-gesture-area.md#enableswipetodismiss- "Direct link to enableswipetodismiss-")
+### `enableSwipeToDismiss` (Android only, no-op on other platforms)[​](/react-native-keyboard-controller/docs/api/views/keyboard-gesture-area.md#enableswipetodismiss- "Direct link to enableswipetodismiss-")
 
 A boolean prop which allows to customize interactive keyboard behavior. If set to `false`, then any gesture will not affect keyboard position if the keyboard is shown. `true` by default.
 
-### `textInputNativeID`[​](/react-native-keyboard-controller/docs/api/views/keyboard-gesture-area.md#textinputnativeid- "Direct link to textinputnativeid-")
+### `textInputNativeID` (iOS only, no-op on other platforms; since 1.16.0)[​](/react-native-keyboard-controller/docs/api/views/keyboard-gesture-area.md#textinputnativeid- "Direct link to textinputnativeid-")
 
 A corresponding `nativeID` value from the associated `TextInput` (a string that links the `KeyboardGestureArea` to one or more `TextInput` components). This is **required on iOS** in order to apply the `offset` when the keyboard is shown. Only the currently focused `TextInput` with a matching `nativeID` will receive offset behavior:
 
@@ -3274,7 +3274,7 @@ If you want to know the difference between `useAnimatedKeyboard` and the impleme
 
 ---
 
-# Building a chat app
+# Building a chat app (since 1.21.0)
 
 Keyboard handling in chat applications has always been one of the trickiest problems in mobile development — even on native platforms. Chat apps push keyboard interactions to their limits: interactive dismissal, content repositioning, smooth transitions between the keyboard and custom input views, and all of it at 120 FPS. Getting this right requires deep integration between the keyboard, scroll views, and layout systems — far more than a general-purpose component can offer.
 
@@ -4117,6 +4117,14 @@ This library is heavily relies on `react-native-reanimated` primitives to bring 
 
 The minimum supported version of `react-native-reanimated` is `3.0.0` (as officially supported by `react-native-reanimated` team).
 
+Below you can find a table with supported versions:
+
+| library version | react-native-reanimated version |
+| --------------- | ------------------------------- |
+| 1.13.0+         | 3.0.0+                          |
+| 1.12.0+         | 2.11.0+                         |
+| 1.0.0+          | 2.3.0+                          |
+
 ## Third-party libraries compatibility[​](/react-native-keyboard-controller/docs/guides/compatibility.md#third-party-libraries-compatibility "Direct link to Third-party libraries compatibility")
 
 Since this library uses `WindowInsetsCompat` API on Android it may conflict with other libraries if they are using deprecated API (if they are changing `window` flags directly).
@@ -4183,7 +4191,7 @@ A major benefit is its use of the library's native focus control logic (`Keyboar
 
 Its key difference from a standard `Modal` is precisely this ability to keep the keyboard open and active, enabling more seamless keyboard-centric interactions. Its usage is straightforward, primarily controlled via the `visible` boolean prop.
 
-## [`KeyboardExtender`](/react-native-keyboard-controller/docs/api/views/keyboard-extender.md)[​](/react-native-keyboard-controller/docs/guides/components-overview.md#keyboardextender "Direct link to keyboardextender")
+## [`KeyboardExtender`](/react-native-keyboard-controller/docs/api/views/keyboard-extender.md) (since 1.18.0)[​](/react-native-keyboard-controller/docs/guides/components-overview.md#keyboardextender "Direct link to keyboardextender")
 
 `KeyboardExtender` allows you to render custom content *inside* the keyboard area — literally extending the keyboard with your own UI. Unlike views that float or move with the keyboard, this component integrates visually and functionally *as part of the keyboard itself*.
 
@@ -4191,7 +4199,7 @@ It's perfect for adding quick action buttons or other custom input helpers direc
 
 Use the `enabled` prop to toggle its activation based on `TextInput` focus, and note that it **cannot contain other `TextInput`s** inside.
 
-## [`KeyboardBackgroundView`](/react-native-keyboard-controller/docs/api/views/keyboard-background-view.md)[​](/react-native-keyboard-controller/docs/guides/components-overview.md#keyboardbackgroundview "Direct link to keyboardbackgroundview")
+## [`KeyboardBackgroundView`](/react-native-keyboard-controller/docs/api/views/keyboard-background-view.md) (since 1.18.0)[​](/react-native-keyboard-controller/docs/guides/components-overview.md#keyboardbackgroundview "Direct link to keyboardbackgroundview")
 
 `KeyboardBackgroundView` is a low-level utility component that replicates the **visual background of the system keyboard**. It doesn’t extend behind the keyboard or modify layout — instead, it lets you **match your UI’s design to the keyboard’s background**, making transitions feel more native and polished.
 
@@ -4209,7 +4217,7 @@ tip
 
 Use this when you want your UI to feel like it shares the same visual space as the system keyboard — particularly helpful for sticky toolbars, soft shadows, or themed transitions.
 
-## [`KeyboardEffects`](/react-native-keyboard-controller/docs/api/components/keyboard-effects.md)[​](/react-native-keyboard-controller/docs/guides/components-overview.md#keyboardeffects "Direct link to keyboardeffects")
+## [`KeyboardEffects`](/react-native-keyboard-controller/docs/api/components/keyboard-effects.md) (since 1.22.0)[​](/react-native-keyboard-controller/docs/guides/components-overview.md#keyboardeffects "Direct link to keyboardeffects")
 
 [](/react-native-keyboard-controller/video/keyboard-effects.webm)
 

@@ -51,7 +51,7 @@ Since `onMove` handler on iOS is based on `CADisplayLink` usage - you may need t
 
 ### Handlers[​](/react-native-keyboard-controller/docs/api/hooks/keyboard/use-keyboard-handler.md#handlers "Direct link to Handlers")
 
-#### `onSync`[​](/react-native-keyboard-controller/docs/api/hooks/keyboard/use-keyboard-handler.md#onsync "Direct link to onsync")
+#### `onSync` (since 1.25.0)[​](/react-native-keyboard-controller/docs/api/hooks/keyboard/use-keyboard-handler.md#onsync "Direct link to onsync")
 
 <!-- -->
 

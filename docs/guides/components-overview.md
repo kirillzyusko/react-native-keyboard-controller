@@ -51,7 +51,7 @@ A major benefit is its use of the library's native focus control logic (`Keyboar
 
 Its key difference from a standard `Modal` is precisely this ability to keep the keyboard open and active, enabling more seamless keyboard-centric interactions. Its usage is straightforward, primarily controlled via the `visible` boolean prop.
 
-## [`KeyboardExtender`](/react-native-keyboard-controller/docs/api/views/keyboard-extender.md)[​](/react-native-keyboard-controller/docs/guides/components-overview.md#keyboardextender "Direct link to keyboardextender")
+## [`KeyboardExtender`](/react-native-keyboard-controller/docs/api/views/keyboard-extender.md) (since 1.18.0)[​](/react-native-keyboard-controller/docs/guides/components-overview.md#keyboardextender "Direct link to keyboardextender")
 
 `KeyboardExtender` allows you to render custom content *inside* the keyboard area — literally extending the keyboard with your own UI. Unlike views that float or move with the keyboard, this component integrates visually and functionally *as part of the keyboard itself*.
 
@@ -59,7 +59,7 @@ It's perfect for adding quick action buttons or other custom input helpers direc
 
 Use the `enabled` prop to toggle its activation based on `TextInput` focus, and note that it **cannot contain other `TextInput`s** inside.
 
-## [`KeyboardBackgroundView`](/react-native-keyboard-controller/docs/api/views/keyboard-background-view.md)[​](/react-native-keyboard-controller/docs/guides/components-overview.md#keyboardbackgroundview "Direct link to keyboardbackgroundview")
+## [`KeyboardBackgroundView`](/react-native-keyboard-controller/docs/api/views/keyboard-background-view.md) (since 1.18.0)[​](/react-native-keyboard-controller/docs/guides/components-overview.md#keyboardbackgroundview "Direct link to keyboardbackgroundview")
 
 `KeyboardBackgroundView` is a low-level utility component that replicates the **visual background of the system keyboard**. It doesn’t extend behind the keyboard or modify layout — instead, it lets you **match your UI’s design to the keyboard’s background**, making transitions feel more native and polished.
 
@@ -77,7 +77,7 @@ tip
 
 Use this when you want your UI to feel like it shares the same visual space as the system keyboard — particularly helpful for sticky toolbars, soft shadows, or themed transitions.
 
-## [`KeyboardEffects`](/react-native-keyboard-controller/docs/api/components/keyboard-effects.md)[​](/react-native-keyboard-controller/docs/guides/components-overview.md#keyboardeffects "Direct link to keyboardeffects")
+## [`KeyboardEffects`](/react-native-keyboard-controller/docs/api/components/keyboard-effects.md) (since 1.22.0)[​](/react-native-keyboard-controller/docs/guides/components-overview.md#keyboardeffects "Direct link to keyboardeffects")
 
 [](/react-native-keyboard-controller/video/keyboard-effects.webm)
 
