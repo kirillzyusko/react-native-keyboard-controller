@@ -138,7 +138,7 @@ useKeyboardHandler(
 );
 ```
 
-![](/react-native-keyboard-controller/pr-preview/pr-1821/assets/images/move-4e2b254962e4ad916a65421a26670c11.png)
+![](/react-native-keyboard-controller/pr-preview/pr-1821/assets/images/move-8c8772cb45706c8cf91fc6af337a380d.png)
 
 ```
 useKeyboardHandler(
@@ -174,7 +174,7 @@ useKeyboardHandler(
 );
 ```
 
-![](/react-native-keyboard-controller/pr-preview/pr-1821/assets/images/interactive-447748cfd670f3a9633097cffdfe80fc.png)
+![](/react-native-keyboard-controller/pr-preview/pr-1821/assets/images/interactive-fc208771aed69b9b0f0fb411ffe55fec.png)
 
 ```
 useKeyboardHandler(
