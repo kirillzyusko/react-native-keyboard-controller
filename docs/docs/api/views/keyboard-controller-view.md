@@ -45,7 +45,7 @@ A boolean prop to indicate whether `StatusBar` should be translucent on `Android
 
 A boolean prop to indicate whether [NavigationBar](https://m2.material.io/design/platform-guidance/android-bars.html#android-navigation-bar) should be translucent on `Android` or not.
 
-### `preserveEdgeToEdge` <div className="label android"></div>
+### `preserveEdgeToEdge` <div className="label android"></div> <Since version="1.16.0" />
 
 A boolean property indicating whether to keep [edge-to-edge](https://developer.android.com/develop/ui/views/layout/edge-to-edge) mode always enabled (even when you disable the module). This is useful if you are using an external library to enable it and don't want this library to disable it.
 
