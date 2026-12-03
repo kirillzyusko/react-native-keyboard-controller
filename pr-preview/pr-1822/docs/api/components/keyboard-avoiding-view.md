@@ -1,4 +1,4 @@
-# KeyboardAvoidingView (since 1.7.0)
+# KeyboardAvoidingView
 
 This component will automatically adjust its height, position, or bottom padding based on the keyboard height to remain visible while the virtual keyboard is displayed.
 

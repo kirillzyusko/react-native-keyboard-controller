@@ -41,6 +41,14 @@ This library is heavily relies on `react-native-reanimated` primitives to bring 
 
 The minimum supported version of `react-native-reanimated` is `3.0.0` (as officially supported by `react-native-reanimated` team).
 
+Below you can find a table with supported versions:
+
+| library version | react-native-reanimated version |
+| --------------- | ------------------------------- |
+| 1.13.0+         | 3.0.0+                          |
+| 1.12.0+         | 2.11.0+                         |
+| 1.0.0+          | 2.3.0+                          |
+
 ## Third-party libraries compatibility[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/guides/compatibility.md#third-party-libraries-compatibility "Direct link to Third-party libraries compatibility")
 
 Since this library uses `WindowInsetsCompat` API on Android it may conflict with other libraries if they are using deprecated API (if they are changing `window` flags directly).

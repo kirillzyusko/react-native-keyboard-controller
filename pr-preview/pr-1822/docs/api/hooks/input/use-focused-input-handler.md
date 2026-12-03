@@ -1,4 +1,4 @@
-# useFocusedInputHandler (since 1.10.0)
+# useFocusedInputHandler
 
 <!-- -->
 
@@ -37,7 +37,7 @@ This handler can be handy when you need to have an access to what user typed on 
 * you develop a generic component for any kind of avoidance focused inputs (i. e. `AwareScrollView`) that doesn't have an access to child `TextInputs` by design;
 * you track user activity on the screen and if there is no activity for certain period of time then you do a certain action (logout for example). If you want to reset timer when user interacts with a keyboard - usage of this hook can be a good choice.
 
-### `onSelectionChange` (since 1.12.0)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/hooks/input/use-focused-input-handler.md#onselectionchange "Direct link to onselectionchange")
+### `onSelectionChange`[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/hooks/input/use-focused-input-handler.md#onselectionchange "Direct link to onselectionchange")
 
 Fires an event whenever user selects text in focused `TextInput`. If an input is focused when the handler gets attached, the handler is called with the **current** selection of that input. Event has following structure:
 

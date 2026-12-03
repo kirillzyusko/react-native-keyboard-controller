@@ -1,6 +1,6 @@
 # react-native-keyboard-controller
 
-> Documentation for react-native-keyboard-controller. Package that allows to control each frame of keyboard movement in react native. APIs marked as iOS only or Android only are no-ops on other platforms, so use them without `Platform.OS` checks.
+> Documentation for react-native-keyboard-controller. Package that allows to control each frame of keyboard movement in react native.
 
 
 ## react-native-keyboard-controller
@@ -44,7 +44,7 @@ Control each frame of keyboard movement in react native
 - [FAQ](/docs/faq.md): Frequently asked questions and answers on them
 - [Building a chat app](/docs/guides/building-chat-app.md): A guide that explores the challenges of building chat app layouts and shows how to solve them using the KeyboardChatScrollView component
 - [Building own hook](/docs/guides/building-own-hook.md): Default hooks may not perfectly fit in your app, because it changes/restores softInputMode on mount/unmount of the component where it's used.
-- [Compatibility](/docs/guides/compatibility.md): Compatibility of library with different react-native versions and architectures
+- [Compatibility](/docs/guides/compatibility.md): Compatibility of library with different react-native versions and architectures, and react-native-reanimated versions
 - [Components Overview](/docs/guides/components-overview.md): Overview and comparison of view and components available in this package
 - [First animation](/docs/guides/first-animation.md): To build your first animation you will need to use two hooks: useKeyboardAnimation or useReanimatedKeyboardAnimation.
 - [Interactive Keyboard](/docs/guides/interactive-keyboard.md): This guide focuses on adding an ability to dismiss keyboard interactively. Below you can see a step by step guide which will explain how different pieces of the code work together.

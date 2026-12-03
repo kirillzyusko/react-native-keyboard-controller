@@ -1,4 +1,4 @@
-# KeyboardToolbar (since 1.11.0)
+# KeyboardToolbar
 
 `KeyboardToolbar` is a view that sticky to the keyboard and has **next** and **previous** buttons for switching between inputs as well as **Done** button for closing the keyboard.
 
@@ -327,7 +327,7 @@ When a grouped input is focused, the toolbar's prev/next buttons reflect the pos
 
 ## Props[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-toolbar.md#props "Direct link to Props")
 
-### [`View Props`](https://reactnative.dev/docs/view#props) (since 1.14.0)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-toolbar.md#view-props "Direct link to view-props")
+### [`View Props`](https://reactnative.dev/docs/view#props)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-toolbar.md#view-props "Direct link to view-props")
 
 Inherits [View Props](https://reactnative.dev/docs/view#props).
 
@@ -349,7 +349,7 @@ const insets = useSafeAreaInsets();
 <KeyboardToolbar insets={insets} />;
 ```
 
-### `opacity` (since 1.12.0)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-toolbar.md#opacity "Direct link to opacity")
+### `opacity`[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-toolbar.md#opacity "Direct link to opacity")
 
 This property allows to specify the opacity of the toolbar container. The value must be specified in hexadecimal format. Default value is `FF`.
 

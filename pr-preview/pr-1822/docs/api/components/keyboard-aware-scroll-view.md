@@ -1,4 +1,4 @@
-# KeyboardAwareScrollView (since 1.10.0)
+# KeyboardAwareScrollView
 
 <!-- -->
 
@@ -36,7 +36,7 @@ Below is a table with the most important functions and their support in various 
 
 Inherits [ScrollView Props](https://reactnative.dev/docs/scrollview#props).
 
-### `ScrollViewComponent` (since 1.14.0)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-aware-scroll-view.md#scrollviewcomponent "Direct link to scrollviewcomponent")
+### `ScrollViewComponent`[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-aware-scroll-view.md#scrollviewcomponent "Direct link to scrollviewcomponent")
 
 Custom component that will be used as a `ScrollView`. Default is `ScrollView`.
 
@@ -62,15 +62,15 @@ warning
 
 If you specified `snapToOffsets` to your `ScrollView` then `KeyboardAwareScrollView` will automatically respect to these values and an actual `bottomOffset` may be bigger (but focused input will be always above the keyboard anyway).
 
-### `disableScrollOnKeyboardHide` (since 1.10.3)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-aware-scroll-view.md#disablescrollonkeyboardhide "Direct link to disablescrollonkeyboardhide")
+### `disableScrollOnKeyboardHide`[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-aware-scroll-view.md#disablescrollonkeyboardhide "Direct link to disablescrollonkeyboardhide")
 
 Prevents automatic scrolling of the `ScrollView` when the keyboard gets hidden, maintaining the current screen position. Default is `false`.
 
-### `enabled` (since 1.10.5)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-aware-scroll-view.md#enabled "Direct link to enabled")
+### `enabled`[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-aware-scroll-view.md#enabled "Direct link to enabled")
 
 A boolean prop indicating whether `KeyboardAwareScrollView` is enabled or disabled. Default is `true`.
 
-### `extraKeyboardSpace` (since 1.12.2)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-aware-scroll-view.md#extrakeyboardspace "Direct link to extrakeyboardspace")
+### `extraKeyboardSpace`[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/components/keyboard-aware-scroll-view.md#extrakeyboardspace "Direct link to extrakeyboardspace")
 
 Adjusting the bottom spacing of `KeyboardAwareScrollView`. Default is `0`.
 

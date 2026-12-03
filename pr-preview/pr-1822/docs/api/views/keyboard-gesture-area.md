@@ -1,4 +1,4 @@
-# KeyboardGestureArea (since 1.5.0)
+# KeyboardGestureArea
 
 `KeyboardGestureArea` allows you to define a region on the screen, where gestures will control the keyboard position.
 
@@ -8,7 +8,7 @@ This component is available only for Android >= 11. For Android < 11 it will ren
 
 ## Props[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/views/keyboard-gesture-area.md#props "Direct link to Props")
 
-### `offset` (since 1.13.0)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/views/keyboard-gesture-area.md#offset "Direct link to offset")
+### `offset`[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/views/keyboard-gesture-area.md#offset "Direct link to offset")
 
 Extra distance to the keyboard. Default is `0`.
 
@@ -19,11 +19,11 @@ String with possible values `linear` and `ios`:
 * **ios** - interactive keyboard dismissing will work as in iOS: swipes in non-keyboard area will not affect keyboard positioning, but if your swipe touches keyboard - keyboard will follow finger position.
 * **linear** - gestures inside the component will linearly affect the position of the keyboard, i.e. if the user swipes down by 20 pixels, then the keyboard will also be moved down by 20 pixels, even if the gesture was not made over the keyboard area.
 
-### `showOnSwipeUp` (Android only, no-op on other platforms; since 1.5.1)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/views/keyboard-gesture-area.md#showonswipeup- "Direct link to showonswipeup-")
+### `showOnSwipeUp` (Android only, no-op on other platforms)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/views/keyboard-gesture-area.md#showonswipeup- "Direct link to showonswipeup-")
 
 A boolean prop which allows to customize interactive keyboard behavior. If set to `true` then it allows to show keyboard (if it's already closed) by swipe up gesture. `false` by default.
 
-### `enableSwipeToDismiss` (Android only, no-op on other platforms; since 1.5.1)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/views/keyboard-gesture-area.md#enableswipetodismiss- "Direct link to enableswipetodismiss-")
+### `enableSwipeToDismiss` (Android only, no-op on other platforms)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/views/keyboard-gesture-area.md#enableswipetodismiss- "Direct link to enableswipetodismiss-")
 
 A boolean prop which allows to customize interactive keyboard behavior. If set to `false`, then any gesture will not affect keyboard position if the keyboard is shown. `true` by default.
 

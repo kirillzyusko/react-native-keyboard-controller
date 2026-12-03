@@ -48,7 +48,7 @@ This method preloads the keyboard to prevent noticeable delay when the user focu
 KeyboardController.preload();
 ```
 
-### `dismiss` (since 1.10.0)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/keyboard-controller.md#dismiss "Direct link to dismiss")
+### `dismiss`[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/keyboard-controller.md#dismiss "Direct link to dismiss")
 
 ```
 static dismiss(options?: DismissOptions): Promise<void>;
@@ -113,7 +113,7 @@ type KeyboardEventData = {
 };
 ```
 
-### `setFocusTo` (since 1.11.0)[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/keyboard-controller.md#setfocusto "Direct link to setfocusto")
+### `setFocusTo`[​](/react-native-keyboard-controller/pr-preview/pr-1822/docs/api/keyboard-controller.md#setfocusto "Direct link to setfocusto")
 
 ```
 static setFocusTo(direction: "prev" | "current" | "next"): void;

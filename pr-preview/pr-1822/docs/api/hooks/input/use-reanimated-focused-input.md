@@ -1,4 +1,4 @@
-# useReanimatedFocusedInput (since 1.9.0)
+# useReanimatedFocusedInput
 
 Hook that returns an information about `TextInput` that currently has a focus. Returns `null` if no input has focus.
 

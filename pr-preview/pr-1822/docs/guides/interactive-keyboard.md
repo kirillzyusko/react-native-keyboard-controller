@@ -1,4 +1,4 @@
-# Interactive Keyboard (since 1.5.0)
+# Interactive Keyboard
 
 This guide focuses on adding an ability to dismiss keyboard interactively. Below you can see a step by step guide which will explain how different pieces of the code work together.
 
