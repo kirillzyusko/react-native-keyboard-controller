@@ -3,6 +3,7 @@
 
 const { themes } = require("prism-react-renderer");
 
+const { rehypeTagsAsText } = require("./llms-tags");
 const { createRedirects, redirects } = require("./redirects");
 
 const lightCodeTheme = themes.github;
@@ -94,12 +95,13 @@ const config = {
         depth: 3,
         siteTitle: "react-native-keyboard-controller",
         siteDescription:
-          "Documentation for react-native-keyboard-controller. Package that allows to control each frame of keyboard movement in react native.",
+          "Documentation for react-native-keyboard-controller. Package that allows to control each frame of keyboard movement in react native. APIs marked as iOS only or Android only are no-ops on other platforms, so use them without `Platform.OS` checks.",
         content: {
           includePages: true,
           excludeRoutes: ["**/docs/next/**"],
           enableMarkdownFiles: true,
           enableLlmsFullTxt: true,
+          beforeDefaultRehypePlugins: [rehypeTagsAsText],
         },
       },
     ],
