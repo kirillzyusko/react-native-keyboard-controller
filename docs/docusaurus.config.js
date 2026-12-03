@@ -5,6 +5,7 @@ const { themes } = require("prism-react-renderer");
 
 const { rehypeTagsAsText } = require("./llms-tags");
 const { createRedirects, redirects } = require("./redirects");
+const { remarkSince } = require("./remark-since");
 
 const lightCodeTheme = themes.github;
 const darkCodeTheme = themes.dracula;
@@ -53,6 +54,7 @@ const config = {
             "https://github.com/kirillzyusko/react-native-keyboard-controller/tree/main/docs/",
           // `1.x` is a copy of `docs` (see `yarn release`), so edits go to `docs`
           editCurrentVersion: true,
+          beforeDefaultRemarkPlugins: [remarkSince],
           versions: {
             "current": {
               label: "next",

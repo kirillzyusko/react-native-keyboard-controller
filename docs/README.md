@@ -35,7 +35,7 @@ yarn release
 Mark features that need a newer library version with the version that introduced them:
 
 - a page: `sidebar_custom_props: { since: "1.18.0" }` in the front matter (shown after the title and in the sidebar);
-- a heading: `` ### `preload`<Since version="1.18.0" /> `` (no space before `<Since />`, so the heading anchor stays the same);
+- a heading: `` ### `preload` <Since version="1.18.0" /> `` (`remark-since.js` drops the space before `<Since />`, so the heading anchor stays the same);
 - an option in text: `` `keepFocus` <Since version="1.15.0" /> ``.
 
 The removed per-minor versions (`/docs/1.17.0/...`) redirect to the same pages of `1.x`, see `redirects.js`.

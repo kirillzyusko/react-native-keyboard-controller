@@ -52,7 +52,7 @@ This method is used to restore the default `windowSoftInputMode` (`softwareKeybo
 KeyboardController.setDefaultMode();
 ```
 
-### `preload` <div className="label ios"></div><Since version="1.18.0" />
+### `preload` <div className="label ios"></div> <Since version="1.18.0" />
 
 ```ts
 static preload(): void;
@@ -64,7 +64,7 @@ This method preloads the keyboard to prevent noticeable delay when the user focu
 KeyboardController.preload();
 ```
 
-### `dismiss`<Since version="1.10.0" />
+### `dismiss` <Since version="1.10.0" />
 
 ```ts
 static dismiss(options?: DismissOptions): Promise<void>;
@@ -94,7 +94,7 @@ The equivalent method from `react-native` relies on specific internal components
 In contrast, the described method enables keyboard dismissal for any focused input, extending functionality beyond the limitations of the default implementation.
 :::
 
-### `isVisible`<Since version="1.15.0" />
+### `isVisible` <Since version="1.15.0" />
 
 ```ts
 static isVisible(): boolean;
@@ -108,7 +108,7 @@ if (KeyboardController.isVisible()) {
 }
 ```
 
-### `state`<Since version="1.15.0" />
+### `state` <Since version="1.15.0" />
 
 ```ts
 static state(): KeyboardEventData;
@@ -129,7 +129,7 @@ type KeyboardEventData = {
 };
 ```
 
-### `setFocusTo`<Since version="1.11.0" />
+### `setFocusTo` <Since version="1.11.0" />
 
 ```ts
 static setFocusTo(direction: "prev" | "current" | "next"): void;
