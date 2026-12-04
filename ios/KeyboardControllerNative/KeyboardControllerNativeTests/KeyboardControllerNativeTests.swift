@@ -165,4 +165,29 @@ final class KeyboardControllerNativeTests: XCTestCase {
 
     waitForFocusChange(to: textFields[6])
   }
+
+  func testParentScrollViewAcceptsFractionalWidthRoundedByYoga() {
+    let width: CGFloat = 383 + 1.0 / 3
+    let scrollView = UIScrollView(frame: CGRect(x: 0, y: 0, width: width, height: 200))
+    // Yoga stores the same width as a Float, which rounds up in this case.
+    scrollView.contentSize = CGSize(width: CGFloat(Float(width)), height: 400)
+    let input = UITextField()
+    scrollView.addSubview(input)
+
+    XCTAssertGreaterThan(scrollView.contentSize.width, scrollView.frame.width)
+    XCTAssertTrue(Optional(input).parentScrollView === scrollView)
+  }
+
+  func testParentScrollViewSkipsScrollViewWithHorizontalOverflow() {
+    let width: CGFloat = 383 + 1.0 / 3
+    let outerScrollView = UIScrollView(frame: CGRect(x: 0, y: 0, width: width, height: 200))
+    outerScrollView.contentSize = CGSize(width: width, height: 400)
+    let innerScrollView = UIScrollView(frame: outerScrollView.bounds)
+    innerScrollView.contentSize = CGSize(width: width + 1.0 / 3, height: 200)
+    let input = UITextField()
+    outerScrollView.addSubview(innerScrollView)
+    innerScrollView.addSubview(input)
+
+    XCTAssertTrue(Optional(input).parentScrollView === outerScrollView)
+  }
 }
