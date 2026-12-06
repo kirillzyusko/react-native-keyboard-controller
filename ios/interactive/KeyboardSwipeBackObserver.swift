@@ -55,7 +55,7 @@ final class KeyboardSwipeBackObserver {
       input.isFirstResponder,
       let screen = navigationController.topViewController?.viewIfLoaded,
       input.isDescendant(of: screen),
-      screen.value(forKeyIfExists: "hideKeyboardOnSwipe") as? Bool == true
+      screen.safeValue(forKey: "hideKeyboardOnSwipe") as? Bool == true
     else { return }
 
     if resign(input) {
