@@ -38,9 +38,10 @@ public extension Optional where Wrapped: UIResponder {
     var currentResponder: UIResponder? = self
 
     while let currentView = currentResponder {
-      // Compare at Yoga's Float precision so UIKit's frame rounding does not look like horizontal overflow.
+      // If the current responder is a vertical, scrollable UIScrollView (excluding UITextView), return it
       if let scrollView = currentView as? UIScrollView,
          !(currentView is UITextView),
+         // UIKit can round a fractional frame width down relative to Yoga's Float content width.
          Float(scrollView.frame.width) >= Float(scrollView.contentSize.width),
          scrollView.isScrollEnabled
       {
