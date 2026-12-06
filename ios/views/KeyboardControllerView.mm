@@ -21,17 +21,24 @@
 #import <react/renderer/components/RNKC/RCTComponentViewHelpers.h>
 #import <react/renderer/components/RNKC/RNKCKeyboardControllerViewComponentDescriptor.h>
 
+#import <React/RCTComponentViewRegistry.h>
 #import <React/RCTFabricComponentsPlugins.h>
+#import <React/RCTMountingManager.h>
+#import <React/RCTMountingTransactionObserving.h>
+#import <React/RCTSurfacePresenter.h>
 #import "KeyboardControllerModule-Header.h"
 
 using namespace facebook::react;
 
-@interface KeyboardControllerView () <RCTKeyboardControllerViewViewProtocol>
+@interface KeyboardControllerView () <
+    RCTKeyboardControllerViewViewProtocol,
+    RCTMountingTransactionObserving>
 
 @end
 
 @implementation KeyboardControllerView {
   KeyboardMovementObserver *keyboardObserver;
+  KeyframesAnimator *keyframesAnimator;
   FocusedInputObserver *inputObserver;
 
   CGSize _lastScreenSize;
@@ -39,7 +46,51 @@ using namespace facebook::react;
 
 - (void)handleCommand:(const NSString *)commandName args:(const NSArray *)args
 {
+  // sent from the UI runtime with `dispatchCommand` of `react-native-reanimated`, so it is not part
+  // of the spec
+  if ([commandName isEqualToString:@"keyframes"] && args.count == 3) {
+    [self animateViewWithTag:args[0] throughStyles:args[1] fromStyle:args[2]];
+    return;
+  }
+
   RCTKeyboardControllerViewHandleCommand(self, commandName, args);
+}
+
+- (void)animateViewWithTag:(NSNumber *)tag
+             throughStyles:(NSArray<NSDictionary<NSString *, id> *> *)styles
+                 fromStyle:(NSDictionary<NSString *, id> *)committedStyle
+{
+  RCTSurfacePresenter *surfacePresenter =
+      (RCTSurfacePresenter *)KeyboardController.shared.surfacePresenter;
+  UIView<RCTComponentViewProtocol> *view = [surfacePresenter.mountingManager.componentViewRegistry
+      findComponentViewWithTag:tag.integerValue];
+
+  if (view == nil) {
+    return;
+  }
+
+  // A synchronous update marks its props as managed by `Animated`, and the view ignores them in
+  // regular updates from then on. `react-native-reanimated` restores the keys in the same way.
+  NSSet<NSString *> *propKeysManagedByAnimated =
+      [view propKeysManagedByAnimated_DO_NOT_USE_THIS_IS_BROKEN];
+  [keyframesAnimator animate:view
+                     through:styles
+                        from:committedStyle
+                    applying:^(NSDictionary<NSString *, id> *style) {
+                      // the way `Animated` with native driver updates a view
+                      [surfacePresenter synchronouslyUpdateViewOnUIThread:tag props:style];
+                    }];
+  [view setPropKeysManagedByAnimated_DO_NOT_USE_THIS_IS_BROKEN:propKeysManagedByAnimated];
+}
+
+#pragma mark - RCTMountingTransactionObserving
+
+- (void)mountingTransactionDidMount:(const MountingTransaction &)transaction
+               withSurfaceTelemetry:(const SurfaceTelemetry &)surfaceTelemetry
+{
+  // a layout that `react-native-reanimated` could not commit right away is mounted by a later
+  // transaction
+  [keyframesAnimator layoutDidChange];
 }
 
 - (void)synchronizeFocusedInputLayout
@@ -159,6 +210,30 @@ using namespace facebook::react;
             NSNumber *target) {
           if (self->_eventEmitter) {
             // TODO: use reflection to reduce code duplication?
+            if ([event isEqualToString:@"onKeyboardMoveInteractive"]) {
+              [self->keyframesAnimator stop];
+            }
+            if ([event isEqualToString:@"onKeyboardMoveFrames"]) {
+              std::vector<double> frames;
+              for (NSNumber *frame in self->keyboardObserver.frames) {
+                frames.push_back([frame doubleValue]);
+              }
+
+              [self->keyframesAnimator beginTransition];
+              // handled on the UI thread before this call returns: the views get their new
+              // animations
+              std::dynamic_pointer_cast<const facebook::react::KeyboardControllerViewEventEmitter>(
+                  self->_eventEmitter)
+                  ->onKeyboardMoveFrames(
+                      facebook::react::KeyboardControllerViewEventEmitter::OnKeyboardMoveFrames{
+                          .height = [height doubleValue],
+                          .progress = [progress doubleValue],
+                          .duration = [duration intValue],
+                          .target = [target intValue],
+                          .frames = frames});
+              [self->keyframesAnimator endTransition];
+              return;
+            }
             if ([event isEqualToString:@"onKeyboardMoveStart"]) {
               std::dynamic_pointer_cast<const facebook::react::KeyboardControllerViewEventEmitter>(
                   self->_eventEmitter)
@@ -214,6 +289,7 @@ using namespace facebook::react;
         onNotify:^(NSString *event, NSDictionary *data) {
           [KeyboardController.shared sendEvent:event body:data];
         }];
+    keyframesAnimator = [[KeyframesAnimator alloc] initWithObserver:keyboardObserver];
   }
 
   return self;
@@ -270,6 +346,7 @@ using namespace facebook::react;
   [super didMoveToWindow];
   if (self.window) {
     [keyboardObserver.keyboardTrackingView attachToTopmostViewToWindow:self.window];
+    [keyboardObserver attachPathProbeTo:self.window];
   }
 }
 

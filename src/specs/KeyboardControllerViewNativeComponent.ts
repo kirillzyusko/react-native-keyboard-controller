@@ -16,6 +16,14 @@ type KeyboardMoveEvent = Readonly<{
   target: Int32;
 }>;
 
+type KeyboardMoveFramesEvent = Readonly<{
+  height: Double;
+  progress: Double;
+  duration: Int32;
+  target: Int32;
+  frames: Double[];
+}>;
+
 type FocusedInputLayoutChangedEvent = Readonly<{
   target: Int32;
   parentScrollViewTarget: Int32;
@@ -63,6 +71,7 @@ export interface NativeProps extends ViewProps {
   onKeyboardMove?: DirectEventHandler<KeyboardMoveEvent>;
   onKeyboardMoveEnd?: DirectEventHandler<KeyboardMoveEvent>;
   onKeyboardMoveInteractive?: DirectEventHandler<KeyboardMoveEvent>;
+  onKeyboardMoveFrames?: DirectEventHandler<KeyboardMoveFramesEvent>;
   /// focused input
   onFocusedInputLayoutChanged?: DirectEventHandler<FocusedInputLayoutChangedEvent>;
   onFocusedInputTextChanged?: DirectEventHandler<FocusedInputTextChangedEvent>;

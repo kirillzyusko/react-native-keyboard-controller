@@ -24,6 +24,7 @@ class KeyboardControllerViewManager: RCTViewManager {
 class KeyboardControllerView: UIView {
   // internal variables
   private var keyboardObserver: KeyboardMovementObserver?
+  private var keyframesAnimator: KeyframesAnimator?
   var inputObserver: FocusedInputObserver?
   private var eventDispatcher: RCTEventDispatcherProtocol
   private var bridge: RCTBridge
@@ -35,10 +36,31 @@ class KeyboardControllerView: UIView {
   @objc var onKeyboardMove: RCTDirectEventBlock?
   @objc var onKeyboardMoveEnd: RCTDirectEventBlock?
   @objc var onKeyboardMoveInteractive: RCTDirectEventBlock?
+  @objc var onKeyboardMoveFrames: RCTDirectEventBlock?
   /// focused input
   @objc var onFocusedInputLayoutChanged: RCTDirectEventBlock?
   @objc var onFocusedInputTextChanged: RCTDirectEventBlock?
   @objc var onFocusedInputSelectionChanged: RCTDirectEventBlock?
+  /// Styles for a view to follow the keyboard through: `[tag, viewName, styles, committedStyle]`.
+  /// It is a prop because on the old architecture `react-native-reanimated` calls native code
+  /// synchronously from the UI runtime only by updating a prop (`setNativeProps`).
+  @objc var keyframes: NSArray? {
+    didSet {
+      guard let args = keyframes as? [Any], args.count == 4,
+            let tag = args[0] as? NSNumber, let viewName = args[1] as? String,
+            let styles = args[2] as? [[String: Any]], let committedStyle = args[3] as? [String: Any],
+            let uiManager = bridge.uiManager, let view = uiManager.view(forReactTag: tag)
+      else {
+        return
+      }
+
+      keyframesAnimator?.animate(view, through: styles, from: committedStyle) { style in
+        // the way `Animated` with native driver updates a view
+        uiManager.synchronouslyUpdateView(onUIThread: tag, viewName: viewName, props: style)
+      }
+    }
+  }
+
   /// react props
   @objc var enabled: ObjCBool = true {
     didSet {
@@ -70,6 +92,7 @@ class KeyboardControllerView: UIView {
         self?.onNotify(event: event, data: data)
       }
     )
+    keyframesAnimator = keyboardObserver.map { KeyframesAnimator(observer: $0) }
   }
 
   @available(*, unavailable)
@@ -95,6 +118,7 @@ class KeyboardControllerView: UIView {
     super.didMoveToWindow()
     if window != nil {
       keyboardObserver?.keyboardTrackingView.attachToTopmostView(toWindow: window)
+      keyboardObserver?.attachPathProbe(to: window)
     }
   }
 
@@ -137,6 +161,27 @@ class KeyboardControllerView: UIView {
   func onEvent(event: NSString, height: NSNumber, progress: NSNumber, duration: NSNumber, target: NSNumber) {
     guard isJSThreadReady() else { return }
 
+    if event == "onKeyboardMoveInteractive" {
+      keyframesAnimator?.stop()
+    }
+    if event == "onKeyboardMoveFrames" {
+      keyframesAnimator?.beginTransition()
+      // handled on the UI thread before `send` returns: the views get their new animations
+      eventDispatcher.send(
+        KeyboardMoveEvent(
+          reactTag: reactTag,
+          event: event as String,
+          height: height,
+          progress: progress,
+          duration: duration,
+          target: target,
+          frames: keyboardObserver?.frames
+        )
+      )
+      keyframesAnimator?.endTransition()
+      return
+    }
+
     eventDispatcher.send(
       KeyboardMoveEvent(
         reactTag: reactTag,
@@ -156,15 +201,27 @@ class KeyboardControllerView: UIView {
   private func mount() {
     inputObserver?.mount()
     keyboardObserver?.mount()
+    bridge.uiManager?.observerCoordinator.add(self)
   }
 
   private func unmount() {
     inputObserver?.unmount()
     keyboardObserver?.unmount()
+    bridge.uiManager?.observerCoordinator.remove(self)
   }
 
   private func isJSThreadReady() -> Bool {
     // we don't want to send event to JS before the JS thread is ready
     return bridge.value(forKey: "_jsThread") != nil
+  }
+}
+
+extension KeyboardControllerView: RCTUIManagerObserver {
+  /// Called on the UIManager queue.
+  func uiManagerWillPerformMounting(_ manager: RCTUIManager!) {
+    // a layout that `react-native-reanimated` could not apply synchronously is mounted by a regular batch
+    manager.addUIBlock { [weak self] _, _ in
+      self?.keyframesAnimator?.layoutDidChange()
+    }
   }
 }

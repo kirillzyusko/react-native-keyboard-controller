@@ -17,6 +17,16 @@ public class KeyboardMovementObserver: NSObject {
   // progress tracker
   @objc public var keyboardTrackingView = KeyboardTrackingView()
   var animation: KeyboardAnimation?
+  /// Heights that the keyboard is going to have during the transition that has just started,
+  /// `framesPerSecond` values per second. Empty when the path of the keyboard is not known.
+  @objc public var frames: [NSNumber] = []
+  /// How long the transition described by `frames` lasts, in seconds.
+  @objc public var framesDuration: CFTimeInterval = 0
+  /// A view that is moved inside the animation block of every keyboard transition (`center.y` is the height
+  /// that the keyboard goes to), so UIKit gives it the animations that it gives the keyboard.
+  @objc public let pathProbe = UIView()
+  /// Counts keyboard transitions, to drop a path that was read for a transition that is already over.
+  var pathGeneration = 0
 
   var prevKeyboardPosition = 0.0
   var displayLink: CADisplayLink!

@@ -48,6 +48,7 @@ extension KeyboardMovementObserver {
     }
 
     prevKeyboardPosition = position
+    syncPathProbe(to: position)
 
     keyboardDidTask?.cancel()
 
