@@ -68,21 +68,20 @@ class KeyboardAreaExtender: NSObject {
 
   @objc private func keyboardDidAppear(_: Notification) {
     let responder = UIResponder.current
-
-    if KeyboardControllerConfiguration.usesKeyboardLayoutGuideTracking {
-      let offset = responder?.inputAccessoryView == nil
-        ? KeyboardOffsetProvider.shared.getOffset(forTextInputNativeID: responder.nativeID)
-        : nil
-      setDismissPadding(CGFloat(truncating: offset ?? 0))
+    guard let activeTextInput = responder as? TextInput,
+          let offset = KeyboardOffsetProvider.shared.getOffset(
+            forTextInputNativeID: responder.nativeID
+          ),
+          responder?.inputAccessoryView == nil
+    else {
+      // focused input has no offset, so we remove the one of the previous input
+      setDismissPadding(0)
       return
     }
 
-    if let activeTextInput = responder as? TextInput,
-       let offset = KeyboardOffsetProvider.shared.getOffset(
-         forTextInputNativeID: responder.nativeID
-       ),
-       responder?.inputAccessoryView == nil
-    {
+    if KeyboardControllerConfiguration.usesKeyboardLayoutGuideTracking {
+      setDismissPadding(CGFloat(truncating: offset))
+    } else {
       currentInputAccessoryView = InvisibleInputAccessoryView(height: CGFloat(truncating: offset))
 
       // we need to send this event before we actually attach the IAV
