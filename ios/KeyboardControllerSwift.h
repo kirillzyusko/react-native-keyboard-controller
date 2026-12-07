@@ -351,6 +351,7 @@ extern "C" {
 #pragma clang diagnostic ignored "-Watimport-in-framework-header"
 #endif
 @import CoreFoundation;
+@import Foundation;
 @import ObjectiveC;
 @import UIKit;
 #endif
@@ -424,6 +425,14 @@ SWIFT_CLASS("_TtC32react_native_keyboard_controller29KeyboardExtenderContainerVi
 SWIFT_CLASS_NAMED("KeyboardMovementObserver")
 @interface KeyboardMovementObserver : NSObject
 @property (nonatomic, strong) KeyboardTrackingView * _Nonnull keyboardTrackingView;
+/// Heights that the keyboard is going to have during the transition that has just started,
+/// <code>framesPerSecond</code> values per second. Empty when the path of the keyboard is not known.
+@property (nonatomic, copy) NSArray<NSNumber *> * _Nonnull frames;
+/// How long the transition described by <code>frames</code> lasts, in seconds.
+@property (nonatomic) CFTimeInterval framesDuration;
+/// A view that is moved inside the animation block of every keyboard transition (<code>center.y</code> is the height
+/// that the keyboard goes to), so UIKit gives it the animations that it gives the keyboard.
+@property (nonatomic, readonly, strong) UIView * _Nonnull pathProbe;
 - (nonnull instancetype)initWithHandler:(void (^ _Nonnull)(NSString * _Nonnull, NSNumber * _Nonnull, NSNumber * _Nonnull, NSNumber * _Nonnull, NSNumber * _Nonnull))handler onNotify:(void (^ _Nonnull)(NSString * _Nonnull, id _Nonnull))onNotify OBJC_DESIGNATED_INITIALIZER;
 - (nonnull instancetype)init SWIFT_UNAVAILABLE;
 + (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
@@ -432,6 +441,14 @@ SWIFT_CLASS_NAMED("KeyboardMovementObserver")
 @interface KeyboardMovementObserver (SWIFT_EXTENSION(react_native_keyboard_controller))
 - (void)mount;
 - (void)unmount;
+@end
+
+@class UIWindow;
+@interface KeyboardMovementObserver (SWIFT_EXTENSION(react_native_keyboard_controller))
+- (void)attachPathProbeTo:(UIWindow * _Nullable)window;
+/// When the transition described by <code>frames</code> started, on the clock of the probe’s layer.
+/// <code>0</code> until its transaction is committed: an animation added before that starts together with the keyboard.
+@property (nonatomic, readonly) CFTimeInterval framesBeginTime;
 @end
 
 SWIFT_CLASS_NAMED("KeyboardOffsetProvider")
@@ -446,7 +463,6 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) KeyboardOffs
 - (void)removeOffsetForTextInputNativeID:(NSString * _Nonnull)nativeID withTag:(NSNumber * _Nonnull)tag;
 @end
 
-@class UIWindow;
 /// A compatibility view that resolves to <code>KeyboardView</code> for the legacy path
 /// and uses <code>keyboardLayoutGuide</code> for configured iOS 26+ behavior.
 SWIFT_CLASS("_TtC32react_native_keyboard_controller20KeyboardTrackingView")
@@ -457,6 +473,35 @@ SWIFT_CLASS("_TtC32react_native_keyboard_controller20KeyboardTrackingView")
 + (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
 - (void)willMoveToWindow:(UIWindow * _Nullable)newWindow;
 - (void)attachToTopmostViewToWindow:(UIWindow * _Nullable)window;
+@end
+
+/// Makes views follow the keyboard through styles that are known before the keyboard starts to move: one
+/// style per frame of the keyboard’s path (<code>KeyboardMovementObserver.frames</code>). The render server plays them,
+/// so the views stay with the keyboard without further work on the UI thread.
+SWIFT_CLASS_NAMED("KeyframesAnimator")
+@interface KeyframesAnimator : NSObject
+- (nonnull instancetype)initWithObserver:(KeyboardMovementObserver * _Nonnull)observer OBJC_DESIGNATED_INITIALIZER;
+/// Makes <code>view</code> go through <code>styles</code> while the keyboard goes through <code>KeyboardMovementObserver.frames</code>.
+/// \param committedStyle the style that the mounted layout was computed for. It differs from the first style
+/// when the previous transition is interrupted: the view is then on its way to that layout.
+///
+/// \param apply makes the view render a style the way a regular update does.
+///
+- (void)animate:(UIView * _Nonnull)view through:(NSArray<NSDictionary<NSString *, id> *> * _Nonnull)styles from:(NSDictionary<NSString *, id> * _Nonnull)committedStyle applying:(SWIFT_NOESCAPE void (^ _Nonnull)(NSDictionary<NSString *, id> * _Nonnull))apply;
+/// Every transition replaces what the previous one plays. Call it before the styles of a new one are
+/// requested and <code>endTransition</code> after that.
+- (void)beginTransition;
+- (void)endTransition;
+/// Call it when a new layout may have been mounted: a view whose layout follows the keyboard gets the
+/// keyframes between the layout it had when the transition started and the one that is mounted now.
+/// The final layout is not always mounted while the styles are requested, and not always in one step:
+/// <code>react-native-reanimated</code> cannot update layout synchronously while React Native has its own updates
+/// in flight. So until the transition is over, every mount is checked.
+- (void)layoutDidChange;
+/// The keyboard left the path that the views were given: it is dragged.
+- (void)stop;
+- (nonnull instancetype)init SWIFT_UNAVAILABLE;
++ (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
 @end
 
 @interface UIApplication (SWIFT_EXTENSION(react_native_keyboard_controller))
