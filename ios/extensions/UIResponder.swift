@@ -41,7 +41,9 @@ public extension Optional where Wrapped: UIResponder {
       // If the current responder is a vertical, scrollable UIScrollView (excluding UITextView), return it
       if let scrollView = currentView as? UIScrollView,
          !(currentView is UITextView),
-         scrollView.frame.width >= scrollView.contentSize.width,
+         // UIKit aligns the frame to the pixel grid, Yoga reports the content width as Float,
+         // so equal widths can differ by a tiny fraction of a point
+         round(scrollView.frame.width) >= round(scrollView.contentSize.width),
          scrollView.isScrollEnabled
       {
         return scrollView

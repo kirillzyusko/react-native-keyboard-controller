@@ -71,19 +71,25 @@ android {
 
   sourceSets {
     main {
+      // AGP's built-in Kotlin (AGP 9+) only compiles `.kt` files from Kotlin source
+      // directories, so the Kotlin sources have to be registered in `kotlin.srcDirs` too
       if (isNewArchitectureEnabled()) {
         java.srcDirs += [
           'src/fabric',
           'build/generated/source/codegen/java'
         ]
+        kotlin.srcDirs += ['src/fabric']
       } else {
         java.srcDirs += ['src/paper']
+        kotlin.srcDirs += ['src/paper']
       }
 
       if (project.ext.shouldUseBaseReactPackage()) {
         java.srcDirs += ['src/base']
+        kotlin.srcDirs += ['src/base']
       } else {
         java.srcDirs += ['src/turbo']
+        kotlin.srcDirs += ['src/turbo']
       }
     }
   }

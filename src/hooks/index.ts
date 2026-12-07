@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect } from "react";
-import { useEvent } from "react-native-reanimated";
+import { runOnUI, useEvent, useSharedValue } from "react-native-reanimated";
 
 import { AndroidSoftInputModes } from "../constants";
 import { useKeyboardContext } from "../context";
@@ -154,6 +154,28 @@ export function useGenericKeyboardHandler(
 
     return () => cleanup();
   }, deps);
+
+  // events dispatched while the handler was not attached (before the mount or while the screen
+  // was frozen) are not delivered to it, so the state that the keyboard has now is reported
+  // separately. Changed `deps` don't make the handler miss events, hence a separate effect
+  useLayoutEffect(() => {
+    const { onSync } = handler;
+    const { layout } = context;
+    const { height, progress } = context.reanimated;
+
+    if (onSync) {
+      runOnUI(() => {
+        "worklet";
+
+        onSync({
+          height: Math.abs(height.value),
+          progress: progress.value,
+          duration: 0,
+          target: layout.value?.target ?? -1,
+        });
+      })();
+    }
+  }, []);
 }
 
 /**
@@ -265,6 +287,7 @@ export function useFocusedInputHandler(
   deps?: unknown[],
 ) {
   const context = useKeyboardContext();
+  const isSelectionReceived = useSharedValue(false);
 
   const { doDependenciesDiffer } = useHandler<never, never>(handler, deps);
 
@@ -279,6 +302,8 @@ export function useFocusedInputHandler(
       }
 
       if (event.eventName.endsWith("onFocusedInputSelectionChanged")) {
+        // eslint-disable-next-line react-compiler/react-compiler
+        isSelectionReceived.value = true;
         handler.onSelectionChange?.(event as FocusedInputSelectionChangedEvent);
       }
     },
@@ -291,6 +316,27 @@ export function useFocusedInputHandler(
 
     return () => cleanup();
   }, deps);
+
+  // a selection event dispatched before the handler was attached is not delivered to it,
+  // so the selection that the focused input has now is reported separately
+  useLayoutEffect(() => {
+    const { onSelectionChange } = handler;
+    const { selection } = context;
+
+    if (onSelectionChange) {
+      runOnUI(() => {
+        "worklet";
+
+        if (selection.value && !isSelectionReceived.value) {
+          onSelectionChange(selection.value);
+        }
+      })();
+    }
+
+    return () => {
+      isSelectionReceived.value = false;
+    };
+  }, []);
 }
 
 export * from "./useWindowDimensions";

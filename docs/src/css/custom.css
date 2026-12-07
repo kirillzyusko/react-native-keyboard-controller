@@ -244,6 +244,126 @@ h3 .label {
   width: 6px;
 }
 
+/* "available since" version tag, i. e. `1.18.0+` */
+:root {
+  --since-background: rgba(0, 117, 219, 0.07);
+  --since-border: rgba(0, 117, 219, 0.3);
+  --since-color: #0061cc;
+  --since-sidebar-background: #edf4fc;
+}
+
+[data-theme="dark"] {
+  --since-background: rgba(0, 178, 231, 0.1);
+  --since-border: rgba(0, 178, 231, 0.38);
+  --since-color: #3fc3ee;
+  --since-sidebar-background: #18303a;
+}
+
+.since {
+  align-items: center;
+  background: var(--since-background);
+  border: 1px solid var(--since-border);
+  border-radius: 5px;
+  box-sizing: border-box;
+  color: var(--since-color);
+  display: inline-flex;
+  font-family: var(--ifm-font-family-base);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  height: 18px;
+  line-height: 1;
+  padding: 0 6px;
+  position: relative;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.since::before {
+  content: attr(data-version);
+}
+
+h2 .since,
+h3 .since,
+h4 .since {
+  border-radius: 6px;
+  font-size: 12px;
+  height: 22px;
+  margin-left: 10px;
+  padding: 0 8px;
+}
+
+h1 .since {
+  border-radius: 7px;
+  font-size: 14px;
+  height: 28px;
+  margin-left: 14px;
+  padding: 0 10px;
+}
+
+/*
+ * `vertical-align: middle` centres the tag on lowercase letters and on code
+ * chips; after plain text the tag is lifted to the middle of capital letters
+ */
+h1 > .since:first-child {
+  top: calc(var(--ifm-h1-font-size) * -0.09);
+}
+
+h2 > .since:first-child {
+  top: calc(var(--ifm-h2-font-size) * -0.09);
+}
+
+h3 > .since:first-child {
+  top: calc(var(--ifm-h3-font-size) * -0.09);
+}
+
+h4 > .since:first-child {
+  top: calc(var(--ifm-h4-font-size) * -0.09);
+}
+
+/* in the sidebar the tag appears on hover and stays on the current page */
+.menu__link[data-since] {
+  position: relative;
+}
+
+.menu__link[data-since]::after {
+  align-items: center;
+  background: var(--since-sidebar-background);
+  border: 1px solid var(--since-border);
+  border-radius: 5px;
+  box-sizing: border-box;
+  color: var(--since-color);
+  content: attr(data-since);
+  display: inline-flex;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  height: 18px;
+  line-height: 1;
+  opacity: 0;
+  padding: 0 6px;
+  pointer-events: none;
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.menu__link--active[data-since]::after,
+.menu__link[data-since]:focus-visible::after {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .menu__link[data-since]::after {
+    transition: opacity 120ms ease-out;
+  }
+
+  .menu__link[data-since]:hover::after {
+    opacity: 1;
+  }
+}
+
 .center {
   display: flex;
   justify-content: center;
