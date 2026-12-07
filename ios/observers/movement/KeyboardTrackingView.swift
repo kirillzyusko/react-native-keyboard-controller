@@ -17,10 +17,9 @@ public final class KeyboardTrackingView: UIView {
   }
 
   private var keyboardHeight = 0.0
-  private weak var currentAttachedView: UIView?
   /// The view whose `keyboardLayoutGuide` we track. It's the only guide we can modify: creating
   /// a guide of another view while keyboard is visible resets the tracked one on iOS 26.0
-  weak static var attachedView: UIView?
+  weak static var currentAttachedView: UIView?
   private var isAttaching = false
 
   static let invalidPosition: CGFloat = -.greatestFiniteMagnitude
@@ -83,7 +82,7 @@ public final class KeyboardTrackingView: UIView {
 
     guard let topView = topViewController?.view else { return }
 
-    if currentAttachedView === topView {
+    if superview === topView {
       return
     }
 
@@ -91,8 +90,7 @@ public final class KeyboardTrackingView: UIView {
     removeFromSuperview()
 
     topView.addSubview(self)
-    currentAttachedView = topView
-    KeyboardTrackingView.attachedView = topView
+    KeyboardTrackingView.currentAttachedView = topView
 
     translatesAutoresizingMaskIntoConstraints = false
 

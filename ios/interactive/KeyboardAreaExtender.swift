@@ -62,7 +62,7 @@ class KeyboardAreaExtender: NSObject {
   /// need to change the keyboard frame with an invisible `inputAccessoryView`
   private func setDismissPadding(_ padding: CGFloat) {
     if #available(iOS 17.0, *), KeyboardControllerConfiguration.usesKeyboardLayoutGuideTracking {
-      KeyboardTrackingView.attachedView?.keyboardLayoutGuide.keyboardDismissPadding = padding
+      KeyboardTrackingView.currentAttachedView?.keyboardLayoutGuide.keyboardDismissPadding = padding
     }
   }
 
