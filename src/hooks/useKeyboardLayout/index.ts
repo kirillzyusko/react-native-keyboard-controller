@@ -41,9 +41,12 @@ const [major = 0, minor = 0, patch = 0] = (
   .map((part) => parseInt(part, 10));
 /**
  * Core Animation can play the styles only if they reach the native view before the keyboard starts
- * to move: within the handler of the event that announces the transition.
- * - New architecture: `dispatchCommand` is synchronous since `react-native-reanimated` 3.17.2.
- * - Old architecture: a command is asynchronous, `setNativeProps` is not.
+ * to move: within the handler of the event that announces the transition. `react-native-reanimated`
+ * has one call that reaches native code right away on each architecture:
+ * - New architecture: `dispatchCommand`, synchronous since 3.17.2. `setNativeProps` only queues the
+ *   prop for the next commit there, and the styles of two hooks can end up in one commit, where the
+ *   last write wins.
+ * - Old architecture: `setNativeProps`. A command is asynchronous there.
  */
 const CAN_PLAY_KEYFRAMES =
   Platform.OS === "ios" &&

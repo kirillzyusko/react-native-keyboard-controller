@@ -70,7 +70,8 @@ using namespace facebook::react;
   }
 
   // A synchronous update marks its props as managed by `Animated`, and the view ignores them in
-  // regular updates from then on. `react-native-reanimated` restores the keys in the same way.
+  // regular updates from then on: it would stay in place while the keyboard is dragged.
+  // `react-native-reanimated` restores the keys in the same way (`REANodesManager`).
   NSSet<NSString *> *propKeysManagedByAnimated =
       [view propKeysManagedByAnimated_DO_NOT_USE_THIS_IS_BROKEN];
   [keyframesAnimator animate:view
