@@ -17,7 +17,7 @@ import { ToolbarContext } from "./compound/context";
 import {
   DEFAULT_OPACITY,
   KEYBOARD_TOOLBAR_HEIGHT,
-  KEYBOARD_TOOLBAR_OPENED_OFFSET,
+  OPENED_OFFSET,
   TEST_ID_KEYBOARD_TOOLBAR,
 } from "./constants";
 
@@ -45,6 +45,8 @@ const KeyboardToolbar: React.FC<KeyboardToolbarProps> & {
   Next: typeof Next;
   Done: typeof Done;
   Group: typeof RCTKeyboardToolbarGroupView;
+  HEIGHT: number;
+  OFFSET: number;
 } = (props) => {
   const {
     children,
@@ -113,7 +115,7 @@ const KeyboardToolbar: React.FC<KeyboardToolbarProps> & {
   const offset = useMemo(
     () => ({
       closed: closed + KEYBOARD_TOOLBAR_HEIGHT,
-      opened: opened + KEYBOARD_TOOLBAR_OPENED_OFFSET,
+      opened: opened + OPENED_OFFSET,
     }),
     [closed, opened],
   );
@@ -241,11 +243,8 @@ KeyboardToolbar.Prev = Prev;
 KeyboardToolbar.Next = Next;
 KeyboardToolbar.Done = Done;
 KeyboardToolbar.Group = RCTKeyboardToolbarGroupView;
+KeyboardToolbar.HEIGHT = KEYBOARD_TOOLBAR_HEIGHT;
+KeyboardToolbar.OFFSET = OPENED_OFFSET;
 
-export {
-  colors as DefaultKeyboardToolbarTheme,
-  KEYBOARD_TOOLBAR_HEIGHT,
-  KEYBOARD_TOOLBAR_OPENED_OFFSET,
-  KeyboardToolbarProps,
-};
+export { colors as DefaultKeyboardToolbarTheme, KeyboardToolbarProps };
 export default KeyboardToolbar;

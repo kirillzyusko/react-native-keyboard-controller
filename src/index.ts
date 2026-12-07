@@ -15,8 +15,6 @@ export {
   // keyboard toolbar
   KeyboardToolbar,
   DefaultKeyboardToolbarTheme,
-  KEYBOARD_TOOLBAR_HEIGHT,
-  KEYBOARD_TOOLBAR_OPENED_OFFSET,
   KeyboardEffects,
 } from "./components";
 export type {

@@ -88,7 +88,7 @@ import { KeyboardToolbar } from "react-native-keyboard-controller";
 
 ### `<KeyboardToolbar.Prev>`
 
-#### `accessibilityLabel` and `accessibilityHint` <Since version="1.26.0" />
+#### `accessibilityLabel` and `accessibilityHint` <Since version="1.25.1" />
 
 The text that screen readers (VoiceOver, TalkBack) read for the **Prev** button. Defaults are `"Previous"` and `"Moves focus to the previous field"`. Use them to translate the button:
 
@@ -187,7 +187,7 @@ To prevent the default action, call `e.preventDefault()` inside the callback:
 
 ### `<KeyboardToolbar.Next>`
 
-#### `accessibilityLabel` and `accessibilityHint` <Since version="1.26.0" />
+#### `accessibilityLabel` and `accessibilityHint` <Since version="1.25.1" />
 
 The text that screen readers (VoiceOver, TalkBack) read for the **Next** button. Defaults are `"Next"` and `"Moves focus to the next field"`. Use them to translate the button:
 
@@ -286,7 +286,7 @@ To prevent the default action, call `e.preventDefault()` inside the callback:
 
 ### `<KeyboardToolbar.Done>`
 
-#### `accessibilityLabel` and `accessibilityHint` <Since version="1.26.0" />
+#### `accessibilityLabel` and `accessibilityHint` <Since version="1.25.1" />
 
 The text that screen readers (VoiceOver, TalkBack) read for the **Done** button. Defaults are `"Done"` and `"Closes the keyboard"`. Use them to translate the button:
 
@@ -447,13 +447,13 @@ const theme: KeyboardToolbarProps["theme"] = {
 Don't forget that you need to specify colors for **both** `dark` and `light` theme. The theme will be selected automatically based on the device preferences.
 :::
 
-## Constants <Since version="1.26.0" />
+## Constants <Since version="1.25.1" />
 
-### `KEYBOARD_TOOLBAR_HEIGHT`
+### `KeyboardToolbar.HEIGHT`
 
 The height of the toolbar (`42`).
 
-### `KEYBOARD_TOOLBAR_OPENED_OFFSET`
+### `KeyboardToolbar.OFFSET`
 
 The default `offset.opened` of the toolbar. When the keyboard has rounded corners (`KEYBOARD_HAS_ROUNDED_CORNERS`, iOS 26+), the toolbar floats `11` above it, so the value is `-11`. Otherwise it's `0`.
 
@@ -461,17 +461,13 @@ Use both to keep your own content (for example, a footer in a `KeyboardStickyVie
 
 ```tsx
 import {
-  KEYBOARD_TOOLBAR_HEIGHT,
-  KEYBOARD_TOOLBAR_OPENED_OFFSET,
   KeyboardStickyView,
   KeyboardToolbar,
 } from "react-native-keyboard-controller";
 
 <>
   <KeyboardStickyView
-    offset={{
-      opened: KEYBOARD_TOOLBAR_OPENED_OFFSET - KEYBOARD_TOOLBAR_HEIGHT,
-    }}
+    offset={{ opened: KeyboardToolbar.OFFSET - KeyboardToolbar.HEIGHT }}
   >
     <Footer />
   </KeyboardStickyView>
@@ -480,7 +476,7 @@ import {
 ```
 
 :::info
-If you pass your own `offset` to `KeyboardToolbar`, add it too: the toolbar adds `offset.opened` to `KEYBOARD_TOOLBAR_OPENED_OFFSET`.
+If you pass your own `offset` to `KeyboardToolbar`, add it too: the toolbar adds `offset.opened` to `KeyboardToolbar.OFFSET`.
 :::
 
 ## Example

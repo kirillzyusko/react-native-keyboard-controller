@@ -4,8 +4,6 @@ export { default as KeyboardAwareScrollView } from "./KeyboardAwareScrollView";
 export {
   default as KeyboardToolbar,
   DefaultKeyboardToolbarTheme,
-  KEYBOARD_TOOLBAR_HEIGHT,
-  KEYBOARD_TOOLBAR_OPENED_OFFSET,
 } from "./KeyboardToolbar";
 export { default as KeyboardChatScrollView } from "./KeyboardChatScrollView";
 export { default as KeyboardEffects } from "./KeyboardEffects";
