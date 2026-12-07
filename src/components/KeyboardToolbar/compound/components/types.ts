@@ -8,6 +8,8 @@ export type ButtonSubProps = {
   onPress?: (event: GestureResponderEvent) => void;
   disabled?: boolean;
   testID?: string;
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
   rippleRadius?: number;
   style?: ViewStyle;
   button?: typeof Button;

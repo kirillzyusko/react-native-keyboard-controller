@@ -136,6 +136,9 @@ const mock = {
   KeyboardEffects: View,
   // themes
   DefaultKeyboardToolbarTheme,
+  // constants
+  KEYBOARD_TOOLBAR_HEIGHT: 42,
+  KEYBOARD_TOOLBAR_OPENED_OFFSET: 0,
 };
 
 module.exports = mock;

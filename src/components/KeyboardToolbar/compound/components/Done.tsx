@@ -15,6 +15,8 @@ import type { GestureResponderEvent } from "react-native";
 const Done: React.FC<Omit<ButtonSubProps, "icon"> & { text?: ReactNode }> = ({
   children,
   onPress,
+  accessibilityLabel = "Done",
+  accessibilityHint = "Closes the keyboard",
   rippleRadius = 28,
   text,
   button: ButtonContainer = Button,
@@ -41,8 +43,8 @@ const Done: React.FC<Omit<ButtonSubProps, "icon"> & { text?: ReactNode }> = ({
 
   return (
     <ButtonContainer
-      accessibilityHint="Closes the keyboard"
-      accessibilityLabel="Done"
+      accessibilityHint={accessibilityHint}
+      accessibilityLabel={accessibilityLabel}
       rippleRadius={rippleRadius}
       style={styles.doneButtonContainer}
       testID={TEST_ID_KEYBOARD_TOOLBAR_DONE}
