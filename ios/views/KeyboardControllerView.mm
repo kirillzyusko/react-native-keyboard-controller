@@ -346,7 +346,7 @@ using namespace facebook::react;
   [super didMoveToWindow];
   if (self.window) {
     [keyboardObserver.keyboardTrackingView attachToTopmostViewToWindow:self.window];
-    [keyboardObserver attachPathProbeTo:self.window];
+    [keyboardObserver attachPathViewTo:self.window];
   }
 }
 

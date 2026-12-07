@@ -76,7 +76,7 @@ extension KeyboardMovementObserver {
       removeKeyboardWatcher()
       setupKVObserver()
       animation = nil
-      syncPathProbe(to: height)
+      syncPathView(to: height)
 
       NotificationCenter.default.post(
         name: .keyboardDidAppear, object: notification, userInfo: nil
@@ -95,7 +95,7 @@ extension KeyboardMovementObserver {
     removeKeyboardWatcher()
     prevKeyboardPosition = 0
     animation = nil
-    syncPathProbe(to: 0)
+    syncPathView(to: 0)
   }
 
   @objc func scheduleDidEvent(height: CGFloat, duration: CGFloat) {

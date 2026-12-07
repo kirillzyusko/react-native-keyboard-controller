@@ -205,7 +205,7 @@ public final class KeyframesAnimator: NSObject {
     // a layout that is mounted after the keyboard has started to move joins the path where the keyboard is
     let beginTime = observer.framesBeginTime
     if beginTime > 0 {
-      animation.beginTime = layer.convertTime(beginTime, from: observer.pathProbe.layer)
+      animation.beginTime = layer.convertTime(beginTime, from: observer.pathView.layer)
     }
     animation.calculationMode = .linear
     // UIKit gives the keyboard's own animations this timing function, and Core Animation resolves a timing

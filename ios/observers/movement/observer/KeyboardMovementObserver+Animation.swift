@@ -25,29 +25,31 @@ extension KeyboardMovementObserver {
   /// 1.6 pt away from the line between them, and only in the first frames, where it accelerates most.
   static let framesPerSecond = 120.0
 
-  /// One of the animations that UIKit runs on the probe.
+  /// One of the animations that UIKit runs on the path view.
   private struct PathStep {
-    /// On the clock of the probe's layer. `0` until the transaction that carries the animation is committed.
+    /// On the clock of the path view's layer. `0` until the transaction that carries the animation is committed.
     let start: CFTimeInterval
     let duration: CFTimeInterval
     /// How far the keyboard still is from the place where this animation leaves it.
     let remaining: KeyboardAnimation
   }
 
-  @objc public func attachPathProbe(to window: UIWindow?) {
-    pathProbe.isHidden = true
-    pathProbe.isUserInteractionEnabled = false
-    window?.addSubview(pathProbe)
+  /// The path view has to be in a window: outside of one a view does not keep its animations, and the path
+  /// of an interrupted transition is the sum of those that still run.
+  @objc public func attachPathView(to window: UIWindow?) {
+    pathView.isHidden = true
+    pathView.isUserInteractionEnabled = false
+    window?.addSubview(pathView)
   }
 
-  /// Tells the probe where the keyboard is while nothing animates it: it is dragged, or it has stopped.
-  func syncPathProbe(to height: CGFloat) {
+  /// Tells the path view where the keyboard is while nothing animates it: it is dragged, or it has stopped.
+  func syncPathView(to height: CGFloat) {
     UIView.performWithoutAnimation {
-      pathProbe.center = CGPoint(x: 0, y: height)
+      pathView.center = CGPoint(x: 0, y: height)
     }
   }
 
-  /// When the transition described by `frames` started, on the clock of the probe's layer.
+  /// When the transition described by `frames` started, on the clock of the path view's layer.
   /// `0` until its transaction is committed: an animation added before that starts together with the keyboard.
   @objc public var framesBeginTime: CFTimeInterval {
     let starts = pathSteps().map(\.start)
@@ -57,12 +59,12 @@ extension KeyboardMovementObserver {
   /// Reports where the keyboard is going to be at every moment of the transition that starts now.
   ///
   /// Keyboard notifications are posted inside the animation block of the keyboard, so UIKit animates the
-  /// probe the way it animates the keyboard. It does that additively: every animation holds how far its start
+  /// path view the way it animates the keyboard. It does that additively: every animation holds how far its start
   /// is from its end and lets that distance fade out. A new transition stacks one more animation on those that
   /// still run, so the path of an interrupted transition is the sum of all of them.
   func trackPath(to target: CGFloat) {
     pathGeneration += 1
-    pathProbe.center = CGPoint(x: 0, y: target)
+    pathView.center = CGPoint(x: 0, y: target)
 
     let generation = pathGeneration
     let report = { [weak self] in
@@ -109,7 +111,7 @@ extension KeyboardMovementObserver {
   }
 
   private func pathSteps() -> [PathStep] {
-    let layer = pathProbe.layer
+    let layer = pathView.layer
 
     return (layer.animationKeys() ?? []).compactMap { key in
       guard let animation = layer.animation(forKey: key) as? CABasicAnimation, animation.keyPath == "position",

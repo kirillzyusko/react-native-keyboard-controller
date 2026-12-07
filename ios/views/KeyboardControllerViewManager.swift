@@ -118,7 +118,7 @@ class KeyboardControllerView: UIView {
     super.didMoveToWindow()
     if window != nil {
       keyboardObserver?.keyboardTrackingView.attachToTopmostView(toWindow: window)
-      keyboardObserver?.attachPathProbe(to: window)
+      keyboardObserver?.attachPathView(to: window)
     }
   }
 

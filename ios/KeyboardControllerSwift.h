@@ -430,9 +430,12 @@ SWIFT_CLASS_NAMED("KeyboardMovementObserver")
 @property (nonatomic, copy) NSArray<NSNumber *> * _Nonnull frames;
 /// How long the transition described by <code>frames</code> lasts, in seconds.
 @property (nonatomic) CFTimeInterval framesDuration;
-/// A view that is moved inside the animation block of every keyboard transition (<code>center.y</code> is the height
-/// that the keyboard goes to), so UIKit gives it the animations that it gives the keyboard.
-@property (nonatomic, readonly, strong) UIView * _Nonnull pathProbe;
+/// A hidden view that stands in for the keyboard: it is moved inside the animation block of every keyboard
+/// transition (<code>center.y</code> is the height that the keyboard goes to), so UIKit gives it the animations that
+/// it gives the keyboard. They tell where the keyboard is going to be before it starts to move.
+/// The view tracked by <code>keyboardTrackingView</code> gets them as well, but not when a dragged keyboard is
+/// released (iOS 26).
+@property (nonatomic, readonly, strong) UIView * _Nonnull pathView;
 - (nonnull instancetype)initWithHandler:(void (^ _Nonnull)(NSString * _Nonnull, NSNumber * _Nonnull, NSNumber * _Nonnull, NSNumber * _Nonnull, NSNumber * _Nonnull))handler onNotify:(void (^ _Nonnull)(NSString * _Nonnull, id _Nonnull))onNotify OBJC_DESIGNATED_INITIALIZER;
 - (nonnull instancetype)init SWIFT_UNAVAILABLE;
 + (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
@@ -445,8 +448,10 @@ SWIFT_CLASS_NAMED("KeyboardMovementObserver")
 
 @class UIWindow;
 @interface KeyboardMovementObserver (SWIFT_EXTENSION(react_native_keyboard_controller))
-- (void)attachPathProbeTo:(UIWindow * _Nullable)window;
-/// When the transition described by <code>frames</code> started, on the clock of the probe’s layer.
+/// The path view has to be in a window: outside of one a view does not keep its animations, and the path
+/// of an interrupted transition is the sum of those that still run.
+- (void)attachPathViewTo:(UIWindow * _Nullable)window;
+/// When the transition described by <code>frames</code> started, on the clock of the path view’s layer.
 /// <code>0</code> until its transaction is committed: an animation added before that starts together with the keyboard.
 @property (nonatomic, readonly) CFTimeInterval framesBeginTime;
 @end
