@@ -18,6 +18,12 @@ class KeyboardAreaExtender: NSObject {
       name: .keyboardDidAppear,
       object: nil
     )
+    if KeyboardControllerConfiguration.usesKeyboardLayoutGuideTracking {
+      // iOS 26.0 doesn't send keyboard notifications when focus moves between two inputs
+      for name in [UITextField.textDidBeginEditingNotification, UITextView.textDidBeginEditingNotification] {
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardDidAppear), name: name, object: nil)
+      }
+    }
   }
 
   deinit {
@@ -44,6 +50,7 @@ class KeyboardAreaExtender: NSObject {
   func updateHeight(to newHeight: CGFloat, for nativeID: String) {
     if UIResponder.current.nativeID == nativeID {
       currentInputAccessoryView?.updateHeight(to: newHeight)
+      setDismissPadding(newHeight)
     }
   }
 
@@ -51,14 +58,30 @@ class KeyboardAreaExtender: NSObject {
     return currentInputAccessoryView?.isShown ?? false
   }
 
+  /// On iOS 26+ UIKit extends the area of interactive dismissal on its own, so we don't
+  /// need to change the keyboard frame with an invisible `inputAccessoryView`
+  private func setDismissPadding(_ padding: CGFloat) {
+    if #available(iOS 17.0, *), KeyboardControllerConfiguration.usesKeyboardLayoutGuideTracking {
+      KeyboardTrackingView.currentAttachedView?.keyboardLayoutGuide.keyboardDismissPadding = padding
+    }
+  }
+
   @objc private func keyboardDidAppear(_: Notification) {
     let responder = UIResponder.current
-    if let activeTextInput = responder as? TextInput,
-       let offset = KeyboardOffsetProvider.shared.getOffset(
-         forTextInputNativeID: responder.nativeID
-       ),
-       responder?.inputAccessoryView == nil
-    {
+    guard let activeTextInput = responder as? TextInput,
+          let offset = KeyboardOffsetProvider.shared.getOffset(
+            forTextInputNativeID: responder.nativeID
+          ),
+          responder?.inputAccessoryView == nil
+    else {
+      // focused input has no offset, so we remove the one of the previous input
+      setDismissPadding(0)
+      return
+    }
+
+    if KeyboardControllerConfiguration.usesKeyboardLayoutGuideTracking {
+      setDismissPadding(CGFloat(truncating: offset))
+    } else {
       currentInputAccessoryView = InvisibleInputAccessoryView(height: CGFloat(truncating: offset))
 
       // we need to send this event before we actually attach the IAV
