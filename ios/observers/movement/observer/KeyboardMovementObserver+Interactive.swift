@@ -22,7 +22,7 @@ extension KeyboardMovementObserver {
   }
 
   /// `true` when a gesture holds the keyboard below the position it's going to be shown at.
-  /// iOS 26+ is skipped: it announces a released keyboard within the animation block
+  /// iOS 26+ is skipped: the `keyboardLayoutGuide` that we track there doesn't follow a released keyboard
   var isKeyboardDragged: Bool {
     guard !KeyboardControllerConfiguration.usesKeyboardLayoutGuideTracking,
           interactiveKeyboardObserver != nil, let view = keyboardTrackingView.view
