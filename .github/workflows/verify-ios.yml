@@ -77,6 +77,7 @@ jobs:
         run: yarn lint-clang
   unit-tests:
     name: 📖 Unit tests
+    needs: [swift-lint, format, objc-lint]
     runs-on: macOS-15
     defaults:
       run:
