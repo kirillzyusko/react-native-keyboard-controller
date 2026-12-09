@@ -34,6 +34,8 @@ public class KeyboardMovementObserver: NSObject {
   // manual did events
   var notification: Notification?
   var keyboardDidTask: DispatchWorkItem?
+  /// `onStart` of a keyboard released by a gesture, it's dispatched when UIKit moves the keyboard
+  var pendingStart: (() -> Void)?
 
   @objc public init(
     handler: @escaping (NSString, NSNumber, NSNumber, NSNumber, NSNumber) -> Void,
