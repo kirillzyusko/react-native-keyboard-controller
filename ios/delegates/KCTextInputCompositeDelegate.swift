@@ -16,7 +16,7 @@ func caretYOffset(in textInput: UITextInput) -> CGFloat {
   return textField.textInputView.convert(CGPoint.zero, to: textField).y
 }
 
-func textSelection(in textInput: UITextInput) -> NSDictionary? {
+func textSelection(in textInput: UITextInput, offset: CGPoint = .zero) -> NSDictionary? {
   if let selectedRange = textInput.selectedTextRange {
     let caretRectStart = textInput.caretRect(for: selectedRange.start)
     let caretRectEnd = textInput.caretRect(for: selectedRange.end)
@@ -25,13 +25,13 @@ func textSelection(in textInput: UITextInput) -> NSDictionary? {
     return [
       "selection": [
         "start": [
-          "x": caretRectStart.origin.x,
-          "y": caretRectStart.origin.y + yOffset,
+          "x": caretRectStart.origin.x + offset.x,
+          "y": caretRectStart.origin.y + yOffset + offset.y,
           "position": textInput.offset(from: textInput.beginningOfDocument, to: selectedRange.start),
         ],
         "end": [
-          "x": caretRectEnd.origin.x + caretRectEnd.size.width,
-          "y": caretRectEnd.origin.y + caretRectEnd.size.height + yOffset,
+          "x": caretRectEnd.origin.x + caretRectEnd.size.width + offset.x,
+          "y": caretRectEnd.origin.y + caretRectEnd.size.height + yOffset + offset.y,
           "position": textInput.offset(from: textInput.beginningOfDocument, to: selectedRange.end),
         ],
       ],
