@@ -91,6 +91,8 @@ jobs:
             done
           ' sh {} +
         shell: bash
+      - name: Introduce a web assertion failure for verification
+        run: sed -i 's/"Examples"/"CI regression probe must fail"/' e2e/flows/app-run.yml
       - name: Run tests
         run: |
           export MAESTRO_CLI_NO_ANALYTICS="true"
