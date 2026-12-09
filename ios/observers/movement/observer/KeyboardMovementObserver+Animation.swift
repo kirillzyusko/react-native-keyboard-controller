@@ -6,6 +6,15 @@
 //
 
 extension KeyboardMovementObserver {
+  func keyboardReturnTiming() -> TimingAnimation? {
+    let layer = keyboardTrackingView.view?.layer
+    guard let source = (layer?.animation(forKey: "position") ?? layer?.presentation()?.animation(forKey: "position"))
+      as? CABasicAnimation,
+      !(source is CASpringAnimation), source.timingFunction != nil, source.duration > 0, source.speed == 1
+    else { return nil }
+    return TimingAnimation(animation: source, fromValue: prevKeyboardPosition, toValue: keyboardHeight)
+  }
+
   func initializeAnimation(fromValue: Double, toValue: Double) {
     for key in ["position", "opacity"] {
       if let keyboardAnimation = keyboardTrackingView.view?.layer.presentation()?.animation(forKey: key) {

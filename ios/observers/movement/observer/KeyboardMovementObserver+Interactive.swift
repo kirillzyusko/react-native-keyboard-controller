@@ -48,6 +48,7 @@ extension KeyboardMovementObserver {
     }
 
     prevKeyboardPosition = position
+    interactiveMovement = position < keyboardHeight ? .dragging : .idle
 
     keyboardDidTask?.cancel()
 

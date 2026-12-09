@@ -29,6 +29,13 @@ extension KeyboardMovementObserver {
     let (visibleKeyboardHeight, keyboardFrameY) = keyboardTrackingView.view.frameTransitionInWindow
     var keyboardPosition = visibleKeyboardHeight - KeyboardAreaExtender.shared.offset
 
+    if interactiveMovement == .awaitingReturn {
+      let timing = keyboardReturnTiming()
+      if timing != nil || keyboardPosition != prevKeyboardPosition {
+        finishInteractiveMovement(using: timing)
+      }
+    }
+
     if keyboardPosition == prevKeyboardPosition || keyboardFrameY == 0 {
       return
     }
