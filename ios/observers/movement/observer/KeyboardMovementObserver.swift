@@ -11,17 +11,20 @@ import UIKit
 
 @objc(KeyboardMovementObserver)
 public class KeyboardMovementObserver: NSObject {
-  enum InteractiveMovement {
-    case idle, dragging, awaitingReturn
-  }
-
   // class members
   var onEvent: (NSString, NSNumber, NSNumber, NSNumber, NSNumber) -> Void
   var onNotify: (String, Any) -> Void
   // progress tracker
   @objc public var keyboardTrackingView = KeyboardTrackingView()
   var animation: KeyboardAnimation?
-  var interactiveMovement = InteractiveMovement.idle
+  var didDragKeyboard = false
+  var pendingKeyboardShow: (() -> Void)?
+
+  func flushKeyboardShow() {
+    let show = pendingKeyboardShow
+    pendingKeyboardShow = nil
+    show?()
+  }
 
   var prevKeyboardPosition = 0.0
   var displayLink: CADisplayLink!

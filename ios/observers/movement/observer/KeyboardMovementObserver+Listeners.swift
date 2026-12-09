@@ -11,11 +11,13 @@ extension KeyboardMovementObserver {
 
     let (duration, frame) = notification.keyboardMetaData()
     if let keyboardFrame = frame {
-      let wasDragging = interactiveMovement == .dragging
+      flushKeyboardShow()
+      let wasDragged = didDragKeyboard
+      didDragKeyboard = false
       let previousHeight = keyboardHeight
-      finishInteractiveMovement()
       tag = UIResponder.current.reactViewTag
-      keyboardHeight = keyboardFrame.cgRectValue.size.height
+      let keyboardHeight = keyboardFrame.cgRectValue.size.height
+      self.keyboardHeight = keyboardHeight
       self.notification = notification
 
       guard !KeyboardEventsIgnorer.shared.shouldIgnore else {
@@ -25,25 +27,31 @@ extension KeyboardMovementObserver {
 
       self.duration = duration
 
-      if wasDragging, previousHeight == keyboardHeight, duration > 0,
-         !KeyboardControllerConfiguration.usesKeyboardLayoutGuideTracking,
-         UIView.areAnimationsEnabled, UIView.inheritedAnimationDuration == 0
+      // foldable devices can emit `keyboardWillShow` with a `0` keyboard height when the device is rotated
+      let progress: NSNumber = self.keyboardHeight > 0 ? 1 : 0
+
+      let show = { [onEvent, onNotify, tag, height = self.keyboardHeight] in
+        onEvent("onKeyboardMoveStart", Float(height) as NSNumber, progress, duration as NSNumber, tag)
+        onNotify("KeyboardController::keyboardWillShow", buildEventParams(height, duration, tag))
+      }
+      if wasDragged, previousHeight == self.keyboardHeight, duration > 0, UIView.areAnimationsEnabled,
+         !KeyboardControllerConfiguration.usesKeyboardLayoutGuideTracking, UIView.inheritedAnimationDuration == 0
       {
-        // UIKit installs the keyboard host's return animation after this notification.
-        interactiveMovement = .awaitingReturn
+        pendingKeyboardShow = show
       } else {
-        sendKeyboardWillShow()
+        show()
       }
 
       setupKeyboardWatcher()
-      initializeAnimation(fromValue: prevKeyboardPosition, toValue: keyboardHeight)
-      scheduleDidEvent(height: keyboardHeight, duration: animation?.duration ?? CGFloat(duration) / 1000)
+      initializeAnimation(fromValue: prevKeyboardPosition, toValue: self.keyboardHeight)
+      scheduleDidEvent(height: self.keyboardHeight, duration: animation?.duration ?? CGFloat(duration) / 1000)
     }
   }
 
   @objc func keyboardWillDisappear(_ notification: Notification) {
     guard !UIResponder.isKeyboardPreloading else { return }
-    finishInteractiveMovement()
+    flushKeyboardShow()
+    didDragKeyboard = false
     let (duration, _) = notification.keyboardMetaData()
     tag = UIResponder.current.reactViewTag
     self.notification = notification
@@ -64,7 +72,7 @@ extension KeyboardMovementObserver {
 
   @objc func keyboardDidAppear(_ notification: Notification) {
     guard !UIResponder.isKeyboardPreloading else { return }
-    finishInteractiveMovement()
+    flushKeyboardShow()
 
     let (duration, frame) = notification.keyboardMetaData()
     if let keyboardFrame = frame {
@@ -91,7 +99,6 @@ extension KeyboardMovementObserver {
 
   @objc func keyboardDidDisappear(_ notification: Notification) {
     guard !UIResponder.isKeyboardPreloading else { return }
-    finishInteractiveMovement()
     let (duration, _) = notification.keyboardMetaData()
     tag = UIResponder.current.reactViewTag
 
@@ -101,29 +108,6 @@ extension KeyboardMovementObserver {
     removeKeyboardWatcher()
     prevKeyboardPosition = 0
     animation = nil
-  }
-
-  func finishInteractiveMovement(using timing: TimingAnimation? = nil) {
-    let needsStart = interactiveMovement == .awaitingReturn
-    interactiveMovement = .idle
-    if needsStart {
-      sendKeyboardWillShow(using: timing)
-    }
-  }
-
-  private func sendKeyboardWillShow(using timing: TimingAnimation? = nil) {
-    let height = keyboardHeight
-    let start = { [onEvent, duration, tag] in
-      // Foldable devices can report a zero height on rotation.
-      onEvent("onKeyboardMoveStart", Float(height) as NSNumber, height > 0 ? 1 : 0, duration as NSNumber, tag)
-    }
-    if let timing = timing {
-      let visibleHeight = keyboardTrackingView.view.frameTransitionInWindow.0 - KeyboardAreaExtender.shared.offset
-      timing.animateReturn(from: visibleHeight, animations: start)
-    } else {
-      start()
-    }
-    onNotify("KeyboardController::keyboardWillShow", buildEventParams(height, duration, tag))
   }
 
   @objc func scheduleDidEvent(height: CGFloat, duration: CGFloat) {

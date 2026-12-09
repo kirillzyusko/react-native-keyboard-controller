@@ -25,8 +25,13 @@ extension KeyboardMovementObserver {
     if UIResponder.isKeyboardPreloading {
       return
     }
-    // if we are currently animating keyboard -> we need to ignore values from KVO
     if !displayLink.isPaused {
+      // On a cancelled drag, UIKit sets the final center inside its own animation.
+      if pendingKeyboardShow != nil, UIView.inheritedAnimationDuration > 0,
+         round(keyboardTrackingView.interactive(point: changeValue)) == round(keyboardHeight)
+      {
+        flushKeyboardShow()
+      }
       return
     }
 
@@ -47,8 +52,8 @@ extension KeyboardMovementObserver {
       return
     }
 
+    didDragKeyboard = position < keyboardHeight
     prevKeyboardPosition = position
-    interactiveMovement = position < keyboardHeight ? .dragging : .idle
 
     keyboardDidTask?.cancel()
 

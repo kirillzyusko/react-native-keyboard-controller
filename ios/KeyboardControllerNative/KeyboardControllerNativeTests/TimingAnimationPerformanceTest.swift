@@ -52,26 +52,6 @@ final class TimingAnimationPerformanceTest: XCTestCase {
     XCTAssertEqual(animation.timingAt(value: 291.0), 0.14434649124006554)
   }
 
-  func testReturnDispatchesTheEndpointOnceInsideTheKeyboardAnimation() {
-    let view = UIView()
-    var durations: [TimeInterval] = []
-    animation.animateReturn(from: 180) {
-      durations.append(UIView.inheritedAnimationDuration)
-      view.transform = CGAffineTransform(translationX: 0, y: -Self.toValue)
-    }
-
-    XCTAssertEqual(durations, [Self.duration])
-    XCTAssertEqual(view.transform.ty, -Self.toValue)
-  }
-
-  func testCompletedReturnDispatchesWithoutStartingAnotherAnimation() {
-    var durations: [TimeInterval] = []
-    animation.animateReturn(from: Self.toValue) {
-      durations.append(UIView.inheritedAnimationDuration)
-    }
-    XCTAssertEqual(durations, [0])
-  }
-
   func testValueAtPerformance() {
     measure(metrics: [XCTCPUMetric(), XCTClockMetric()], options: options) {
       for time in stride(from: 0.0, through: TimingAnimationPerformanceTest.duration, by: 0.000002) {

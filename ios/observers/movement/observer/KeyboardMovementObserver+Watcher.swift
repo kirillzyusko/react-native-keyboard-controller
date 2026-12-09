@@ -22,19 +22,13 @@ extension KeyboardMovementObserver {
   }
 
   @objc func updateKeyboardFrame(link: CADisplayLink) {
+    flushKeyboardShow() // Fall back before onMove if UIKit skipped the animated center change.
     if keyboardTrackingView.view == nil {
       return
     }
 
     let (visibleKeyboardHeight, keyboardFrameY) = keyboardTrackingView.view.frameTransitionInWindow
     var keyboardPosition = visibleKeyboardHeight - KeyboardAreaExtender.shared.offset
-
-    if interactiveMovement == .awaitingReturn {
-      let timing = keyboardReturnTiming()
-      if timing != nil || keyboardPosition != prevKeyboardPosition {
-        finishInteractiveMovement(using: timing)
-      }
-    }
 
     if keyboardPosition == prevKeyboardPosition || keyboardFrameY == 0 {
       return

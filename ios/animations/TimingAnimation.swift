@@ -7,7 +7,6 @@
 
 import Foundation
 import QuartzCore
-import UIKit
 
 // swiftlint:disable identifier_name
 /**
@@ -36,26 +35,6 @@ public final class TimingAnimation: KeyboardAnimation {
 
   // MARK: public functions
 
-  func animateReturn(from position: Double, animations: @escaping () -> Void) {
-    guard position < toValue else {
-      animations()
-      return
-    }
-
-    let parameters = UICubicTimingParameters(controlPoint1: p1, controlPoint2: p2)
-    let animator = UIViewPropertyAnimator(duration: duration, timingParameters: parameters)
-    animator.scrubsLinearly = false
-    animator.addAnimations(animations)
-    animator.startAnimation()
-
-    // The first display-link callback can arrive partway through the keyboard's return.
-    if position > fromValue {
-      animator.pauseAnimation()
-      animator.fractionComplete = timingAt(value: position) / duration
-      animator.continueAnimation(withTimingParameters: nil, durationFactor: 0)
-    }
-  }
-
   override func valueAt(time: Double) -> Double {
     let duration = animation?.duration ?? 0.0
     guard duration > 0 else { return toValue }
@@ -76,6 +55,7 @@ public final class TimingAnimation: KeyboardAnimation {
     let t = findTForY(yTarget: clampedY)
     let x = bezierX(t: t)
 
+    let duration = animation?.duration ?? 0.0
     return x * duration / speed
   }
 
