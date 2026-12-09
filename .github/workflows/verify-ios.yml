@@ -50,10 +50,6 @@ jobs:
           echo "819aea026e1c630f46b234ed84481e56d9eb3cfe7024cd51b1af55169c8e13bb  $archive" | sha256sum --check
           unzip -q "$archive" -d "$RUNNER_TEMP"
 
-      - name: Introduce a Swift formatting regression for verification
-        run: |
-          printf '%s\n' 'private func ciFormattingProbe() {' 'let probe = 1' '_ = probe' '}' > CIFormattingProbe.swift
-
       - name: Check Swift formatting
         run: '"$RUNNER_TEMP/swiftformat_linux" --lint --verbose .'
   objc-lint:
@@ -68,10 +64,6 @@ jobs:
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile
-
-      - name: Introduce an Objective-C formatting regression for verification
-        run: |
-          printf '%s\n' 'int ciFormattingProbe( void ){return  1;}' > ios/CIFormattingProbe.m
 
       - name: Verify formatting
         run: yarn lint-clang
