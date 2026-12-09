@@ -33,7 +33,7 @@ jobs:
         env:
           WORKING_DIRECTORY: ios
   format:
-    runs-on: macOS-15
+    runs-on: ubuntu-latest
     name: 📚 Swift Format
     defaults:
       run:
@@ -42,18 +42,25 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install SwiftFormat
-        run: brew install swiftformat
+        run: |
+          archive="$RUNNER_TEMP/swiftformat_linux.zip"
+          curl --fail --silent --show-error --location --retry 3 \
+            --output "$archive" \
+            https://github.com/nicklockwood/SwiftFormat/releases/download/0.64.7/swiftformat_linux.zip
+          echo "819aea026e1c630f46b234ed84481e56d9eb3cfe7024cd51b1af55169c8e13bb  $archive" | sha256sum --check
+          unzip -q "$archive" -d "$RUNNER_TEMP"
 
-      - name: Format Swift code
-        run: swiftformat --verbose .
-
-      - name: Verify that the formatted code hasn't been changed
-        run: git diff --exit-code HEAD
+      - name: Check Swift formatting
+        run: '"$RUNNER_TEMP/swiftformat_linux" --lint --verbose .'
   objc-lint:
-    runs-on: macOS-15
+    runs-on: ubuntu-latest
     name: 🔎 ObjC Lint
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: yarn
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile
