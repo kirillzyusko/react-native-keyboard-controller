@@ -25,11 +25,13 @@ extension KeyboardMovementObserver {
     // UIKit didn't move a released keyboard, so `onStart` can't wait any longer
     pendingStart?()
 
-    if keyboardTrackingView.view == nil {
+    let view = animatedView
+
+    if view == nil {
       return
     }
 
-    let (visibleKeyboardHeight, keyboardFrameY) = keyboardTrackingView.view.frameTransitionInWindow
+    let (visibleKeyboardHeight, keyboardFrameY) = view.frameTransitionInWindow
     var keyboardPosition = visibleKeyboardHeight - KeyboardAreaExtender.shared.offset
 
     if keyboardPosition == prevKeyboardPosition || keyboardFrameY == 0 {
