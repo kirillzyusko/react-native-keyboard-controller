@@ -32,7 +32,16 @@ extension UIResponder {
         pendingBecomeResponder = nil
       }
 
-      return self.callOriginalBecomeFirstResponder(originalBecomeSelector)
+      // keyboard notifications are posted before the original method returns,
+      // so the responder is tracked upfront and restored if the request was refused
+      let previousResponder = UIResponder.lastFirstResponder
+      UIResponder.lastFirstResponder = self
+      let isAccepted = self.callOriginalBecomeFirstResponder(originalBecomeSelector)
+      if !isAccepted, UIResponder.lastFirstResponder === self {
+        UIResponder.lastFirstResponder = previousResponder
+      }
+
+      return isAccepted
     }
 
     let implementation = imp_implementationWithBlock(swizzledBecomeImplementation)

@@ -12,8 +12,48 @@ import UIKit
 @objc
 public extension UIResponder {
   static var current: UIResponder? {
+    if let responder = tracked {
+      return responder
+    }
+
     guard let window = UIApplication.shared.activeWindow else { return nil }
-    return window.findFirstResponder()
+    let responder = window.findFirstResponder()
+    if responder != nil {
+      lastFirstResponder = responder
+    }
+    return responder
+  }
+}
+
+extension UIResponder {
+  /// The last responder that requested the focus (see `swizzleBecomeFirstResponder`)
+  /// or that was found by the traversal of the view hierarchy.
+  weak static var lastFirstResponder: UIResponder?
+
+  /// The first responder that is known without a traversal of the view hierarchy.
+  /// It's `nil` when the responder that requested the focus last doesn't have it anymore.
+  static var tracked: UIResponder? {
+    guard
+      let view = lastFirstResponder as? UIView,
+      let window = view.window,
+      window === UIApplication.shared.activeWindow,
+      view.isFirstResponder
+    else {
+      return nil
+    }
+
+    // a parent can report the focus of its child (for example `STPPaymentCardTextField` from Stripe),
+    // and the traversal of the view hierarchy returns the outermost view in this case
+    var responder = view
+    var ancestor = view.superview
+    while let parent = ancestor {
+      if parent.isFirstResponder {
+        responder = parent
+      }
+      ancestor = parent.superview
+    }
+
+    return responder
   }
 }
 

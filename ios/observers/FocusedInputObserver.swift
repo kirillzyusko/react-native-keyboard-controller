@@ -142,7 +142,7 @@ public class FocusedInputObserver: NSObject {
     // event when user switches between inputs
     DispatchQueue.main.async {
       // check that it wasn't a switch between inputs
-      if !(UIResponder.current is TextInput) {
+      if !(UIResponder.tracked is TextInput) {
         self.onBlur()
       }
     }

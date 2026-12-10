@@ -49,7 +49,7 @@ extension KeyboardMovementObserver {
   @objc func keyboardWillDisappear(_ notification: Notification) {
     guard !UIResponder.isKeyboardPreloading else { return }
     let (duration, _) = notification.keyboardMetaData()
-    tag = UIResponder.current.reactViewTag
+    tag = UIResponder.tracked.reactViewTag
     self.notification = notification
     // when keyboard disappears immediately replace the keyboard frame with .zero
     // since this will be the final frame of the keyboard after animation
@@ -96,7 +96,7 @@ extension KeyboardMovementObserver {
   @objc func keyboardDidDisappear(_ notification: Notification) {
     guard !UIResponder.isKeyboardPreloading else { return }
     let (duration, _) = notification.keyboardMetaData()
-    tag = UIResponder.current.reactViewTag
+    tag = UIResponder.tracked.reactViewTag
 
     onEvent("onKeyboardMoveEnd", 0 as NSNumber, 0, duration as NSNumber, tag)
     onNotify("KeyboardController::keyboardDidHide", buildEventParams(0, duration, tag))
