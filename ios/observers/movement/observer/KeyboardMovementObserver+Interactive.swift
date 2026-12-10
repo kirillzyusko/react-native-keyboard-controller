@@ -21,10 +21,24 @@ extension KeyboardMovementObserver {
     interactiveKeyboardObserver = nil
   }
 
+  /// `true` when a gesture holds the keyboard below the position it's going to be shown at.
+  /// iOS 26+ is skipped: the `keyboardLayoutGuide` that we track there doesn't follow a released keyboard
+  var isKeyboardDragged: Bool {
+    guard !KeyboardControllerConfiguration.usesKeyboardLayoutGuideTracking,
+          interactiveKeyboardObserver != nil, let view = keyboardTrackingView.view
+    else { return false }
+
+    let position = keyboardTrackingView.interactive(point: view.center)
+
+    return position != KeyboardTrackingView.invalidPosition && round(position) < round(keyboardHeight)
+  }
+
   private func keyboardDidMoveInteractively(changeValue: CGPoint) {
     if UIResponder.isKeyboardPreloading {
       return
     }
+    // UIKit moves a released keyboard, i. e. we are in its animation block
+    pendingStart?()
     // if we are currently animating keyboard -> we need to ignore values from KVO
     if !displayLink.isPaused {
       return

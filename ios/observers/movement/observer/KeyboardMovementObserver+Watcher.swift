@@ -22,6 +22,9 @@ extension KeyboardMovementObserver {
   }
 
   @objc func updateKeyboardFrame(link: CADisplayLink) {
+    // UIKit didn't move a released keyboard, so `onStart` can't wait any longer
+    pendingStart?()
+
     if keyboardTrackingView.view == nil {
       return
     }
