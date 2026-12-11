@@ -14,6 +14,8 @@ final class SpringAnimationPerformanceTest: XCTestCase {
     return opts
   }()
 
+  /// the spring that animates the keyboard before iOS 26. Its damping ratio is `4.56`, but CoreAnimation
+  /// plays such an over damped spring as a critically damped one, so `SpringAnimation` does the same
   var criticallyDampedAnimation: SpringAnimation = {
     let caSpringAnimation = CASpringAnimation()
     caSpringAnimation.damping = 500
@@ -23,8 +25,8 @@ final class SpringAnimationPerformanceTest: XCTestCase {
     return SpringAnimation(animation: caSpringAnimation, fromValue: 0, toValue: 336)
   }()
 
-  /// the keyboard spring of iOS 26+: its damping ratio is `0.99999998`,
-  /// so `SpringAnimation` uses the under damped formula for it
+  /// the spring that animates the keyboard on iOS 26+. Its damping ratio is `0.99999998` (`damping` is
+  /// `2 * sqrt(stiffness)` rounded to 3 digits), so `SpringAnimation` uses the under damped formula for it
   var underDampedAnimation: SpringAnimation = {
     let caSpringAnimation = CASpringAnimation()
     caSpringAnimation.damping = 47.118
