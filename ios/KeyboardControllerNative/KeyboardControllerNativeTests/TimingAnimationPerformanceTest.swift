@@ -27,13 +27,11 @@ final class TimingAnimationPerformanceTest: XCTestCase {
     return basicAnimation
   }()
 
-  var animation: TimingAnimation {
-    return TimingAnimation(
-      animation: timingAnimation,
-      fromValue: TimingAnimationPerformanceTest.fromValue,
-      toValue: TimingAnimationPerformanceTest.toValue
-    )
-  }
+  lazy var animation = TimingAnimation(
+    animation: timingAnimation,
+    fromValue: TimingAnimationPerformanceTest.fromValue,
+    toValue: TimingAnimationPerformanceTest.toValue
+  )
 
   func testTimingAnimationValueAt() {
     XCTAssertEqual(animation.valueAt(time: 0.01), 123.56118966540286)
