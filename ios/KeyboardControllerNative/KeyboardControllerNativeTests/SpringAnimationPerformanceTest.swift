@@ -81,4 +81,20 @@ final class SpringAnimationPerformanceTest: XCTestCase {
       }
     }
   }
+
+  func testUnderDampedValueAtPerformance() {
+    measure(metrics: [XCTCPUMetric(), XCTClockMetric()], options: options) {
+      for time in stride(from: 0.0, through: 0.500, by: 0.00001) {
+        _ = underDampedAnimation.valueAt(time: time)
+      }
+    }
+  }
+
+  func testUnderDampedTimingAtPerformance() {
+    measure(metrics: [XCTCPUMetric(), XCTClockMetric()], options: options) {
+      for value in stride(from: 0.0, through: 336.0, by: 0.001) {
+        _ = underDampedAnimation.timingAt(value: value)
+      }
+    }
+  }
 }
