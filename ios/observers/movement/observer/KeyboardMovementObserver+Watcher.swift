@@ -40,6 +40,14 @@ extension KeyboardMovementObserver {
       initializeAnimation(fromValue: prevKeyboardPosition, toValue: keyboardHeight)
     }
 
+    // an instant transition has no frames in between: the keyboard is either hidden or fully shown,
+    // and the guide reports any other position before UIKit has moved it (or after the next change)
+    if KeyboardControllerConfiguration.usesKeyboardLayoutGuideTracking, animation == nil, duration == 0,
+       round(visibleKeyboardHeight) != 0, round(keyboardPosition) != round(keyboardHeight)
+    {
+      return
+    }
+
     prevKeyboardPosition = keyboardPosition
 
     if let animation = animation {
