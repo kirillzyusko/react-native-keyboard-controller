@@ -72,8 +72,11 @@ const defaultLayout: LayoutRectangle = {
  * </KeyboardAvoidingView>
  * ```
  */
-const KeyboardAvoidingView = forwardRef<
-  View,
+const KeyboardAvoidingView: React.ForwardRefExoticComponent<
+  React.PropsWithChildren<KeyboardAvoidingViewProps> &
+    React.RefAttributes<React.ComponentRef<typeof View>>
+> = forwardRef<
+  React.ComponentRef<typeof View>,
   React.PropsWithChildren<KeyboardAvoidingViewProps>
 >(
   (
