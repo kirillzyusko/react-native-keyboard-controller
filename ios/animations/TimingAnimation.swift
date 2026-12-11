@@ -36,7 +36,6 @@ public final class TimingAnimation: KeyboardAnimation {
   // MARK: public functions
 
   override func valueAt(time: Double) -> Double {
-    let duration = animation?.duration ?? 0.0
     guard duration > 0 else { return toValue }
 
     let fraction = min(time / duration, 1.0)
@@ -55,7 +54,6 @@ public final class TimingAnimation: KeyboardAnimation {
     let t = findTForY(yTarget: clampedY)
     let x = bezierX(t: t)
 
-    let duration = animation?.duration ?? 0.0
     return x * duration / speed
   }
 
