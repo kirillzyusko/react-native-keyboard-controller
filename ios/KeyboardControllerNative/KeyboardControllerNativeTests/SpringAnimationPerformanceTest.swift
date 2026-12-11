@@ -23,6 +23,17 @@ final class SpringAnimationPerformanceTest: XCTestCase {
     return SpringAnimation(animation: caSpringAnimation, fromValue: 0, toValue: 336)
   }()
 
+  /// the keyboard spring of iOS 26+: its damping ratio is `0.99999998`,
+  /// so `SpringAnimation` uses the under damped formula for it
+  var underDampedAnimation: SpringAnimation = {
+    let caSpringAnimation = CASpringAnimation()
+    caSpringAnimation.damping = 47.118
+    caSpringAnimation.stiffness = 555.0265
+    caSpringAnimation.mass = 1
+    caSpringAnimation.initialVelocity = 0
+    return SpringAnimation(animation: caSpringAnimation, fromValue: 0, toValue: 336)
+  }()
+
   func testCriticallyDampedValueAt() {
     XCTAssertEqual(criticallyDampedAnimation.valueAt(time: 0.250), 316.52488444019065)
     XCTAssertEqual(criticallyDampedAnimation.valueAt(time: 0.125), 223.44512762669416)
@@ -37,6 +48,22 @@ final class SpringAnimationPerformanceTest: XCTestCase {
     XCTAssertEqual(criticallyDampedAnimation.timingAt(value: 0), 7.62939453125e-06)
     XCTAssertEqual(criticallyDampedAnimation.timingAt(value: 316.52488444019065), 0.24999237060546875)
     XCTAssertEqual(criticallyDampedAnimation.timingAt(value: 329.82914080062113), 0.32500457763671875)
+  }
+
+  func testUnderDampedValueAt() {
+    XCTAssertEqual(underDampedAnimation.valueAt(time: 0.250), 329.5929707722618)
+    XCTAssertEqual(underDampedAnimation.valueAt(time: 0.125), 266.26841625448014)
+    XCTAssertEqual(underDampedAnimation.valueAt(time: 0.325), 334.62456994723794)
+    XCTAssertEqual(underDampedAnimation.valueAt(time: 0.500), 335.96710871109013)
+    XCTAssertEqual(underDampedAnimation.valueAt(time: 0.0), 0.0)
+    XCTAssertEqual(underDampedAnimation.valueAt(time: 0.080), 188.79606074655152)
+  }
+
+  func testUnderDampedTimingAt() {
+    XCTAssertEqual(underDampedAnimation.timingAt(value: 160), 0.06806182861328125)
+    XCTAssertEqual(underDampedAnimation.timingAt(value: 0), 7.62939453125e-06)
+    XCTAssertEqual(underDampedAnimation.timingAt(value: 329.5929707722618), 0.24999237060546875)
+    XCTAssertEqual(underDampedAnimation.timingAt(value: 334.62456994723794), 0.32500457763671875)
   }
 
   func testCriticallyDampedValueAtPerformance() {
