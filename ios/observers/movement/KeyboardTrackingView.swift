@@ -16,7 +16,14 @@ public final class KeyboardTrackingView: UIView {
     KeyboardViewLocator.shared.resolve()
   }
 
-  private var keyboardHeight = 0.0
+  /// Frame of the keyboard in the coordinate space of the screen
+  private var keyboardFrame = CGRect.zero
+  private var keyboardHeight: CGFloat {
+    keyboardHeight(for: keyboardFrame)
+  }
+
+  /// The window of `KeyboardProvider`
+  private weak var providerWindow: UIWindow?
   /// The view whose `keyboardLayoutGuide` we track. It's the only guide we can modify: creating
   /// a guide of another view while keyboard is visible resets the tracked one on iOS 26.0
   weak static var currentAttachedView: UIView?
@@ -71,6 +78,8 @@ public final class KeyboardTrackingView: UIView {
   }
 
   @objc public func attachToTopmostView(toWindow window: UIWindow? = nil) {
+    providerWindow = window ?? providerWindow
+
     guard KeyboardControllerConfiguration.usesKeyboardLayoutGuideTracking else { return }
 
     var topViewController = window?.rootViewController
@@ -120,9 +129,25 @@ public final class KeyboardTrackingView: UIView {
   private func updateHeightFromNotification(_ notification: Notification) {
     let (_, frame) = notification.keyboardMetaData()
     if let keyboardFrame = frame {
-      let keyboardHeight = keyboardFrame.cgRectValue.size.height
-      self.keyboardHeight = keyboardHeight
+      self.keyboardFrame = keyboardFrame.cgRectValue
     }
+  }
+
+  /// Height of the keyboard part that covers the window of `KeyboardProvider`. `frame` of the keyboard
+  /// is in the coordinate space of the screen, and a window of an iPad app can be smaller than the screen
+  func keyboardHeight(for frame: CGRect) -> CGFloat {
+    guard let window = providerWindow else { return frame.height }
+
+    let screen = window.screen.coordinateSpace
+
+    // a window that fills the screen is covered by the whole keyboard
+    if window.convert(window.bounds, to: screen) == screen.bounds {
+      return frame.height
+    }
+
+    let coveredArea = window.bounds.intersection(window.convert(frame, from: screen))
+
+    return coveredArea.isEmpty ? 0 : window.bounds.maxY - coveredArea.minY
   }
 
   @objc var view: UIView? {
@@ -167,6 +192,7 @@ public final class KeyboardTrackingView: UIView {
       currentValue: keyboardPosition
     )
 
-    return position - KeyboardAreaExtender.shared.offset
+    // a keyboard that covers the window partly keeps moving after it has left the window
+    return max(position, 0) - KeyboardAreaExtender.shared.offset
   }
 }

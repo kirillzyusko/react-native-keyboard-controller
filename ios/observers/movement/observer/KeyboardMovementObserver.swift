@@ -58,3 +58,17 @@ public class KeyboardMovementObserver: NSObject {
     NotificationCenter.default.removeObserver(self)
   }
 }
+
+public extension KeyboardMovementObserver {
+  /// UIKit posts no keyboard notification when the window gets resized, though the keyboard covers
+  /// another part of it then. We report it as a keyboard that has instantly changed its height
+  @objc func windowDidResize() {
+    guard var notification = notification, notification.name == UIResponder.keyboardWillShowNotification,
+          let keyboardFrame = notification.keyboardMetaData().1,
+          keyboardTrackingView.keyboardHeight(for: keyboardFrame.cgRectValue) != _keyboardHeight
+    else { return }
+
+    notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] = 0
+    keyboardWillAppear(notification)
+  }
+}
