@@ -80,19 +80,17 @@ public final class SpringAnimation: KeyboardAnimation {
   }
 
   override func timingAt(value: Double) -> Double {
-    // the solution below describes only a critically damped spring that starts from rest. The keyboard
-    // spring of iOS 26+ is under damped only by rounding (its damping ratio is `0.99999998`), so it fits too
-    guard zeta > 0.999999, v0 == 0 else { return super.timingAt(value: value) }
-
     // the rest of the way: `1` when animation starts, `0` when it finishes
     let remaining = (toValue - value) / x0
     guard remaining < 1 else { return 0 }
-    // a spring never gets to the final value, so we return the upper bound of bisection
+    // a spring never gets to the final value, so we return a moment when it can't be told from it
     guard remaining > 0 else { return 1 / speed }
 
-    // `valueAt` is `remaining = e^-s * (1 + s)`, where `s = omega0 * t`. It can't be solved for `s`
-    // directly, but its logarithm `s - ln(1 + s) = -ln(remaining)` is a convex function, so
-    // Newton-Raphson that starts from the upper bound `l + sqrt(2 * l)` gets to the root in 2 steps
+    // keyboard is animated by a critically damped spring that starts from rest (the spring of iOS 26+ is
+    // under damped only by rounding: its damping ratio is `0.99999998`), so we solve the equation of such
+    // spring: `remaining = e^-s * (1 + s)`, where `s = omega0 * t`. It can't be solved for `s` directly,
+    // but its logarithm `s - ln(1 + s) = -ln(remaining)` is a convex function, so Newton-Raphson
+    // that starts from the upper bound `l + sqrt(2 * l)` gets to the root in 2 steps
     let l = -log(remaining)
     let s = solve(target: l, guess: l + sqrt(2 * l), epsilon: 0, maxIterations: 2) { s in
       (s - log1p(s), s / (1 + s))
