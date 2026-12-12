@@ -62,10 +62,10 @@ final class SpringAnimationPerformanceTest: XCTestCase {
   }
 
   func testUnderDampedTimingAt() {
-    XCTAssertEqual(underDampedAnimation.timingAt(value: 160), 0.06806182861328125)
-    XCTAssertEqual(underDampedAnimation.timingAt(value: 0), 7.62939453125e-06)
-    XCTAssertEqual(underDampedAnimation.timingAt(value: 329.5929707722618), 0.24999237060546875)
-    XCTAssertEqual(underDampedAnimation.timingAt(value: 334.62456994723794), 0.32500457763671875)
+    XCTAssertEqual(underDampedAnimation.timingAt(value: 160), 0.06806210643174718)
+    XCTAssertEqual(underDampedAnimation.timingAt(value: 0), 0.0)
+    XCTAssertEqual(underDampedAnimation.timingAt(value: 329.5929707722618), 0.2500000421283168)
+    XCTAssertEqual(underDampedAnimation.timingAt(value: 334.62456994723794), 0.3250000368475865)
   }
 
   func testCriticallyDampedValueAtPerformance() {

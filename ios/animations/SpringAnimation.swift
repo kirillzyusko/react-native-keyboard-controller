@@ -80,8 +80,9 @@ public final class SpringAnimation: KeyboardAnimation {
   }
 
   override func timingAt(value: Double) -> Double {
-    // the solution below describes only a critically damped spring that starts from rest
-    guard !isUnderDamped, v0 == 0 else { return super.timingAt(value: value) }
+    // the solution below describes only a critically damped spring that starts from rest. The keyboard
+    // spring of iOS 26+ is under damped only by rounding (its damping ratio is `0.99999998`), so it fits too
+    guard zeta > 0.999999, v0 == 0 else { return super.timingAt(value: value) }
 
     // the rest of the way: `1` when animation starts, `0` when it finishes
     let remaining = (toValue - value) / x0
