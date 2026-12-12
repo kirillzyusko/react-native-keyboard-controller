@@ -79,6 +79,30 @@ public final class SpringAnimation: KeyboardAnimation {
     return y
   }
 
+  /// The derivative of `valueAt`: each branch is the derivative of the same branch there
+  override func velocityAt(time: Double) -> Double {
+    let t = time * speed
+
+    var velocity: Double
+    if isUnderDamped {
+      // Under damped
+      let envelope = exp(-zeta * omega0 * t)
+      let angle = omega1 * t
+      let sine = sin(angle)
+      let cosine = cos(angle)
+      let oscillation = aUnder * sine + bUnder * cosine
+      let oscillationSlope = omega1 * (aUnder * cosine - bUnder * sine)
+      velocity = envelope * (zeta * omega0 * oscillation - oscillationSlope)
+    } else {
+      // Critically damped
+      let envelope = exp(-omega0 * t)
+      velocity = envelope * (omega0 * (aCritical + bCritical * t) - bCritical)
+    }
+
+    // `valueAt` moves `speed` times faster than the spring itself
+    return velocity * speed
+  }
+
   /// Finds the moment when the spring is at the given position.
   ///
   /// Keyboard is animated by a critically damped spring that starts from rest. Its position is
@@ -94,7 +118,7 @@ public final class SpringAnimation: KeyboardAnimation {
   ///
   ///     s - ln(1 + s) = -ln(remaining)
   ///
-  /// Any other spring is handled by the bisection of `KeyboardAnimation`.
+  /// Any other spring is handled by `KeyboardAnimation`, which looks for the moment on the curve of `valueAt`.
   override func timingAt(value: Double) -> Double {
     // every keyboard spring is critically damped and starts from rest. On iOS 26+ the damping ratio is
     // `0.99999998` (`damping` is `2 * sqrt(stiffness)` rounded to 3 digits), so `valueAt` computes it by
@@ -105,7 +129,7 @@ public final class SpringAnimation: KeyboardAnimation {
     let remaining = (toValue - value) / x0
     // the animation hasn't moved yet
     guard remaining < 1 else { return 0 }
-    // a spring never gets to the final position, so we return the upper bound of the bisection
+    // a spring never gets to the final position, so we return the upper bound of the search (1 second)
     guard remaining > 0 else { return 1 / speed }
 
     // the right part of the equation
