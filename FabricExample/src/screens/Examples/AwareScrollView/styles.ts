@@ -41,4 +41,9 @@ export const styles = StyleSheet.create({
   bottomSheetContent: {
     flex: 1,
   },
+  keyboardExtender: {
+    width: "100%",
+    alignItems: "center",
+    padding: 16,
+  },
 });
