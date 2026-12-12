@@ -63,7 +63,7 @@ public class KeyboardAnimation: KeyboardAnimationProtocol {
 
   func timingAt(value: Double) -> Double {
     var lowerBound = 0.0
-    var upperBound = 1.0 / speed // Assuming 1 second is the max duration for simplicity
+    var upperBound = duration
     let tolerance = 0.00001 / speed // Define how precise you want to be
     var tGuess = 0.0
 
