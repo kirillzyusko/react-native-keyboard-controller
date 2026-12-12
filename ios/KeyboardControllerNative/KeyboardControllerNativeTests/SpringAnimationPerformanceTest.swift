@@ -14,11 +14,24 @@ final class SpringAnimationPerformanceTest: XCTestCase {
     return opts
   }()
 
+  /// the spring that animates the keyboard before iOS 26. Its damping ratio is `4.56`, but CoreAnimation
+  /// plays such an over damped spring as a critically damped one, so `SpringAnimation` does the same
   var criticallyDampedAnimation: SpringAnimation = {
     let caSpringAnimation = CASpringAnimation()
     caSpringAnimation.damping = 500
     caSpringAnimation.stiffness = 1000
     caSpringAnimation.mass = 3
+    caSpringAnimation.initialVelocity = 0
+    return SpringAnimation(animation: caSpringAnimation, fromValue: 0, toValue: 336)
+  }()
+
+  /// the spring that animates the keyboard on iOS 26+. Its damping ratio is `0.99999998` (`damping` is
+  /// `2 * sqrt(stiffness)` rounded to 3 digits), so `SpringAnimation` uses the under damped formula for it
+  var underDampedAnimation: SpringAnimation = {
+    let caSpringAnimation = CASpringAnimation()
+    caSpringAnimation.damping = 47.118
+    caSpringAnimation.stiffness = 555.0265
+    caSpringAnimation.mass = 1
     caSpringAnimation.initialVelocity = 0
     return SpringAnimation(animation: caSpringAnimation, fromValue: 0, toValue: 336)
   }()
@@ -39,6 +52,22 @@ final class SpringAnimationPerformanceTest: XCTestCase {
     XCTAssertEqual(criticallyDampedAnimation.timingAt(value: 329.82914080062113), 0.32500457763671875)
   }
 
+  func testUnderDampedValueAt() {
+    XCTAssertEqual(underDampedAnimation.valueAt(time: 0.250), 329.5929707722618)
+    XCTAssertEqual(underDampedAnimation.valueAt(time: 0.125), 266.26841625448014)
+    XCTAssertEqual(underDampedAnimation.valueAt(time: 0.325), 334.62456994723794)
+    XCTAssertEqual(underDampedAnimation.valueAt(time: 0.500), 335.96710871109013)
+    XCTAssertEqual(underDampedAnimation.valueAt(time: 0.0), 0.0)
+    XCTAssertEqual(underDampedAnimation.valueAt(time: 0.080), 188.79606074655152)
+  }
+
+  func testUnderDampedTimingAt() {
+    XCTAssertEqual(underDampedAnimation.timingAt(value: 160), 0.06806182861328125)
+    XCTAssertEqual(underDampedAnimation.timingAt(value: 0), 7.62939453125e-06)
+    XCTAssertEqual(underDampedAnimation.timingAt(value: 329.5929707722618), 0.24999237060546875)
+    XCTAssertEqual(underDampedAnimation.timingAt(value: 334.62456994723794), 0.32500457763671875)
+  }
+
   func testCriticallyDampedValueAtPerformance() {
     measure(metrics: [XCTCPUMetric(), XCTClockMetric()], options: options) {
       for time in stride(from: 0.0, through: 0.500, by: 0.00001) {
@@ -51,6 +80,22 @@ final class SpringAnimationPerformanceTest: XCTestCase {
     measure(metrics: [XCTCPUMetric(), XCTClockMetric()], options: options) {
       for value in stride(from: 0.0, through: 336.0, by: 0.001) {
         _ = criticallyDampedAnimation.timingAt(value: value)
+      }
+    }
+  }
+
+  func testUnderDampedValueAtPerformance() {
+    measure(metrics: [XCTCPUMetric(), XCTClockMetric()], options: options) {
+      for time in stride(from: 0.0, through: 0.500, by: 0.00001) {
+        _ = underDampedAnimation.valueAt(time: time)
+      }
+    }
+  }
+
+  func testUnderDampedTimingAtPerformance() {
+    measure(metrics: [XCTCPUMetric(), XCTClockMetric()], options: options) {
+      for value in stride(from: 0.0, through: 336.0, by: 0.001) {
+        _ = underDampedAnimation.timingAt(value: value)
       }
     }
   }
