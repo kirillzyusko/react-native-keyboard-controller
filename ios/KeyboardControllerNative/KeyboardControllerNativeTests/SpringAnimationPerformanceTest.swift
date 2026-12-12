@@ -36,6 +36,17 @@ final class SpringAnimationPerformanceTest: XCTestCase {
     return SpringAnimation(animation: caSpringAnimation, fromValue: 0, toValue: 336)
   }()
 
+  /// a spring that really swings: its damping ratio is `0.7`, so it goes 15.5 pt over the final position
+  /// and comes back. The keyboard has no such springs, we test what `timingAt` answers for them
+  var swingingAnimation: SpringAnimation = {
+    let caSpringAnimation = CASpringAnimation()
+    caSpringAnimation.damping = 32.983
+    caSpringAnimation.stiffness = 555.0265
+    caSpringAnimation.mass = 1
+    caSpringAnimation.initialVelocity = 0
+    return SpringAnimation(animation: caSpringAnimation, fromValue: 0, toValue: 336)
+  }()
+
   func testCriticallyDampedValueAt() {
     XCTAssertEqual(criticallyDampedAnimation.valueAt(time: 0.250), 316.52488444019065)
     XCTAssertEqual(criticallyDampedAnimation.valueAt(time: 0.125), 223.44512762669416)
@@ -68,6 +79,20 @@ final class SpringAnimationPerformanceTest: XCTestCase {
     XCTAssertEqual(underDampedAnimation.timingAt(value: 334.62456994723794), 0.32500457763671875)
   }
 
+  func testSwingingValueAt() {
+    XCTAssertEqual(swingingAnimation.valueAt(time: 0.0), 0.0)
+    XCTAssertEqual(swingingAnimation.valueAt(time: 0.080), 230.14825030479278)
+    XCTAssertEqual(swingingAnimation.valueAt(time: 0.187), 351.45049521214094)
+    XCTAssertEqual(swingingAnimation.valueAt(time: 0.500), 335.97339274282734)
+  }
+
+  func testSwingingTimingAt() {
+    XCTAssertEqual(swingingAnimation.timingAt(value: 160), 0.05832672119140625)
+    XCTAssertEqual(swingingAnimation.timingAt(value: 0), 7.62939453125e-06)
+    XCTAssertEqual(swingingAnimation.timingAt(value: 1.0), 0.00333404541015625)
+    XCTAssertEqual(swingingAnimation.timingAt(value: 330), 0.13268280029296875)
+  }
+
   func testCriticallyDampedValueAtPerformance() {
     measure(metrics: [XCTCPUMetric(), XCTClockMetric()], options: options) {
       for time in stride(from: 0.0, through: 0.500, by: 0.00001) {
@@ -96,6 +121,14 @@ final class SpringAnimationPerformanceTest: XCTestCase {
     measure(metrics: [XCTCPUMetric(), XCTClockMetric()], options: options) {
       for value in stride(from: 0.0, through: 336.0, by: 0.001) {
         _ = underDampedAnimation.timingAt(value: value)
+      }
+    }
+  }
+
+  func testSwingingTimingAtPerformance() {
+    measure(metrics: [XCTCPUMetric(), XCTClockMetric()], options: options) {
+      for value in stride(from: 0.0, through: 336.0, by: 0.001) {
+        _ = swingingAnimation.timingAt(value: value)
       }
     }
   }
