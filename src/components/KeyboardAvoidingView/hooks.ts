@@ -1,7 +1,9 @@
 import { Platform } from "react-native";
-import { useSharedValue } from "react-native-reanimated";
+import { useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 
 import { useKeyboardHandler } from "../../hooks";
+
+import type { NativeEvent } from "../../types";
 
 const OS = Platform.OS;
 
@@ -10,6 +12,23 @@ export const useKeyboardAnimation = () => {
   const height = useSharedValue(0);
   const progress = useSharedValue(0);
   const isClosed = useSharedValue(true);
+
+  const resize = (e: NativeEvent) => {
+    "worklet";
+
+    // iOS hides the suggestion bar when focus moves to a login field and shows it again in a few frames
+    // (when AutoFill candidates are loaded), so we release the space of a keyboard that got smaller with
+    // a delay. A bigger keyboard is followed at once, otherwise it would cover the content
+    const isShrunk =
+      OS === "ios" &&
+      e.duration === 0 &&
+      !isClosed.value &&
+      e.height < heightWhenOpened.value;
+
+    heightWhenOpened.value = isShrunk
+      ? withDelay(100, withTiming(e.height, { duration: 250 }))
+      : e.height;
+  };
 
   useKeyboardHandler(
     {
@@ -26,8 +45,8 @@ export const useKeyboardAnimation = () => {
         "worklet";
 
         if (e.height > 0) {
+          resize(e);
           isClosed.value = false;
-          heightWhenOpened.value = e.height;
         }
       },
       onMove: (e) => {
@@ -49,7 +68,7 @@ export const useKeyboardAnimation = () => {
 
         // `onStart` is not received if the view was mounted during keyboard appearance
         if (e.height > 0) {
-          heightWhenOpened.value = e.height;
+          resize(e);
         }
 
         height.value = e.height;
