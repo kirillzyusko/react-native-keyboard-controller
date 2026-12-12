@@ -46,6 +46,11 @@ jest.mock("react-native-reanimated", () => {
     useSharedValue: (init: unknown) =>
       useState(() => reanimatedMock.useSharedValue(init))[0],
     scrollTo: (...args: unknown[]) => mockState().mockScrollTo(...args),
+    // the only reaction in the component observes the focused input
+    useAnimatedReaction: (
+      _prepare: unknown,
+      react: (current: unknown, previous: unknown) => void,
+    ) => useState(() => mockState().mockInputReactions.push(react)),
     interpolate: mockInterpolateFn,
     clamp: (value: number, min: number, max: number) =>
       Math.min(Math.max(value, min), max),
