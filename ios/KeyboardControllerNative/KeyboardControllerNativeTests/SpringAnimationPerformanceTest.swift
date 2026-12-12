@@ -125,6 +125,14 @@ final class SpringAnimationPerformanceTest: XCTestCase {
     }
   }
 
+  func testSwingingValueAtPerformance() {
+    measure(metrics: [XCTCPUMetric(), XCTClockMetric()], options: options) {
+      for time in stride(from: 0.0, through: 0.500, by: 0.00001) {
+        _ = swingingAnimation.valueAt(time: time)
+      }
+    }
+  }
+
   func testSwingingTimingAtPerformance() {
     measure(metrics: [XCTCPUMetric(), XCTClockMetric()], options: options) {
       for value in stride(from: 0.0, through: 336.0, by: 0.001) {
