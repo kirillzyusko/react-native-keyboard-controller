@@ -84,4 +84,35 @@ public class KeyboardAnimation: KeyboardAnimationProtocol {
 
     return tGuess
   }
+
+  // MARK: Newton-Raphson
+
+  /// Finds `x` where a function is equal to `target`. Every step replaces the function with its tangent
+  /// and moves `x` to the point where the tangent gets to `target`.
+  /// `equation` returns the function and its derivative in the given point
+  final func solve(
+    target: Double,
+    guess: Double,
+    in range: ClosedRange<Double> = -.infinity ... .infinity,
+    epsilon: Double = 0.0001,
+    maxIterations: Int = 100,
+    equation: (Double) -> (value: Double, derivative: Double)
+  ) -> Double {
+    var root = guess
+    var iteration = 0
+    // `while`, `fabs`, `fmin` and `fmax` are used instead of `for`, `abs`, `min` and `max`, because debug build
+    // doesn't specialize generic code, and with it this loop is several times slower in performance tests
+    while iteration < maxIterations {
+      let (value, derivative) = equation(root)
+      let error = value - target
+
+      if fabs(error) < epsilon {
+        break
+      }
+
+      root = fmax(range.lowerBound, fmin(root - error / derivative, range.upperBound))
+      iteration += 1
+    }
+    return root
+  }
 }

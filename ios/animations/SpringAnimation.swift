@@ -94,9 +94,9 @@ public final class SpringAnimation: KeyboardAnimation {
     // directly, but its logarithm `s - ln(1 + s) = -ln(remaining)` is a convex function, so
     // Newton-Raphson that starts from the upper bound `l + sqrt(2 * l)` gets to the root in 2 steps
     let l = -log(remaining)
-    var s = l + sqrt(2 * l)
-    s -= (s - log1p(s) - l) * (1 + s) / s
-    s -= (s - log1p(s) - l) * (1 + s) / s
+    let s = solve(target: l, guess: l + sqrt(2 * l), epsilon: 0, maxIterations: 2) { s in
+      (s - log1p(s), s / (1 + s))
+    }
 
     return s / omega0 / speed
   }

@@ -39,7 +39,9 @@ public final class TimingAnimation: KeyboardAnimation {
     guard duration > 0 else { return toValue }
 
     let fraction = min(time / duration, 1.0)
-    let t = findTForX(xTarget: fraction)
+    let t = solve(target: fraction, guess: 0.5, in: 0 ... 1) { t in
+      (bezierX(t: t), bezierXDerivative(t: t))
+    }
     let progress = bezierY(t: t)
 
     return fromValue + (toValue - fromValue) * progress
@@ -51,7 +53,9 @@ public final class TimingAnimation: KeyboardAnimation {
     let targetY = (value - fromValue) / (toValue - fromValue)
     let clampedY = max(min(targetY, 1.0), 0.0)
 
-    let t = findTForY(yTarget: clampedY)
+    let t = solve(target: clampedY, guess: 0.5, in: 0 ... 1) { t in
+      (bezierY(t: t), bezierYDerivative(t: t))
+    }
     let x = bezierX(t: t)
 
     return x * duration / speed
@@ -99,51 +103,6 @@ public final class TimingAnimation: KeyboardAnimation {
 
   private func bezierYDerivative(t: CGFloat) -> CGFloat {
     bezierDerivative(t: t) { $0.y }
-  }
-
-  private enum BezierComponent {
-    case x
-    case y
-  }
-
-  private func calculateComponents(t: CGFloat, component: BezierComponent) -> (value: CGFloat, derivative: CGFloat) {
-    switch component {
-    case .x:
-      return (bezierX(t: t), bezierXDerivative(t: t))
-    case .y:
-      return (bezierY(t: t), bezierYDerivative(t: t))
-    }
-  }
-
-  // MARK: Newton Raphson
-
-  private func findT(
-    target: CGFloat,
-    component: BezierComponent,
-    epsilon: CGFloat = 0.0001,
-    maxIterations: Int = 100
-  ) -> CGFloat {
-    var t: CGFloat = 0.5
-    for _ in 0 ..< maxIterations {
-      let (value, derivative) = calculateComponents(t: t, component: component)
-      let error = value - target
-
-      if abs(error) < epsilon {
-        break
-      }
-
-      t -= error / derivative
-      t = max(0, min(t, 1))
-    }
-    return t
-  }
-
-  private func findTForX(xTarget: CGFloat) -> CGFloat {
-    findT(target: xTarget, component: .x)
-  }
-
-  private func findTForY(yTarget: CGFloat) -> CGFloat {
-    findT(target: yTarget, component: .y)
   }
 }
 
