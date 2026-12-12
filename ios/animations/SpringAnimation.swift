@@ -129,8 +129,8 @@ public final class SpringAnimation: KeyboardAnimation {
     let remaining = (toValue - value) / x0
     // the animation hasn't moved yet
     guard remaining < 1 else { return 0 }
-    // a spring never gets to the final position, so we return the upper bound of the search (1 second)
-    guard remaining > 0 else { return 1 / speed }
+    // a spring never gets to the final position, so we return the upper bound of the search
+    guard remaining > 0 else { return duration }
 
     // the right part of the equation
     let target = -log(remaining)
