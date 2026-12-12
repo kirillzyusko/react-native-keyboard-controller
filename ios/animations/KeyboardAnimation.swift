@@ -61,38 +61,27 @@ public class KeyboardAnimation: KeyboardAnimationProtocol {
     fatalError("Method is not implemented in abstract class!")
   }
 
-  func timingAt(value _: Double) -> Double {
-    fatalError("Method is not implemented in abstract class!")
-  }
+  func timingAt(value: Double) -> Double {
+    var lowerBound = 0.0
+    var upperBound = 1.0 / speed // Assuming 1 second is the max duration for simplicity
+    let tolerance = 0.00001 / speed // Define how precise you want to be
+    var tGuess = 0.0
 
-  // MARK: Newton-Raphson
+    // Check the direction of the animation
+    let isIncreasing = isIncreasing
 
-  /// Finds `x` where a function is equal to `target`. Every step replaces the function with its tangent
-  /// and moves `x` to the point where the tangent gets to `target`.
-  /// `equation` returns the function and its derivative in the given point
-  final func solve(
-    target: Double,
-    guess: Double,
-    in range: ClosedRange<Double> = -.infinity ... .infinity,
-    epsilon: Double = 0.0001,
-    maxIterations: Int = 100,
-    equation: (Double) -> (value: Double, derivative: Double)
-  ) -> Double {
-    var root = guess
-    var iteration = 0
-    // `while`, `fabs`, `fmin` and `fmax` are used instead of `for`, `abs`, `min` and `max`, because debug build
-    // doesn't specialize generic code, and with it this loop is several times slower in performance tests
-    while iteration < maxIterations {
-      let (value, derivative) = equation(root)
-      let error = value - target
+    while (upperBound - lowerBound) > tolerance {
+      tGuess = (lowerBound + upperBound) / 2
+      let currentValue = valueAt(time: tGuess)
 
-      if fabs(error) < epsilon {
-        break
+      // Adjust the condition to account for the direction of animation
+      if (currentValue < value && isIncreasing) || (currentValue > value && !isIncreasing) {
+        lowerBound = tGuess
+      } else {
+        upperBound = tGuess
       }
-
-      root = fmax(range.lowerBound, fmin(root - error / derivative, range.upperBound))
-      iteration += 1
     }
-    return root
+
+    return tGuess
   }
 }
