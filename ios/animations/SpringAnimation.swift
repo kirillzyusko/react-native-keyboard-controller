@@ -78,6 +78,27 @@ public final class SpringAnimation: KeyboardAnimation {
 
     return y
   }
+
+  override func timingAt(value: Double) -> Double {
+    // the solution below describes only a critically damped spring that starts from rest
+    guard !isUnderDamped, v0 == 0 else { return super.timingAt(value: value) }
+
+    // the rest of the way: `1` when animation starts, `0` when it finishes
+    let remaining = (toValue - value) / x0
+    guard remaining < 1 else { return 0 }
+    // a spring never gets to the final value, so we return the upper bound of bisection
+    guard remaining > 0 else { return 1 / speed }
+
+    // `valueAt` is `remaining = e^-s * (1 + s)`, where `s = omega0 * t`. It can't be solved for `s`
+    // directly, but its logarithm `s - ln(1 + s) = -ln(remaining)` is a convex function, so
+    // Newton-Raphson that starts from the upper bound `l + sqrt(2 * l)` gets to the root in 2 steps
+    let l = -log(remaining)
+    var s = l + sqrt(2 * l)
+    s -= (s - log1p(s) - l) * (1 + s) / s
+    s -= (s - log1p(s) - l) * (1 + s) / s
+
+    return s / omega0 / speed
+  }
 }
 
 // swiftlint:enable identifier_name
