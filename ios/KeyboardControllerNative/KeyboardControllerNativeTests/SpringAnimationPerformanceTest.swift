@@ -37,8 +37,7 @@ final class SpringAnimationPerformanceTest: XCTestCase {
   }()
 
   /// a spring that really swings: its damping ratio is `0.7`, so it goes 15.5 pt over the final position
-  /// and comes back. The keyboard has no such springs, `SpringAnimation` leaves them to `timingAt`
-  /// of `KeyboardAnimation`, and this spring tests it
+  /// and comes back. The keyboard has no such springs, we test what `timingAt` answers for them
   var swingingAnimation: SpringAnimation = {
     let caSpringAnimation = CASpringAnimation()
     caSpringAnimation.damping = 32.983
@@ -133,6 +132,14 @@ final class SpringAnimationPerformanceTest: XCTestCase {
     measure(metrics: [XCTCPUMetric(), XCTClockMetric()], options: options) {
       for value in stride(from: 0.0, through: 336.0, by: 0.001) {
         _ = underDampedAnimation.timingAt(value: value)
+      }
+    }
+  }
+
+  func testSwingingValueAtPerformance() {
+    measure(metrics: [XCTCPUMetric(), XCTClockMetric()], options: options) {
+      for time in stride(from: 0.0, through: 0.500, by: 0.00001) {
+        _ = swingingAnimation.valueAt(time: time)
       }
     }
   }
