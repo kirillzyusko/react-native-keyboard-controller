@@ -75,8 +75,11 @@ export type KeyboardEffectsProps = {
  * </KeyboardEffects>
  * ```
  */
-const KeyboardEffects = forwardRef<
-  View,
+const KeyboardEffects: React.ForwardRefExoticComponent<
+  React.PropsWithChildren<KeyboardEffectsProps> &
+    React.RefAttributes<React.ComponentRef<typeof View>>
+> = forwardRef<
+  React.ComponentRef<typeof View>,
   React.PropsWithChildren<KeyboardEffectsProps>
 >(({ translucent, rounded = true, children, ...props }, ref) => {
   const stackEntry = useRef<TranslucentStackEntry>({
