@@ -46,10 +46,10 @@ final class SpringAnimationPerformanceTest: XCTestCase {
   }
 
   func testCriticallyDampedTimingAt() {
-    XCTAssertEqual(criticallyDampedAnimation.timingAt(value: 160), 0.08782196044921875)
-    XCTAssertEqual(criticallyDampedAnimation.timingAt(value: 0), 7.62939453125e-06)
-    XCTAssertEqual(criticallyDampedAnimation.timingAt(value: 316.52488444019065), 0.24999237060546875)
-    XCTAssertEqual(criticallyDampedAnimation.timingAt(value: 329.82914080062113), 0.32500457763671875)
+    XCTAssertEqual(criticallyDampedAnimation.timingAt(value: 160), 0.08782595335354453)
+    XCTAssertEqual(criticallyDampedAnimation.timingAt(value: 0), 0.0)
+    XCTAssertEqual(criticallyDampedAnimation.timingAt(value: 316.52488444019065), 0.25000005923016505)
+    XCTAssertEqual(criticallyDampedAnimation.timingAt(value: 329.82914080062113), 0.3250000430800665)
   }
 
   func testUnderDampedValueAt() {
@@ -62,10 +62,10 @@ final class SpringAnimationPerformanceTest: XCTestCase {
   }
 
   func testUnderDampedTimingAt() {
-    XCTAssertEqual(underDampedAnimation.timingAt(value: 160), 0.06806182861328125)
-    XCTAssertEqual(underDampedAnimation.timingAt(value: 0), 7.62939453125e-06)
-    XCTAssertEqual(underDampedAnimation.timingAt(value: 329.5929707722618), 0.24999237060546875)
-    XCTAssertEqual(underDampedAnimation.timingAt(value: 334.62456994723794), 0.32500457763671875)
+    XCTAssertEqual(underDampedAnimation.timingAt(value: 160), 0.06806210643174718)
+    XCTAssertEqual(underDampedAnimation.timingAt(value: 0), 0.0)
+    XCTAssertEqual(underDampedAnimation.timingAt(value: 329.5929707722618), 0.2500000421283168)
+    XCTAssertEqual(underDampedAnimation.timingAt(value: 334.62456994723794), 0.3250000368475865)
   }
 
   func testCriticallyDampedValueAtPerformance() {
