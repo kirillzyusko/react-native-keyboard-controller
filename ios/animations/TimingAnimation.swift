@@ -16,8 +16,13 @@ import QuartzCore
  * For more details on the Bézier curves, see [Desmos Graph](https://www.desmos.com/calculator/eynenh1aga?lang=en).
  */
 public final class TimingAnimation: KeyboardAnimation {
-  private let p1: CGPoint
-  private let p2: CGPoint
+  // Bézier curve with P0(0, 0) and P3(1, 1) as a polynomial: `x(t) = ax * t^3 + bx * t^2 + cx * t`
+  private let ax: CGFloat
+  private let bx: CGFloat
+  private let cx: CGFloat
+  private let ay: CGFloat
+  private let by: CGFloat
+  private let cy: CGFloat
 
   init(animation: CABasicAnimation, fromValue: Double, toValue: Double) {
     let timingFunction = animation.timingFunction
@@ -27,8 +32,13 @@ public final class TimingAnimation: KeyboardAnimation {
     let p1 = CGPoint(x: CGFloat(controlPoints[0]), y: CGFloat(controlPoints[1]))
     let p2 = CGPoint(x: CGFloat(controlPoints[2]), y: CGFloat(controlPoints[3]))
 
-    self.p1 = p1
-    self.p2 = p2
+    // `3 * (1 - t)^2 * t * P1 + 3 * (1 - t) * t^2 * P2 + t^3` with the brackets expanded
+    ax = 1 + 3 * p1.x - 3 * p2.x
+    bx = 3 * p2.x - 6 * p1.x
+    cx = 3 * p1.x
+    ay = 1 + 3 * p1.y - 3 * p2.y
+    by = 3 * p2.y - 6 * p1.y
+    cy = 3 * p1.y
 
     super.init(fromValue: fromValue, toValue: toValue, animation: animation, duration: animation.duration)
   }
@@ -61,44 +71,20 @@ public final class TimingAnimation: KeyboardAnimation {
 
   // MARK: Bézier
 
-  private func bezier(t: CGFloat, valueForPoint: (CGPoint) -> CGFloat) -> CGFloat {
-    let u = 1 - t
-    let tt = t * t
-    let uu = u * u
-
-    // Calculate the terms for the Bézier curve
-    // term0 is evaluated as `0`, because P0(0, 0)
-    // let term0 = uu * u * valueForPoint(p0) // P0
-    let term1 = 3 * uu * t * valueForPoint(p1) // P1
-    let term2 = 3 * u * tt * valueForPoint(p2) // P2
-    let term3 = tt * t // * valueForPoint(p3), because P3(1, 1)
-
-    // Sum all terms to get the Bézier value
-    return term1 + term2 + term3
+  private func bezierX(t: CGFloat) -> CGFloat {
+    return ((ax * t + bx) * t + cx) * t
   }
 
   private func bezierY(t: CGFloat) -> CGFloat {
-    return bezier(t: t) { $0.y }
-  }
-
-  private func bezierX(t: CGFloat) -> CGFloat {
-    return bezier(t: t) { $0.x }
-  }
-
-  private func bezierDerivative(t: CGFloat, valueForPoint: (CGPoint) -> CGFloat) -> CGFloat {
-    let u = 1 - t
-    let term1 = (3 * u * u - 6 * t * u) * valueForPoint(p1)
-    let term2 = (6 * t * u - 3 * t * t) * valueForPoint(p2)
-    let term3 = 3 * t * t
-    return term1 + term2 + term3
+    return ((ay * t + by) * t + cy) * t
   }
 
   private func bezierXDerivative(t: CGFloat) -> CGFloat {
-    bezierDerivative(t: t) { $0.x }
+    return (3 * ax * t + 2 * bx) * t + cx
   }
 
   private func bezierYDerivative(t: CGFloat) -> CGFloat {
-    bezierDerivative(t: t) { $0.y }
+    return (3 * ay * t + 2 * by) * t + cy
   }
 
   private enum BezierComponent {
