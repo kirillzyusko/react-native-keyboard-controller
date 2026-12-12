@@ -63,8 +63,6 @@ public class KeyboardAnimation: KeyboardAnimationProtocol {
 
   func timingAt(value: Double) -> Double {
     var lowerBound = 0.0
-    // a spring passes `settlingDuration` as `duration`, and CoreAnimation gives it in real time,
-    // i. e. already divided by `speed`
     var upperBound = duration
     let tolerance = 0.00001 / speed // Define how precise you want to be
     var tGuess = 0.0
