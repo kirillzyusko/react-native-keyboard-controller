@@ -38,6 +38,11 @@ extension KeyboardMovementObserver {
 
     if animation == nil {
       initializeAnimation(fromValue: prevKeyboardPosition, toValue: keyboardHeight)
+      // the notification that scheduled `did` event knew nothing about this animation,
+      // so we re-schedule the event to dispatch it when the animation finishes
+      if let animation = animation {
+        scheduleDidEvent(height: keyboardHeight, duration: animation.duration)
+      }
     }
 
     prevKeyboardPosition = keyboardPosition
