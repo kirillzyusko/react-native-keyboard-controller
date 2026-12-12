@@ -156,6 +156,14 @@ class FocusedInputObserver(
     focusListener.onGlobalFocusChanged(null, view.findFocus())
   }
 
+  fun syncFocusedInput() {
+    val input = view.findFocus()
+
+    if (input is EditText && input !== lastFocusedInput) {
+      focusListener.onGlobalFocusChanged(lastFocusedInput, input)
+    }
+  }
+
   fun syncUpLayout() {
     val input = FocusedInputHolder.get()?.takeIf { it.isFocused } ?: return
 
