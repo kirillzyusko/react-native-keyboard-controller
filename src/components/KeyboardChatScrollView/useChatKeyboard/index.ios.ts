@@ -4,6 +4,7 @@ import { useKeyboardHandler } from "../../../hooks";
 import useScrollState from "../../hooks/useScrollState";
 
 import {
+  clampIOSContentOffset,
   computeIOSContentOffset,
   getEffectiveHeight,
   getScrollEffective,
@@ -265,8 +266,24 @@ function useChatKeyboard(
           targetKeyboardHeight.value,
           offset,
         );
+        const prevPadding = padding.value;
 
         padding.value = effective;
+
+        if (effective < prevPadding) {
+          const actualTotalPadding = Math.max(
+            blankSpace.value,
+            effective + extraContentPadding.value,
+          );
+
+          contentOffsetY.value = clampIOSContentOffset(
+            scroll.value,
+            size.value.height,
+            layout.value.height,
+            inverted,
+            actualTotalPadding,
+          );
+        }
       },
     },
     [inverted, keyboardLiftBehavior, offset, extraContentPadding],

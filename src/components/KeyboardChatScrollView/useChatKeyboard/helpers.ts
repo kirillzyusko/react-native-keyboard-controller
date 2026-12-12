@@ -266,3 +266,39 @@ export const computeIOSContentOffset = (
 
   return Math.min(Math.max(keyboardHeight + relativeScroll, 0), maxScroll);
 };
+
+/**
+ * Clamp an iOS scroll offset to the valid scrollable range for a given total padding.
+ *
+ * @param scrollOffset - Current vertical scroll offset.
+ * @param contentHeight - Total height of the scrollable content.
+ * @param layoutHeight - Visible height of the scroll view.
+ * @param inverted - Whether the list is inverted.
+ * @param totalPadding - Total inset padding (keyboard + extraContentPadding, floored by blankSpace).
+ * @returns The scroll offset clamped to the valid iOS scrollable range.
+ * @example
+ * ```ts
+ * clampIOSContentOffset(-300, 2000, 800, true, 0); // 0
+ * clampIOSContentOffset(1500, 2000, 800, false, 0); // 1200
+ * ```
+ */
+export const clampIOSContentOffset = (
+  scrollOffset: number,
+  contentHeight: number,
+  layoutHeight: number,
+  inverted: boolean,
+  totalPadding: number,
+): number => {
+  "worklet";
+
+  if (inverted) {
+    const maxScroll = Math.max(contentHeight - layoutHeight, 0);
+    const minScroll = totalPadding > 0 ? -totalPadding : 0;
+
+    return Math.max(minScroll, Math.min(scrollOffset, maxScroll));
+  }
+
+  const maxScroll = Math.max(contentHeight - layoutHeight + totalPadding, 0);
+
+  return Math.max(0, Math.min(scrollOffset, maxScroll));
+};
