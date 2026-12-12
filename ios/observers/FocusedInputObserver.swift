@@ -214,8 +214,27 @@ public class FocusedInputObserver: NSObject {
   }
 
   private func syncUpSelection() {
-    guard let textInput = currentResponder as? UITextInput else { return }
-    updateSelectionPosition(textInput: textInput, sendEvent: onSelectionChange)
+    if let textInput = currentResponder as? UITextInput {
+      updateSelectionPosition(textInput: textInput, sendEvent: onSelectionChange)
+      return
+    }
+
+    guard let responder = currentResponder, let input = currentInput else { return }
+
+    // a composite control (i. e. Stripe `CardField`) has no caret on its own: it's in the field being edited
+    if let editor = responder.findEditingTextInput(),
+       let selection = textSelection(in: editor, offset: editor.convert(CGPoint.zero, to: input))
+    {
+      onSelectionChange(selection)
+    } else {
+      // no caret at all, so the whole input is the area to keep visible
+      onSelectionChange([
+        "selection": [
+          "start": ["x": 0, "y": 0, "position": 0],
+          "end": ["x": input.bounds.width, "y": input.bounds.height, "position": 0],
+        ],
+      ])
+    }
   }
 
   private func onTextChanged(text: String?) {
