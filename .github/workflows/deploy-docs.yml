@@ -9,6 +9,8 @@ on:
       - "docs/**"
     # Review gh actions docs if you want to further define triggers, paths, etc
     # https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions#on
+  # started by `release-docs.yml`
+  workflow_dispatch:
 
 # a newer `main` must not be overwritten by an older deploy rebased on top of it
 concurrency:

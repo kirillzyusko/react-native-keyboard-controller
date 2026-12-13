@@ -26,7 +26,7 @@ This command generates static content into the `build` directory and can be serv
 
 ## Versions
 
-The site has two doc versions: `1.x` (released, served at `/docs`) is a copy of `docs` in `versioned_docs/version-1.x`, and `next` (`/docs/next`) is the `docs` folder itself. After publishing a release, copy `docs` to `1.x`:
+The site has two doc versions: `1.x` (released, served at `/docs`) is a copy of `docs` in `versioned_docs/version-1.x`, and `next` (`/docs/next`) is the `docs` folder itself. When a release is published, `release-docs.yml` copies `docs` of that release to `1.x` and deploys the site. To do it by hand:
 
 ```bash
 yarn release
