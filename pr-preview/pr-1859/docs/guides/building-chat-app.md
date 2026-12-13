@@ -583,7 +583,7 @@ function ChatScreen() {
         interpolator="ios"
         offset={INPUT_HEIGHT}
         style={styles.container}
-        // textInputNativeID="chat-input"
+        textInputNativeID="chat-input"
       >
         <FlatList
           inverted
