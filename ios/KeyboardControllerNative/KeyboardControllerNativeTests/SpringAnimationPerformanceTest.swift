@@ -57,10 +57,10 @@ final class SpringAnimationPerformanceTest: XCTestCase {
   }
 
   func testCriticallyDampedTimingAt() {
-    XCTAssertEqual(criticallyDampedAnimation.timingAt(value: 160), 0.08782653808593749)
-    XCTAssertEqual(criticallyDampedAnimation.timingAt(value: 0), 9.1552734375e-06)
-    XCTAssertEqual(criticallyDampedAnimation.timingAt(value: 316.52488444019065), 0.25000305175781246)
-    XCTAssertEqual(criticallyDampedAnimation.timingAt(value: 329.82914080062113), 0.3250030517578125)
+    XCTAssertEqual(criticallyDampedAnimation.timingAt(value: 160), 0.08782595335354453)
+    XCTAssertEqual(criticallyDampedAnimation.timingAt(value: 0), 0.0)
+    XCTAssertEqual(criticallyDampedAnimation.timingAt(value: 316.52488444019065), 0.25000005923016505)
+    XCTAssertEqual(criticallyDampedAnimation.timingAt(value: 329.82914080062113), 0.3250000430800665)
   }
 
   func testUnderDampedValueAt() {
@@ -73,10 +73,10 @@ final class SpringAnimationPerformanceTest: XCTestCase {
   }
 
   func testUnderDampedTimingAt() {
-    XCTAssertEqual(underDampedAnimation.timingAt(value: 160), 0.0680631611937783)
-    XCTAssertEqual(underDampedAnimation.timingAt(value: 0), 5.0205179017318204e-06)
-    XCTAssertEqual(underDampedAnimation.timingAt(value: 329.5929707722618), 0.249996688916736)
-    XCTAssertEqual(underDampedAnimation.timingAt(value: 334.62456994723794), 0.32500322636860934)
+    XCTAssertEqual(underDampedAnimation.timingAt(value: 160), 0.06806210643174718)
+    XCTAssertEqual(underDampedAnimation.timingAt(value: 0), 0.0)
+    XCTAssertEqual(underDampedAnimation.timingAt(value: 329.5929707722618), 0.2500000421283168)
+    XCTAssertEqual(underDampedAnimation.timingAt(value: 334.62456994723794), 0.3250000368475865)
   }
 
   func testSwingingValueAt() {
@@ -87,10 +87,21 @@ final class SpringAnimationPerformanceTest: XCTestCase {
   }
 
   func testSwingingTimingAt() {
-    XCTAssertEqual(swingingAnimation.timingAt(value: 160), 0.05833059621493288)
-    XCTAssertEqual(swingingAnimation.timingAt(value: 0), 7.02355162130438e-06)
-    XCTAssertEqual(swingingAnimation.timingAt(value: 1.0), 0.0033361870201195805)
-    XCTAssertEqual(swingingAnimation.timingAt(value: 330), 0.13268191367806104)
+    XCTAssertEqual(swingingAnimation.timingAt(value: 160), 0.05833010816825721)
+    XCTAssertEqual(swingingAnimation.timingAt(value: 0), 5.4858259565881346e-06)
+    XCTAssertEqual(swingingAnimation.timingAt(value: 1.0), 0.003335726704435937)
+    XCTAssertEqual(swingingAnimation.timingAt(value: 330), 0.1326791061973644)
+  }
+
+  func testVelocityAt() {
+    // velocity is the slope of `valueAt`
+    let step = 0.000001
+    for animation in [criticallyDampedAnimation, underDampedAnimation, swingingAnimation] {
+      for time in [0.0, 0.05, 0.125, 0.25, 0.5] {
+        let slope = (animation.valueAt(time: time + step) - animation.valueAt(time: time - step)) / (2 * step)
+        XCTAssertEqual(animation.velocityAt(time: time), slope, accuracy: 0.001)
+      }
+    }
   }
 
   func testCriticallyDampedValueAtPerformance() {
