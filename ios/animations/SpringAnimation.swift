@@ -80,7 +80,7 @@ public final class SpringAnimation: KeyboardAnimation {
   }
 
   /// The derivative of `valueAt`: each branch is the derivative of the same branch there
-  override func velocityAt(time: Double) -> Double {
+  func velocityAt(time: Double) -> Double {
     let t = time * speed
 
     var velocity: Double
@@ -118,12 +118,12 @@ public final class SpringAnimation: KeyboardAnimation {
   ///
   ///     s - ln(1 + s) = -ln(remaining)
   ///
-  /// Any other spring is handled by `KeyboardAnimation`, which looks for the moment on the curve of `valueAt`.
+  /// Any other spring is handled by `timingOnCurve`, which looks for the moment on the curve of `valueAt`.
   override func timingAt(value: Double) -> Double {
     // every keyboard spring is critically damped and starts from rest. On iOS 26+ the damping ratio is
     // `0.99999998` (`damping` is `2 * sqrt(stiffness)` rounded to 3 digits), so `valueAt` computes it by
     // the under damped formula, but both formulas give the same curve there (up to `0.000003` pt)
-    guard zeta > 0.999999, v0 == 0 else { return super.timingAt(value: value) }
+    guard zeta > 0.999999, v0 == 0 else { return timingOnCurve(value: value) }
 
     // the rest of the way: `1` when animation starts, `0` when it finishes
     let remaining = (toValue - value) / x0
@@ -144,6 +144,48 @@ public final class SpringAnimation: KeyboardAnimation {
 
     // `s = omega0 * t`
     return s / omega0 / speed
+  }
+
+  /// Finds the moment when the spring is at the given position on the curve of `valueAt`.
+  ///
+  /// It's Newton-Raphson method: on every step we follow the tangent of the curve (`velocityAt`) from
+  /// the current guess to the needed position. A tangent leads far away where the curve is flat (at the start
+  /// and at the end of a spring), so we also keep the bounds of the answer, as a bisection does, and take
+  /// their middle when a step leaves them.
+  private func timingOnCurve(value: Double) -> Double {
+    var lowerBound = 0.0
+    var upperBound = duration
+    let tolerance = 0.00001 / speed // Define how precise you want to be
+    var tGuess = (lowerBound + upperBound) / 2
+
+    // Check the direction of the animation
+    let isIncreasing = isIncreasing
+
+    while (upperBound - lowerBound) > tolerance {
+      let currentValue = valueAt(time: tGuess)
+
+      // Adjust the condition to account for the direction of animation
+      if (currentValue < value && isIncreasing) || (currentValue > value && !isIncreasing) {
+        lowerBound = tGuess
+      } else {
+        upperBound = tGuess
+      }
+
+      // Newton-Raphson step: the point where the tangent gets to the needed position
+      var nextGuess = tGuess - (currentValue - value) / velocityAt(time: tGuess)
+      if !(nextGuess >= lowerBound && nextGuess <= upperBound) {
+        nextGuess = (lowerBound + upperBound) / 2
+      }
+
+      let step = nextGuess - tGuess
+      tGuess = nextGuess
+      // the next step would be even smaller, so the answer is found
+      if step.magnitude < tolerance {
+        break
+      }
+    }
+
+    return tGuess
   }
 }
 

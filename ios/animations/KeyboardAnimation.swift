@@ -61,50 +61,7 @@ public class KeyboardAnimation: KeyboardAnimationProtocol {
     fatalError("Method is not implemented in abstract class!")
   }
 
-  /// Velocity of the animation at the given moment, i. e. the derivative of `valueAt`
-  func velocityAt(time _: Double) -> Double {
+  func timingAt(value _: Double) -> Double {
     fatalError("Method is not implemented in abstract class!")
-  }
-
-  /// Finds the moment when the animation is at the given position.
-  ///
-  /// It's Newton-Raphson method: on every step we follow the tangent of the curve (`velocityAt`) from
-  /// the current guess to the needed position. A tangent leads far away where the curve is flat (at the start
-  /// and at the end of a spring), so we also keep the bounds of the answer, as a bisection does, and take
-  /// their middle when a step leaves them.
-  func timingAt(value: Double) -> Double {
-    var lowerBound = 0.0
-    var upperBound = duration
-    let tolerance = 0.00001 / speed // Define how precise you want to be
-    var tGuess = (lowerBound + upperBound) / 2
-
-    // Check the direction of the animation
-    let isIncreasing = isIncreasing
-
-    while (upperBound - lowerBound) > tolerance {
-      let currentValue = valueAt(time: tGuess)
-
-      // Adjust the condition to account for the direction of animation
-      if (currentValue < value && isIncreasing) || (currentValue > value && !isIncreasing) {
-        lowerBound = tGuess
-      } else {
-        upperBound = tGuess
-      }
-
-      // Newton-Raphson step: the point where the tangent gets to the needed position
-      var nextGuess = tGuess - (currentValue - value) / velocityAt(time: tGuess)
-      if !(nextGuess >= lowerBound && nextGuess <= upperBound) {
-        nextGuess = (lowerBound + upperBound) / 2
-      }
-
-      let step = nextGuess - tGuess
-      tGuess = nextGuess
-      // the next step would be even smaller, so the answer is found
-      if step.magnitude < tolerance {
-        break
-      }
-    }
-
-    return tGuess
   }
 }
