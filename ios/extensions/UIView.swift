@@ -59,6 +59,20 @@ public extension UIView {
     }
     return nil
   }
+
+  /// A composite control (i. e. Stripe `CardField`) reports itself as the first responder
+  /// while one of its fields is being edited, and the caret belongs to that field.
+  func findEditingTextInput() -> (UIView & UITextInput)? {
+    for subview in subviews {
+      if subview.isFirstResponder, let textInput = subview as? (UIView & UITextInput) {
+        return textInput
+      }
+      if let textInput = subview.findEditingTextInput() {
+        return textInput
+      }
+    }
+    return nil
+  }
 }
 
 public extension Optional where Wrapped == UIView {
