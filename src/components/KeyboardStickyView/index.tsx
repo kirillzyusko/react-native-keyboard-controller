@@ -38,8 +38,11 @@ export type KeyboardStickyViewProps = {
  * </KeyboardStickyView>
  * ```
  */
-const KeyboardStickyView = forwardRef<
-  View,
+const KeyboardStickyView: React.ForwardRefExoticComponent<
+  React.PropsWithChildren<KeyboardStickyViewProps> &
+    React.RefAttributes<React.ComponentRef<typeof View>>
+> = forwardRef<
+  React.ComponentRef<typeof View>,
   React.PropsWithChildren<KeyboardStickyViewProps>
 >(
   (
