@@ -85,6 +85,13 @@ const KeyboardChatScrollView: React.ForwardRefExoticComponent<
       freeze: freezeSV,
       offset,
       padding,
+      contentOffsetY,
+      scroll,
+      layout,
+      size,
+      blankSpace,
+      extraContentPadding,
+      inverted,
     });
 
     useEndVisible({

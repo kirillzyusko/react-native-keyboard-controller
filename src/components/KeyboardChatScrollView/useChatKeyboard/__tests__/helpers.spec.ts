@@ -5,6 +5,7 @@ jest.mock("react-native-reanimated", () => ({
 }));
 
 import {
+  clampIOSContentOffset,
   clampedScrollTarget,
   computeIOSContentOffset,
   getEffectiveHeight,
@@ -338,5 +339,47 @@ describe("`clampedScrollTarget` with totalPaddingForMaxScroll", () => {
     expect(clampedScrollTarget(100, 300, 1000, 800)).toBe(
       clampedScrollTarget(100, 300, 1000, 800, undefined),
     );
+  });
+});
+
+describe("`clampIOSContentOffset` specification", () => {
+  describe("inverted", () => {
+    it("should clamp negative offset to 0 when totalPadding is 0", () => {
+      expect(clampIOSContentOffset(-301, 2000, 800, true, 0)).toBe(0);
+    });
+
+    it("should clamp negative offset to -totalPadding when padding remains", () => {
+      expect(clampIOSContentOffset(-301, 2000, 800, true, 50)).toBe(-50);
+    });
+
+    it("should preserve in-range positive scroll offset", () => {
+      expect(clampIOSContentOffset(500, 2000, 800, true, 0)).toBe(500);
+    });
+
+    it("should clamp offset exceeding maxScroll", () => {
+      expect(clampIOSContentOffset(1500, 2000, 800, true, 0)).toBe(1200);
+    });
+
+    it("should clamp to 0 for short content when totalPadding is 0", () => {
+      expect(clampIOSContentOffset(-301, 200, 800, true, 0)).toBe(0);
+    });
+  });
+
+  describe("non-inverted", () => {
+    it("should clamp offset exceeding maxScroll when totalPadding shrinks to 0", () => {
+      expect(clampIOSContentOffset(1500, 2000, 800, false, 0)).toBe(1200);
+    });
+
+    it("should include remaining totalPadding in maxScroll", () => {
+      expect(clampIOSContentOffset(1550, 2000, 800, false, 50)).toBe(1250);
+    });
+
+    it("should preserve in-range scroll offset", () => {
+      expect(clampIOSContentOffset(400, 2000, 800, false, 0)).toBe(400);
+    });
+
+    it("should clamp to 0 for short content", () => {
+      expect(clampIOSContentOffset(100, 600, 800, false, 0)).toBe(0);
+    });
   });
 });
