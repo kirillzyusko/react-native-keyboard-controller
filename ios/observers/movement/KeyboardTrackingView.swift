@@ -133,14 +133,15 @@ public final class KeyboardTrackingView: UIView {
     }
   }
 
-  /// `true` when the keyboard touches the bottom edge of its window. A gesture moves the keyboard beyond
-  /// this edge, and a keyboard that only got smaller (i. e. lost its suggestion bar) stays there
-  private var isKeyboardDocked: Bool {
+  /// `true` when a gesture moves the keyboard: it pushes the keyboard below the bottom edge of its window.
+  /// A keyboard that only changes its height (i. e. loses its suggestion bar) stays on this edge
+  private var isKeyboardUnderGesture: Bool {
+    // if the keyboard can't be found, we don't know: keep the events as they were
     guard let keyboardView = UIWindow.keyboardWindow.flatMap(KeyboardView.find(in:)),
           let window = keyboardView.window
-    else { return false }
+    else { return true }
 
-    return round(keyboardView.frame.maxY) == round(window.bounds.height)
+    return round(keyboardView.frame.maxY) > round(window.bounds.height)
   }
 
   func interactive(point: CGPoint) -> CGFloat {
@@ -162,7 +163,7 @@ public final class KeyboardTrackingView: UIView {
         return keyboardPosition - KeyboardAreaExtender.shared.offset
       }
       // the guide also moves when the keyboard gets smaller, and it's not an interactive movement
-      if isKeyboardDocked {
+      if !isKeyboardUnderGesture {
         return Self.invalidPosition
       }
       return keyboardPosition
