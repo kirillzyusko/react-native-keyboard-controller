@@ -5,6 +5,7 @@ import React, {
   useImperativeHandle,
   useMemo,
 } from "react";
+import { Platform } from "react-native";
 import Reanimated, {
   clamp,
   interpolate,
@@ -40,6 +41,10 @@ import type {
   KeyboardAwareScrollViewRef,
   NativeEvent,
 } from "react-native-keyboard-controller";
+
+// A browser starts a smooth scroll with a delay (about 100 ms in WebKit), and a keyboard event
+// that comes in between finds the input where it was and scrolls to it for the second time.
+const IS_SCROLL_ANIMATED = Platform.OS !== "web";
 
 // Everything begins from `onStart` handler. This handler is called every time,
 // when keyboard changes its size or when focused `TextInput` was changed. In
@@ -194,7 +199,12 @@ const KeyboardAwareScrollView = forwardRef<
           const targetScrollY =
             Math.max(interpolatedScrollTo, 0) + scrollPosition.value;
 
-          scrollTo(scrollViewAnimatedRef, 0, targetScrollY, animated);
+          scrollTo(
+            scrollViewAnimatedRef,
+            0,
+            targetScrollY,
+            animated && IS_SCROLL_ANIMATED,
+          );
 
           return interpolatedScrollTo;
         }
@@ -209,7 +219,7 @@ const KeyboardAwareScrollView = forwardRef<
             scrollViewAnimatedRef,
             0,
             topOfScreen - positionOnScreen,
-            animated,
+            animated && IS_SCROLL_ANIMATED,
           );
         }
 

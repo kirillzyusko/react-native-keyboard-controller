@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { getSelection, isTextControl, isTextInput } from "./caret";
 import { Emitter } from "./emitter";
+import { isFocusHelper } from "./focus";
 import { getTag } from "./tags";
 
 import type {
@@ -91,6 +92,7 @@ export function getTextInputs() {
   ).filter(
     (element) =>
       isTextInput(element) &&
+      !isFocusHelper(element) &&
       !(element as TextControl).disabled &&
       !(element as TextControl).readOnly &&
       element.getClientRects().length > 0,
