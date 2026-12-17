@@ -1,5 +1,10 @@
 import { Platform } from "react-native";
-import { useSharedValue, withDelay, withTiming } from "react-native-reanimated";
+import {
+  Easing,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from "react-native-reanimated";
 
 import { useKeyboardHandler } from "../../hooks";
 
@@ -27,12 +32,15 @@ export const useKeyboardAnimation = () => {
       return;
     }
 
-    const animation = withTiming(e.height, { duration: 250 });
+    const animation = withTiming(e.height, {
+      duration: 250,
+      easing: Easing.inOut(Easing.cubic),
+    });
     // iOS hides the suggestion bar in an instant and brings it back in 20-80 ms. A smaller keyboard covers nothing,
-    // so the view waits for the bar: otherwise it goes down by a few points and comes back
+    // so the view starts 25 ms later and slowly: when the bar is back, the view hasn't moved yet
     const isShrunk = e.duration === 0 && e.height < heightWhenOpened.value;
 
-    heightWhenOpened.value = isShrunk ? withDelay(100, animation) : animation;
+    heightWhenOpened.value = isShrunk ? withDelay(25, animation) : animation;
   };
 
   useKeyboardHandler(
