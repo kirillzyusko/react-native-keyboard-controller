@@ -21,13 +21,18 @@ export const useKeyboardAnimation = () => {
     const isResized =
       progress.value === 1 && e.height !== heightWhenOpened.value;
 
-    // iOS brings the suggestion bar back in 20-80 ms. A smaller keyboard covers nothing, so the view waits for it:
-    // otherwise the view goes down by a few points and comes back
-    const delay = e.height < heightWhenOpened.value ? 100 : 0;
+    if (!isResized) {
+      heightWhenOpened.value = e.height;
 
-    heightWhenOpened.value = isResized
-      ? withDelay(delay, withTiming(e.height, { duration: 250 }))
-      : e.height;
+      return;
+    }
+
+    const animation = withTiming(e.height, { duration: 250 });
+    // iOS hides the suggestion bar in an instant and brings it back in 20-80 ms. A smaller keyboard covers nothing,
+    // so the view waits for the bar: otherwise it goes down by a few points and comes back
+    const isShrunk = e.duration === 0 && e.height < heightWhenOpened.value;
+
+    heightWhenOpened.value = isShrunk ? withDelay(100, animation) : animation;
   };
 
   useKeyboardHandler(
