@@ -32,15 +32,15 @@ export const useKeyboardAnimation = () => {
       return;
     }
 
-    const animation = withTiming(e.height, {
-      duration: 250,
-      easing: Easing.inOut(Easing.cubic),
-    });
-    // iOS hides the suggestion bar in an instant and brings it back in 20-80 ms. A smaller keyboard covers nothing,
-    // so the view starts 25 ms later and slowly: when the bar is back, the view hasn't moved yet
-    const isShrunk = e.height < heightWhenOpened.value;
-
-    heightWhenOpened.value = isShrunk ? withDelay(25, animation) : animation;
+    // iOS hides the suggestion bar in an instant and brings it back in 20-80 ms, so the view starts 25 ms later
+    // and slowly: when the bar is back, the view hasn't moved yet
+    heightWhenOpened.value = withDelay(
+      25,
+      withTiming(e.height, {
+        duration: 250,
+        easing: Easing.inOut(Easing.cubic),
+      }),
+    );
   };
 
   useKeyboardHandler(
