@@ -1,5 +1,5 @@
 import { Platform } from "react-native";
-import { useSharedValue, withTiming } from "react-native-reanimated";
+import { useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 
 import { useKeyboardHandler } from "../../hooks";
 
@@ -21,8 +21,12 @@ export const useKeyboardAnimation = () => {
     const isResized =
       progress.value === 1 && e.height !== heightWhenOpened.value;
 
+    // iOS brings the suggestion bar back in 20-80 ms. A smaller keyboard covers nothing, so the view waits for it:
+    // otherwise the view goes down by a few points and comes back
+    const delay = e.height < heightWhenOpened.value ? 100 : 0;
+
     heightWhenOpened.value = isResized
-      ? withTiming(e.height, { duration: 250 })
+      ? withDelay(delay, withTiming(e.height, { duration: 250 }))
       : e.height;
   };
 
