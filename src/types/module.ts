@@ -114,6 +114,13 @@ export type KeyboardControllerModule = {
    * @see {@link https://kirillzyusko.github.io/react-native-keyboard-controller/docs/api/keyboard-controller#state|docs} page for more details.
    */
   state: () => KeyboardEventData;
+  /**
+   * Whether the library can track the keyboard on the current platform: always `true` on iOS and Android,
+   * depends on the browser on the web, `false` on the platforms where the library does nothing.
+   *
+   * @see {@link https://kirillzyusko.github.io/react-native-keyboard-controller/docs/api/keyboard-controller#issupported|docs} page for more details.
+   */
+  isSupported: () => boolean;
 };
 export type ViewPositionInWindowResult = {
   x: number;

@@ -38,7 +38,7 @@ export default function App() {
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <GestureHandlerRootView style={styles.root}>
-        <KeyboardProvider statusBarTranslucent>
+        <KeyboardProvider statusBarTranslucent web>
           <NavigationContainer fallback={spinner} linking={linking}>
             <StatusBar animated barStyle="dark-content" />
             <RootStack />

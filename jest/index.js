@@ -89,6 +89,7 @@ const mock = {
     setFocusTo: jest.fn(),
     isVisible: jest.fn().mockReturnValue(false),
     state: jest.fn().mockReturnValue(lastKeyboardEvent),
+    isSupported: jest.fn().mockReturnValue(true),
     viewPositionInWindow: jest
       .fn()
       .mockReturnValue(Promise.resolve({ x: 0, y: 0, width: 0, height: 0 })),

@@ -1,0 +1,130 @@
+---
+sidebar_position: 7
+description: Experimental support of browsers (react-native-web) in react-native-keyboard-controller - how to enable it, which browsers and which parts of the library are covered
+keywords:
+  [
+    react-native-keyboard-controller,
+    web,
+    react-native-web,
+    browser,
+    virtual keyboard,
+    VirtualKeyboard API,
+    interactive-widget,
+  ]
+---
+
+# Web support
+
+Starting from `1.26.0` the library can handle the keyboard in a browser, when your app runs with [`react-native-web`](https://github.com/react/react-native-web).
+
+:::warning Experimental
+The support is experimental and turned off by default. Without the [`web`](../api/keyboard-provider.md#web-) prop nothing changes for your web app: the browser handles the keyboard itself and the values of the library never change.
+:::
+
+## Enabling
+
+Pass the `web` prop to `KeyboardProvider`:
+
+```tsx
+import { KeyboardProvider } from "react-native-keyboard-controller";
+
+export default function App() {
+  return (
+    <KeyboardProvider web>
+      {/* your main application code goes here */}
+    </KeyboardProvider>
+  );
+}
+```
+
+The page must have a viewport `<meta>` tag (any mobile web app has one):
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+```
+
+and the layout of a native app: the root is as tall as the screen, the page itself doesn't scroll, and everything that scrolls is a `ScrollView`. This is what `react-native-web` and Expo set up by default. `100vh` is taller than the screen of a phone while the browser shows its toolbars, so use `100%` (or `100dvh`):
+
+```css
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  overflow: hidden;
+}
+```
+
+## How it works
+
+In a browser the library does the same three things as on a phone:
+
+1. **Turns off the keyboard handling of the browser.** It declares [`interactive-widget=overlays-content`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport#interactive-widget) in the viewport `<meta>` tag, so that the browser neither resizes the page nor scrolls it to the focused input, and the keyboard simply shows over the page.
+2. **Learns that the keyboard is going to move** and where it is going to be. The browser tells that with the [`geometrychange`](https://developer.mozilla.org/en-US/docs/Web/API/VirtualKeyboard/geometrychange_event) event of the [VirtualKeyboard API](https://developer.mozilla.org/en-US/docs/Web/API/VirtualKeyboard_API), at the moment when the keyboard starts to move.
+3. **Moves your views.** A browser doesn't tell where the keyboard is in every frame, so the library plays the same animation as the operating system does (duration and curve of the Android keyboard are known). Every hook and every component of the library receives the keyboard position from this animation.
+
+Everything is taken back when the library gets disabled ([`setEnabled(false)`](../api/hooks/module/use-keyboard-controller.md)).
+
+:::info Predicted movement
+On a phone the library reads the real position of the keyboard in every frame. In a browser the position is predicted, so a view can be several pixels away from the keyboard while both of them move. They always start together and stop in the same place.
+:::
+
+## Browsers
+
+The library needs the [VirtualKeyboard API](https://developer.mozilla.org/en-US/docs/Web/API/VirtualKeyboard_API#browser_compatibility):
+
+<!-- prettier-ignore-start -->
+| Browser | Supported |
+|---------|-----------|
+| Chrome, Edge and other Chromium browsers | ✅ |
+| Safari and every other browser on iOS | ❌ |
+| Firefox | ❌ |
+<!-- prettier-ignore-end -->
+
+The library is tested in Chrome on Android. A browser gives the API only to a page that is opened over HTTPS (or from `localhost`).
+
+In a browser without the API the library does nothing, as without the `web` prop. Use [`KeyboardController.isSupported()`](../api/keyboard-controller.md#issupported) to find out whether the library can track the keyboard in the browser that runs your app.
+
+## What is available
+
+<!-- prettier-ignore-start -->
+| API | Web | Notes |
+|-----|-----|-------|
+| [`useKeyboardAnimation`](../api/hooks/keyboard/use-keyboard-animation.md) | ✅ | |
+| [`useReanimatedKeyboardAnimation`](../api/hooks/keyboard/use-reanimated-keyboard-animation.md) | ✅ | |
+| [`useKeyboardHandler`](../api/hooks/keyboard/use-keyboard-handler/index.mdx) | 🟠 | `onInteractive` is never called <sup><small>1</small></sup> |
+| [`useKeyboardState`](../api/hooks/keyboard/use-keyboard-state.mdx) | ✅ | |
+| [`useKeyboardController`](../api/hooks/module/use-keyboard-controller.md) | ✅ | |
+| [`useReanimatedFocusedInput`](../api/hooks/input/use-reanimated-focused-input.md) | ✅ | |
+| [`useFocusedInputHandler`](../api/hooks/input/use-focused-input-handler.mdx) | ✅ | |
+| [`KeyboardAvoidingView`](../api/components/keyboard-avoiding-view.mdx) | ✅ | |
+| [`KeyboardStickyView`](../api/components/keyboard-sticky-view/index.mdx) | ✅ | |
+| [`KeyboardAwareScrollView`](../api/components/keyboard-aware-scroll-view.mdx) | ✅ | |
+| [`KeyboardChatScrollView`](../api/components/keyboard-chat-scroll-view.mdx) | ✅ | |
+| [`KeyboardToolbar`](../api/components/keyboard-toolbar/index.mdx) | 🟠 | A press on a disabled button or between the buttons closes the keyboard <sup><small>2</small></sup> |
+| [`KeyboardEffects`](../api/components/keyboard-effects/index.mdx) | ❌ | Renders nothing |
+| [`KeyboardGestureArea`](../api/views/keyboard-gesture-area.mdx) | ❌ | Renders its children <sup><small>1</small></sup> |
+| [`OverKeyboardView`](../api/views/over-keyboard-view/index.mdx) | ❌ | |
+| [`KeyboardExtender`](../api/views/keyboard-extender/index.mdx) | ❌ | A browser can't put views into the keyboard |
+| [`KeyboardBackgroundView`](../api/views/keyboard-background-view/index.mdx) | ❌ | Renders a regular view |
+| [`KeyboardEvents`](../api/keyboard-events.md) | ✅ | |
+| [`KeyboardController.dismiss`](../api/keyboard-controller.md#dismiss) | 🟠 | Always animated |
+| [`KeyboardController.setFocusTo`](../api/keyboard-controller.md#setfocusto) | ✅ | |
+| [`KeyboardController.isVisible`](../api/keyboard-controller.md#isvisible) / [`state`](../api/keyboard-controller.md#state) | ✅ | |
+| [`KeyboardController.isSupported`](../api/keyboard-controller.md#issupported) | ✅ | |
+<!-- prettier-ignore-end -->
+
+> <sup>1</sup> A page can't move the keyboard of a browser, so there is no interactive
+> dismissal.
+
+> <sup>2</sup> In a browser a press outside of an input takes the focus from the
+> input, see [limitations](#limitations).
+
+`KeyboardController.setInputMode`, `setDefaultMode`, `preload` and `setTranslucent` do nothing in a browser, as they do nothing on the platform that they are not made for.
+
+## Limitations
+
+- The position of the keyboard is predicted, see [above](#how-it-works).
+- A browser runs JavaScript animations 60 times per second, also on a 120 Hz screen.
+- A press outside of an input takes the focus from the input in a browser, before `onPress` is called. `KeyboardController.setFocusTo` called from `onPress` still moves the focus from that input. But a press that calls nothing closes the keyboard, and `KeyboardController.dismiss({ keepFocus: true })` keeps the focus only when the pressed element doesn't take it.

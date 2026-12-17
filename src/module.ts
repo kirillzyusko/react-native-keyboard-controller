@@ -1,4 +1,5 @@
 import { KeyboardControllerNative, KeyboardEvents } from "./bindings";
+import { isSupported } from "./utils/isSupported";
 
 import type {
   DismissOptions,
@@ -63,4 +64,5 @@ export const KeyboardController: KeyboardControllerModule = {
   dismiss,
   isVisible,
   state,
+  isSupported,
 };

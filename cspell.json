@@ -211,7 +211,10 @@
     "subpaths",
     "swiftpm",
     "xcframeworks",
-    "nums"
+    "nums",
+    "contenteditable",
+    "inputmode",
+    "geometrychange"
   ],
   "ignorePaths": [
     "node_modules",

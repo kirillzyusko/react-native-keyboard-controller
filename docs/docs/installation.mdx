@@ -93,6 +93,18 @@ Congratulations! 🎉 You've just finished installation process. Go to the [next
 To prevent this, disable preloading by setting the [`preload={false}`](./api/keyboard-provider#preload-) prop on `KeyboardProvider`. And don't forget to manually [`preload`](./api/keyboard-controller#preload-) the keyboard later via `KeyboardController` when appropriate.
 :::
 
+:::tip Web support
+The library also works in a browser (with `react-native-web`). The support is experimental and turned off by default, to turn it on pass the [`web`](./api/keyboard-provider#web-) prop:
+
+```tsx
+<KeyboardProvider web>
+  {/* your main application code goes here */}
+</KeyboardProvider>
+```
+
+Go to [Web support](./guides/web-support.mdx) to see which browsers and which parts of the library are covered.
+:::
+
 :::danger Troubleshooting guide
 If you encounter some issues make sure to read the [Troubleshooting](./troubleshooting.md) section.
 :::
