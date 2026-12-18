@@ -7,6 +7,7 @@ import type {
 } from "./types";
 import type React from "react";
 import type {
+  AnimatedRef,
   EventHandlerProcessed,
   SharedValue,
 } from "react-native-reanimated";
@@ -52,6 +53,8 @@ export type KeyboardAnimationContext = {
   ) => () => void;
   /** Method to enable/disable KeyboardController library. */
   setEnabled: React.Dispatch<React.SetStateAction<boolean>>;
+  /** Ref to the native view of the provider, for commands dispatched from worklets. */
+  view: AnimatedRef<React.Component>;
 };
 const NOOP = () => {};
 const NESTED_NOOP = () => NOOP;
@@ -85,6 +88,7 @@ const defaultContext: KeyboardAnimationContext = {
   setKeyboardHandlers: NESTED_NOOP,
   setInputHandlers: NESTED_NOOP,
   setEnabled: NOOP,
+  view: NOOP as unknown as AnimatedRef<React.Component>,
 };
 
 export const KeyboardContext = createContext(defaultContext);

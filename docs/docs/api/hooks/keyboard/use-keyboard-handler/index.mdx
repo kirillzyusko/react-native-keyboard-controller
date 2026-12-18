@@ -21,6 +21,10 @@ import CodeBlock from "@theme/CodeBlock";
 
 `useKeyboardHandler` is a hook that offers low-level but more powerful API in comparison to `useKeyboardAnimation`. Using this hook you are getting an access to keyboard lifecycle events and you can easily determine the moment of the beginning animation, the end of the animation and get keyboard position in every frame of the animation.
 
+:::tip
+If you only compute a style of a view from the keyboard position, use [`useKeyboardStyle`](../use-keyboard-style.md): on iOS Core Animation plays the style, so the view keeps following the keyboard while the UI thread is busy.
+:::
+
 ## Example
 
 ```tsx

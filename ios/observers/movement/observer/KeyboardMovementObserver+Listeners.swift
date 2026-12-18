@@ -28,6 +28,7 @@ extension KeyboardMovementObserver {
       let onStart = { [self] in
         pendingStart = nil
         onEvent("onKeyboardMoveStart", Float(self.keyboardHeight) as NSNumber, progress, duration as NSNumber, tag)
+        trackPath(to: self.keyboardHeight)
       }
 
       if UIView.inheritedAnimationDuration == 0, isKeyboardDragged {
@@ -59,6 +60,7 @@ extension KeyboardMovementObserver {
     pendingStart = nil
 
     onEvent("onKeyboardMoveStart", 0, 0, duration as NSNumber, tag)
+    trackPath(to: 0)
     onNotify("KeyboardController::keyboardWillHide", buildEventParams(0, duration, tag))
 
     setupKeyboardWatcher()
@@ -88,6 +90,7 @@ extension KeyboardMovementObserver {
       // an instant transition may have no frames, so the final position has to be stored here
       prevKeyboardPosition = height
       animation = nil
+      syncPathView(to: height)
 
       NotificationCenter.default.post(
         name: .keyboardDidAppear, object: notification, userInfo: nil
@@ -106,6 +109,7 @@ extension KeyboardMovementObserver {
     removeKeyboardWatcher()
     prevKeyboardPosition = 0
     animation = nil
+    syncPathView(to: 0)
   }
 
   @objc func scheduleDidEvent(height: CGFloat, duration: CGFloat) {

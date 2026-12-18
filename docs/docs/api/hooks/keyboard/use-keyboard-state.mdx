@@ -105,7 +105,7 @@ Don't use `useKeyboardState` for controlling styles, because:
 - applying it directly to styles can lead to choppy animations;
 - it changes its values frequently making excessive re-renders on each keyboard state change.
 
-If you need to change styles then you can use "animated" hooks such as [useKeyboardAnimation](./use-keyboard-animation), [useReanimatedKeyboardAnimation](./use-reanimated-keyboard-animation) or even [useKeyboardHandler](./use-keyboard-handler) to offload animation to a native thread and free up resources for JS thread.
+If you need to change styles then you can use "animated" hooks such as [useKeyboardAnimation](./use-keyboard-animation), [useReanimatedKeyboardAnimation](./use-reanimated-keyboard-animation), [useKeyboardStyle](./use-keyboard-style) or even [useKeyboardHandler](./use-keyboard-handler) to offload animation to a native thread and free up resources for JS thread.
 
 <div className="code-grid">
 <div className="code-block">
