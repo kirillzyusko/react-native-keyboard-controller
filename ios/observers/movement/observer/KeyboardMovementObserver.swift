@@ -23,7 +23,8 @@ public class KeyboardMovementObserver: NSObject {
   var interactiveKeyboardObserver: NSKeyValueObservation?
   var isMounted = false
   // state variables
-  private var _keyboardHeight: CGFloat = 0.0
+  // swiftlint:disable:next identifier_name
+  private(set) var _keyboardHeight: CGFloat = 0.0
   var keyboardHeight: CGFloat {
     // the invisible `inputAccessoryView` of `KeyboardGestureArea` can be the only part of the keyboard in the window
     get { max(_keyboardHeight - KeyboardAreaExtender.shared.offset, 0) }
@@ -57,19 +58,5 @@ public class KeyboardMovementObserver: NSObject {
     displayLink.invalidate()
     displayLink = nil
     NotificationCenter.default.removeObserver(self)
-  }
-}
-
-public extension KeyboardMovementObserver {
-  /// UIKit posts no keyboard notification when the window gets resized, though the keyboard covers
-  /// another part of it then. We report it as a keyboard that has instantly changed its height
-  @objc func windowDidResize() {
-    guard var notification = notification, notification.name == UIResponder.keyboardWillShowNotification,
-          let keyboardFrame = notification.keyboardMetaData().1,
-          keyboardTrackingView.keyboardHeight(for: keyboardFrame.cgRectValue) != _keyboardHeight
-    else { return }
-
-    notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] = 0
-    keyboardWillAppear(notification)
   }
 }
