@@ -18,19 +18,19 @@ keywords:
 Starting from `1.26.0` the library can handle the keyboard in a browser, when your app runs with [`react-native-web`](https://github.com/react/react-native-web).
 
 :::warning Experimental
-The support is experimental and turned off by default. Without the [`web`](../api/keyboard-provider.md#web-) prop nothing changes for your web app: the browser handles the keyboard itself and the values of the library never change.
+The support is experimental and turned off by default. Without the [`enableOnWeb`](../api/keyboard-provider.md#enableonweb-) prop nothing changes for your web app: the browser handles the keyboard itself and the values of the library never change.
 :::
 
 ## Enabling
 
-Pass the `web` prop to `KeyboardProvider`:
+Pass the `enableOnWeb` prop to `KeyboardProvider`:
 
 ```tsx
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
 export default function App() {
   return (
-    <KeyboardProvider web>
+    <KeyboardProvider enableOnWeb>
       {/* your main application code goes here */}
     </KeyboardProvider>
   );
@@ -84,7 +84,7 @@ The library needs the [VirtualKeyboard API](https://developer.mozilla.org/en-US/
 
 The library is tested in Chrome on Android. A browser gives the API only to a page that is opened over HTTPS (or from `localhost`).
 
-In a browser without the API the library does nothing, as without the `web` prop. Use [`KeyboardController.isSupported()`](../api/keyboard-controller.md#issupported) to find out whether the library can track the keyboard in the browser that runs your app.
+In a browser without the API the library does nothing, as without the `enableOnWeb` prop. Use [`KeyboardController.isSupported()`](../api/keyboard-controller.md#issupported) to find out whether the library can track the keyboard in the browser that runs your app.
 
 ## What is available
 
