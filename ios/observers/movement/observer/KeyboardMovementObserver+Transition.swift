@@ -79,9 +79,7 @@ extension KeyboardMovementObserver {
 
     transitionCoordinator = coordinator
     self.transition = transition
-    if transition == .withGesture {
-      trackKeyboard(in: coordinator.containerView)
-    }
+    transitionKeyboardHeight = keyboardHeight
 
     if isKeyboardFollowingGesture {
       followGesture(of: coordinator)
@@ -130,8 +128,7 @@ extension KeyboardMovementObserver {
     transitionCoordinator = nil
     transition = nil
     transitionNotification = nil
-    transitionTrackingView?.removeFromSuperview()
-    transitionTrackingView = nil
+    transitionKeyboardHeight = nil
     animation = nil
   }
 
@@ -172,9 +169,9 @@ extension KeyboardMovementObserver {
   /// `true` if the keyboard is moved by the transition, i. e. it follows the finger. When the revealed screen
   /// takes the focus, UIKit hides the keyboard by itself, with the spring that it uses for the keyboard.
   var isKeyboardFollowingGesture: Bool {
-    guard let animation = transitionTrackingView?.layer.animation(forKey: "position") else { return false }
+    guard let keyboard = transitionKeyboardView else { return false }
 
-    return !(animation is CASpringAnimation)
+    return !(keyboard.layer.animation(forKey: "position") is CASpringAnimation)
   }
 
   /// While the finger is on the screen, the keyboard follows it like a keyboard that is dismissed interactively.
@@ -190,23 +187,24 @@ extension KeyboardMovementObserver {
     guard
       recognizer.state == .changed,
       isKeyboardFollowingGesture,
-      let view = transitionTrackingView,
+      let keyboard = transitionKeyboardView,
+      let height = transitionKeyboardHeight,
       // the transition pauses its animations and sets their time to the progress of the gesture
-      let animation = view.layer.animation(forKey: "position") as? CABasicAnimation,
+      let animation = keyboard.layer.animation(forKey: "position") as? CABasicAnimation,
       animation.speed == 0,
       let start = (animation.fromValue as? NSValue)?.cgPointValue.y,
       let end = (animation.toValue as? NSValue)?.cgPointValue.y
     else { return }
 
-    // the animation is additive, i. e. its values are offsets from the final position of the view
+    // the animation is additive, i. e. its values are offsets from the final position of the keyboard
     let timing = TimingAnimation(animation: animation, fromValue: Double(start), toValue: Double(end))
-    let position = view.frame.minY + CGFloat(timing.valueAt(time: animation.timeOffset))
+    let position = visiblePosition(of: keyboard, movedBy: CGFloat(timing.valueAt(time: animation.timeOffset)))
 
     guard position != prevKeyboardPosition else { return }
 
     prevKeyboardPosition = position
 
-    onEvent("onKeyboardMoveInteractive", position as NSNumber, position / view.frame.height as NSNumber, -1, tag)
+    onEvent("onKeyboardMoveInteractive", position as NSNumber, position / height as NSNumber, -1, tag)
   }
 
   /// When the finger is lifted, the keyboard goes back or away like a keyboard that is released after an
@@ -215,10 +213,10 @@ extension KeyboardMovementObserver {
   private func releaseKeyboard(isCancelled: Bool, hiddenBy hidden: Notification, shownBy returned: Notification?) {
     guard isKeyboardInTransition else { return }
 
-    let spring = transitionTrackingView?.layer.animation(forKey: "position") as? CASpringAnimation
+    let spring = transitionKeyboardView?.layer.animation(forKey: "position") as? CASpringAnimation
     let duration = spring?.duration ?? 0
     // the spring starts where the keyboard is drawn (the value from the gesture can differ in the last digits)
-    if let position = transitionTrackingView?.layer.presentation()?.frame.origin.y {
+    if let position = transitionKeyboardPosition {
       prevKeyboardPosition = position
     }
     // the input has lost the focus during the transition, but the keyboard still belongs to it
@@ -248,22 +246,31 @@ extension KeyboardMovementObserver {
     animator.startAnimation()
   }
 
-  /// The keyboard can't tell where it is while the transition moves it. However, every change that is made
-  /// when the transition begins is animated exactly like the keyboard, so we move an invisible view along
-  /// (its height keeps the height that the keyboard had before the transition).
-  private func trackKeyboard(in container: UIView) {
-    let view = UIView(frame: CGRect(x: 0, y: keyboardHeight, width: 0, height: keyboardHeight))
-    view.isHidden = true
+  /// The keyboard that a custom transition moves. The view that we track (`keyboardLayoutGuide` on iOS 26+)
+  /// stays where it is until the transition is finished, but the transition animates the keyboard itself.
+  var transitionKeyboardView: UIView? {
+    guard transition == .withGesture else { return nil }
 
-    UIView.performWithoutAnimation { container.addSubview(view) }
-    view.frame.origin.y = 0
+    return UIWindow.keyboardWindow.flatMap(KeyboardView.find(in:))
+  }
 
-    // a view that is moved without animation is already at the end and tells nothing about the keyboard
-    if view.layer.animationKeys()?.isEmpty == false {
-      transitionTrackingView = view
-    } else {
-      view.removeFromSuperview()
-    }
+  /// The position of the keyboard as it's drawn at the moment.
+  var transitionKeyboardPosition: CGFloat? {
+    guard let keyboard = transitionKeyboardView, let presentation = keyboard.layer.presentation() else { return nil }
+
+    return visiblePosition(of: keyboard, movedBy: presentation.frame.minY - keyboard.layer.frame.minY)
+  }
+
+  /// The position of the keyboard that is moved by `offset` from the final frame of its view. This view
+  /// contains an input accessory view as well, and the transition takes the accessory view away from the input,
+  /// so its height is the difference with the height that the keyboard had when the transition began.
+  private func visiblePosition(of keyboard: UIView, movedBy offset: CGFloat) -> CGFloat {
+    guard let window = keyboard.window, let height = transitionKeyboardHeight else { return 0 }
+
+    let top = keyboard.convert(keyboard.bounds, to: window).minY + offset
+    let accessory = max(keyboard.bounds.height - height, 0)
+
+    return max(window.bounds.height - top - accessory, 0)
   }
 }
 

@@ -37,7 +37,7 @@ public class KeyboardMovementObserver: NSObject {
   // interactive transition
   weak var transitionCoordinator: UIViewControllerTransitionCoordinator?
   var transition: KeyboardTransition?
-  var transitionTrackingView: UIView?
+  var transitionKeyboardHeight: CGFloat?
   weak var transitionGesture: UIGestureRecognizer?
   var transitionNotification: Notification?
   var restoredKeyboard: (tag: NSNumber, height: CGFloat)?
