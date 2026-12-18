@@ -21,6 +21,7 @@ public class KeyboardMovementObserver: NSObject {
   var prevKeyboardPosition = 0.0
   var displayLink: CADisplayLink!
   var interactiveKeyboardObserver: NSKeyValueObservation?
+  var keyboardViewObserver: NSKeyValueObservation?
   var isMounted = false
   // state variables
   private var _keyboardHeight: CGFloat = 0.0

@@ -12,8 +12,13 @@ import UIKit
  * and uses `keyboardLayoutGuide` for configured iOS 26+ behavior.
  */
 public final class KeyboardTrackingView: UIView {
-  private var keyboardView: UIView? {
-    KeyboardViewLocator.shared.resolve()
+  /// The keyboard itself. iOS 26 keeps it in its own window
+  var keyboardView: UIView? {
+    if KeyboardControllerConfiguration.usesKeyboardLayoutGuideTracking {
+      return UIWindow.keyboardWindow.flatMap(KeyboardView.find(in:))
+    }
+
+    return KeyboardViewLocator.shared.resolve()
   }
 
   private var keyboardHeight = 0.0
@@ -137,11 +142,20 @@ public final class KeyboardTrackingView: UIView {
   /// A keyboard that only changes its height (i. e. loses its suggestion bar) stays on this edge
   private var isKeyboardUnderGesture: Bool {
     // if the keyboard can't be found, we don't know: keep the events as they were
-    guard let keyboardView = UIWindow.keyboardWindow.flatMap(KeyboardView.find(in:)),
-          let window = keyboardView.window
+    guard let keyboardView = keyboardView, let window = keyboardView.window
     else { return true }
 
     return round(keyboardView.frame.maxY) > round(window.bounds.height)
+  }
+
+  /// `true` when the keyboard itself is below its final position. On iOS 26 a gesture that releases
+  /// the keyboard moves the guide there at once, and the keyboard returns later
+  var isKeyboardViewLowered: Bool {
+    guard let keyboardView = keyboardView, let window = keyboardView.window,
+          abs(keyboardView.bounds.height - keyboardHeight) < 1
+    else { return false }
+
+    return round(window.bounds.height - keyboardView.frame.minY) < round(keyboardHeight)
   }
 
   func interactive(point: CGPoint) -> CGFloat {
@@ -160,6 +174,11 @@ public final class KeyboardTrackingView: UIView {
       // when we are the top position KVO takes `inputAccessoryView` into consideration,
       // so we handle it here
       if round(keyboardPosition) == round(keyboardHeight) {
+        // the guide of a released keyboard is here before the keyboard itself (iOS 27 animates it)
+        if UIView.inheritedAnimationDuration == 0, isKeyboardViewLowered {
+          return Self.invalidPosition
+        }
+
         return keyboardPosition - KeyboardAreaExtender.shared.offset
       }
       // the guide also moves when the keyboard gets smaller, and it's not an interactive movement

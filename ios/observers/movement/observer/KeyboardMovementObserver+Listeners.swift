@@ -35,6 +35,15 @@ extension KeyboardMovementObserver {
         // animation block that moves the keyboard back. Values assigned in `onStart` are animated
         // only within this block, so we dispatch the event from KVO, which fires inside of it
         pendingStart = onStart
+      } else if UIView.inheritedAnimationDuration == 0,
+                let view = animatedView, view !== keyboardTrackingView.view,
+                let animation = view.layer.animation(forKey: "position")
+      {
+        // on iOS 26 UIKit can open this block before the notification, so `onStart` repeats its animation
+        CATransaction.begin()
+        CATransaction.setAnimationTimingFunction(animation.timingFunction)
+        UIView.animate(withDuration: animation.duration, animations: onStart)
+        CATransaction.commit()
       } else {
         onStart()
       }

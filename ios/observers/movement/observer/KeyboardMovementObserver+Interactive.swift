@@ -14,19 +14,39 @@ extension KeyboardMovementObserver {
 
       self.keyboardDidMoveInteractively(changeValue: changeValue)
     }
+    // on iOS 26 we track the guide, but UIKit animates the keyboard itself when a gesture releases it
+    if let keyboardView = keyboardTrackingView.keyboardView, keyboardView !== view {
+      keyboardViewObserver = keyboardView.observe(\.center) { [weak self] _, _ in self?.pendingStart?() }
+    }
   }
 
   func removeKVObserver() {
     interactiveKeyboardObserver?.invalidate()
     interactiveKeyboardObserver = nil
+    keyboardViewObserver = nil
   }
 
-  /// `true` when a gesture holds the keyboard below the position it's going to be shown at.
-  /// iOS 26+ is skipped: the `keyboardLayoutGuide` that we track there doesn't follow a released keyboard
+  /// The view that UIKit animates. A released keyboard returns on its own on iOS 26, the guide doesn't move with it
+  var animatedView: UIView? {
+    let view = keyboardTrackingView.view
+
+    if keyboardViewObserver != nil, view?.layer.animationKeys() == nil,
+       let keyboardView = keyboardTrackingView.keyboardView, keyboardView.layer.animationKeys() != nil
+    {
+      return keyboardView
+    }
+
+    return view
+  }
+
+  /// `true` when a gesture holds the keyboard below the position it's going to be shown at
   var isKeyboardDragged: Bool {
-    guard !KeyboardControllerConfiguration.usesKeyboardLayoutGuideTracking,
-          interactiveKeyboardObserver != nil, let view = keyboardTrackingView.view
-    else { return false }
+    guard interactiveKeyboardObserver != nil, let view = keyboardTrackingView.view else { return false }
+
+    if KeyboardControllerConfiguration.usesKeyboardLayoutGuideTracking {
+      // the guide is at its final position already
+      return keyboardViewObserver != nil && keyboardTrackingView.isKeyboardViewLowered
+    }
 
     let position = keyboardTrackingView.interactive(point: view.center)
 
