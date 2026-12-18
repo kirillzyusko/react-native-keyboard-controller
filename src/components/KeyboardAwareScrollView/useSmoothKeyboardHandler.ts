@@ -8,7 +8,7 @@ import { useAnimatedReaction } from "../../reanimated";
 const IS_ANDROID_ELEVEN_OR_HIGHER =
   Platform.OS === "android" && Platform.Version >= 30;
 // on these platforms keyboard transitions will be smooth
-const IS_ANDROID_ELEVEN_OR_HIGHER_OR_IOS =
+const HAS_SMOOTH_ANIMATIONS =
   IS_ANDROID_ELEVEN_OR_HIGHER || Platform.OS === "ios" || Platform.OS === "web";
 // on Android Telegram is not using androidx.core values and uses custom interpolation
 // duration is taken from here: https://github.com/DrKLO/Telegram/blob/e9a35cea54c06277c69d41b8e25d94b5d7ede065/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AdjustPanLayoutHelper.java#L39
@@ -56,7 +56,7 @@ export const useSmoothKeyboardHandler: typeof useKeyboardHandler = (
 
   useAnimatedReaction(
     () => {
-      if (IS_ANDROID_ELEVEN_OR_HIGHER_OR_IOS) {
+      if (HAS_SMOOTH_ANIMATIONS) {
         return;
       }
       if (persistedHeight.value === 0) {
@@ -102,10 +102,7 @@ export const useSmoothKeyboardHandler: typeof useKeyboardHandler = (
 
         // immediately dispatch onStart/onEnd events if onStart dispatched with the same height
         // and don't wait for animation 250ms
-        if (
-          !IS_ANDROID_ELEVEN_OR_HIGHER_OR_IOS &&
-          e.height === persistedHeight.value
-        ) {
+        if (!HAS_SMOOTH_ANIMATIONS && e.height === persistedHeight.value) {
           handler.onStart?.(e);
           handler.onEnd?.(e);
 
@@ -121,7 +118,7 @@ export const useSmoothKeyboardHandler: typeof useKeyboardHandler = (
         // if we are running on Android < 9, then we are using custom interpolation
         // to achieve smoother animation and use `animatedKeyboardHeight` as animation
         // driver
-        if (!IS_ANDROID_ELEVEN_OR_HIGHER_OR_IOS) {
+        if (!HAS_SMOOTH_ANIMATIONS) {
           animatedKeyboardHeight.value = withTiming(
             e.height,
             TELEGRAM_ANDROID_TIMING_CONFIG,
@@ -130,7 +127,7 @@ export const useSmoothKeyboardHandler: typeof useKeyboardHandler = (
 
         handler.onStart?.({
           ...e,
-          duration: IS_ANDROID_ELEVEN_OR_HIGHER_OR_IOS
+          duration: HAS_SMOOTH_ANIMATIONS
             ? e.duration
             : TELEGRAM_ANDROID_TIMING_CONFIG.duration,
         });
@@ -138,14 +135,14 @@ export const useSmoothKeyboardHandler: typeof useKeyboardHandler = (
       onMove: (e) => {
         "worklet";
 
-        if (IS_ANDROID_ELEVEN_OR_HIGHER_OR_IOS) {
+        if (HAS_SMOOTH_ANIMATIONS) {
           handler.onMove?.(e);
         }
       },
       onEnd: (e) => {
         "worklet";
 
-        if (IS_ANDROID_ELEVEN_OR_HIGHER_OR_IOS) {
+        if (HAS_SMOOTH_ANIMATIONS) {
           handler.onEnd?.(e);
         }
       },
