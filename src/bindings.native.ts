@@ -23,7 +23,6 @@ const KeyboardControllerViewNativeComponentModule = require("./specs/KeyboardCon
 const RCTKeyboardController =
   require("./specs/NativeKeyboardController").default;
 
-export const isSupported = () => true;
 export const KeyboardControllerNative = (
   RCTKeyboardController
     ? RCTKeyboardController

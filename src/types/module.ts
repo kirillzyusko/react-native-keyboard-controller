@@ -147,5 +147,6 @@ export type KeyboardControllerNativeModule = {
   // constants
   getConstants: () => {
     keyboardBorderRadius: number;
+    isSupported: boolean;
   };
 };

@@ -17,7 +17,6 @@ import type { EmitterSubscription } from "react-native";
 
 const NOOP = () => {};
 
-export const isSupported = () => false;
 export const KeyboardControllerNative: KeyboardControllerNativeModule = {
   setDefaultMode: NOOP,
   setInputMode: NOOP,
@@ -31,6 +30,7 @@ export const KeyboardControllerNative: KeyboardControllerNativeModule = {
   removeListeners: NOOP,
   getConstants: () => ({
     keyboardBorderRadius: 0,
+    isSupported: false,
   }),
 };
 /**

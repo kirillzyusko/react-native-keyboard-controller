@@ -1,8 +1,4 @@
-import {
-  KeyboardControllerNative,
-  KeyboardEvents,
-  isSupported,
-} from "./bindings";
+import { KeyboardControllerNative, KeyboardEvents } from "./bindings";
 
 import type {
   DismissOptions,
@@ -54,6 +50,7 @@ const dismiss = async (options?: Partial<DismissOptions>): Promise<void> => {
 };
 const isVisible = () => !isClosed;
 const state = () => lastState;
+const isSupported = () => KeyboardControllerNative.getConstants().isSupported;
 
 /**
  * KeyboardController module. Helps to perform imperative actions/checks with keyboard.
