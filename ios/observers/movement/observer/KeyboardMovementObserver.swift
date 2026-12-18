@@ -23,12 +23,11 @@ public class KeyboardMovementObserver: NSObject {
   var interactiveKeyboardObserver: NSKeyValueObservation?
   var isMounted = false
   // state variables
-  // swiftlint:disable:next identifier_name
-  private(set) var _keyboardHeight: CGFloat = 0.0
+  private(set) var rawKeyboardHeight: CGFloat = 0.0
   var keyboardHeight: CGFloat {
     // the invisible `inputAccessoryView` of `KeyboardGestureArea` can be the only part of the keyboard in the window
-    get { max(_keyboardHeight - KeyboardAreaExtender.shared.offset, 0) }
-    set { _keyboardHeight = newValue }
+    get { max(rawKeyboardHeight - KeyboardAreaExtender.shared.offset, 0) }
+    set { rawKeyboardHeight = newValue }
   }
 
   var duration = 0
