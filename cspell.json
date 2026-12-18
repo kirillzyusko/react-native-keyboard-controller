@@ -212,6 +212,7 @@
     "swiftpm",
     "xcframeworks",
     "nums",
+    "ktlint",
     "contenteditable",
     "inputmode",
     "geometrychange",
