@@ -70,7 +70,8 @@ public final class KeyframesAnimator: NSObject {
       // Without `performWithoutAnimation` UIKit would animate every style with the keyboard's own animation.
       UIView.performWithoutAnimation {
         for style in styles {
-          apply(style)
+          // the other props are not played frame by frame, a regular update sets their final value
+          apply(style.filter { $0.key == "transform" || $0.key == "opacity" })
           transforms.append(NSValue(caTransform3D: view.layer.transform))
           opacities.append(NSNumber(value: view.layer.opacity))
         }
