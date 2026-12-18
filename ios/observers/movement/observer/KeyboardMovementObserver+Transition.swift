@@ -17,6 +17,8 @@ enum KeyboardTransition {
 /// transition: `keyboardWillHide` is posted as soon as the gesture starts, but the keyboard is gone only
 /// when the transition is finished (and it comes back if the gesture is cancelled).
 extension KeyboardMovementObserver {
+  // MARK: - Detection
+
   /// All notifications that are posted during the transition describe the transition, not the keyboard.
   var isKeyboardInTransition: Bool {
     return transitionCoordinator != nil
@@ -50,6 +52,8 @@ extension KeyboardMovementObserver {
 
     return (coordinator.isSystemPop ? .withScreen : .withGesture, coordinator)
   }
+
+  // MARK: - Beginning and end
 
   /// Starts tracking of an interactive transition that hides the keyboard.
   ///
@@ -132,6 +136,8 @@ extension KeyboardMovementObserver {
     animation = nil
   }
 
+  // MARK: - Announcements of the keyboard during a transition
+
   /// A custom transition doesn't bring the keyboard of the revealed screen: UIKit shows this keyboard with
   /// a regular animation when the screen has arrived, so the notification has to be handled when it's posted
   /// (inside the animation of the keyboard), and not when the transition is finished.
@@ -166,6 +172,8 @@ extension KeyboardMovementObserver {
     return KeyboardAreaExtender.shared.offset > 0 && responder == tag && height == keyboardHeight
   }
 
+  // MARK: - Keyboard that follows the gesture
+
   /// `true` if the keyboard is moved by the transition, i. e. it follows the finger. When the revealed screen
   /// takes the focus, UIKit hides the keyboard by itself, with the spring that it uses for the keyboard.
   var isKeyboardFollowingGesture: Bool {
@@ -186,7 +194,6 @@ extension KeyboardMovementObserver {
   @objc private func keyboardDidMoveWithGesture(_ recognizer: UIGestureRecognizer) {
     guard
       recognizer.state == .changed,
-      isKeyboardFollowingGesture,
       let keyboard = transitionKeyboardView,
       let height = transitionKeyboardHeight,
       // the transition pauses its animations and sets their time to the progress of the gesture
