@@ -1,5 +1,8 @@
-import { KeyboardControllerNative, KeyboardEvents } from "./bindings";
-import { isSupported } from "./utils/isSupported";
+import {
+  KeyboardControllerNative,
+  KeyboardEvents,
+  isSupported,
+} from "./bindings";
 
 import type {
   DismissOptions,

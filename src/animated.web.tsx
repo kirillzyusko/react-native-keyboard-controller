@@ -2,9 +2,9 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Animated, StyleSheet, View } from "react-native";
 import { useSharedValue } from "react-native-reanimated";
 
+import { isSupported } from "./bindings";
 import { KeyboardContext } from "./context";
 import { useAnimatedValue } from "./internal";
-import { isSupported } from "./utils/isSupported";
 import { FocusedInput } from "./web/input";
 import { Keyboard } from "./web/keyboard";
 

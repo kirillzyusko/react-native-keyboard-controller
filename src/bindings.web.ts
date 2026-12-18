@@ -1,3 +1,4 @@
+/// <reference lib="dom" />
 import { View } from "react-native";
 
 import { events as focusedInputEvents } from "./web/input";
@@ -20,6 +21,9 @@ import type {
 
 const NOOP = () => {};
 
+// the keyboard of a browser is tracked through the VirtualKeyboard API
+export const isSupported = () =>
+  typeof navigator !== "undefined" && "virtualKeyboard" in navigator;
 export const KeyboardControllerNative: KeyboardControllerNativeModule = {
   setDefaultMode: NOOP,
   setInputMode: NOOP,
