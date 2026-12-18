@@ -1,0 +1,33 @@
+name: 📦 Verify Release
+
+# no `paths` filter: a required check must report on every pull request
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - labeled
+      - unlabeled
+
+jobs:
+  docs:
+    name: 📚 1.x docs
+    # a skipped job counts as passed, so pull requests without the label aren't blocked
+    if: contains(github.event.pull_request.labels.*.name, 'release')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./docs
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare 1.x with docs
+        run: |
+          yarn release
+          if [ -n "$(git status --porcelain -- versioned_docs/version-1.x)" ]; then
+            git status --short -- versioned_docs/version-1.x
+            echo "::error::1.x docs differ from docs: run 'yarn release' in docs and commit the result"
+            exit 1
+          fi

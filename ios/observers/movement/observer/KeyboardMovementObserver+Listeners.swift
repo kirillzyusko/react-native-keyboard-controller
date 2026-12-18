@@ -87,6 +87,8 @@ extension KeyboardMovementObserver {
 
       removeKeyboardWatcher()
       setupKVObserver()
+      // an instant transition may have no frames, so the final position has to be stored here
+      prevKeyboardPosition = height
       animation = nil
 
       NotificationCenter.default.post(
