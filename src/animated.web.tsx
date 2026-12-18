@@ -2,9 +2,9 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Animated, StyleSheet, View } from "react-native";
 import { useSharedValue } from "react-native-reanimated";
 
-import { isSupported } from "./bindings";
 import { KeyboardContext } from "./context";
 import { useAnimatedValue } from "./internal";
+import { KeyboardController } from "./module";
 import { FocusedInput } from "./web/input";
 import { Keyboard } from "./web/keyboard";
 
@@ -125,7 +125,7 @@ export const KeyboardProvider = (props: KeyboardProviderProps) => {
   );
 
   useEffect(() => {
-    if (!enableOnWeb || !enabled || !isSupported()) {
+    if (!enableOnWeb || !enabled || !KeyboardController.isSupported()) {
       return;
     }
 

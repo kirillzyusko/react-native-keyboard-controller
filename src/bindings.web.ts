@@ -21,9 +21,6 @@ import type {
 
 const NOOP = () => {};
 
-// the keyboard of a browser is tracked through the VirtualKeyboard API
-export const isSupported = () =>
-  typeof navigator !== "undefined" && "virtualKeyboard" in navigator;
 export const KeyboardControllerNative: KeyboardControllerNativeModule = {
   setDefaultMode: NOOP,
   setInputMode: NOOP,
@@ -36,6 +33,9 @@ export const KeyboardControllerNative: KeyboardControllerNativeModule = {
   removeListeners: NOOP,
   getConstants: () => ({
     keyboardBorderRadius: 0,
+    // the keyboard of a browser is tracked through the VirtualKeyboard API
+    isSupported:
+      typeof navigator !== "undefined" && "virtualKeyboard" in navigator,
   }),
 };
 /**
