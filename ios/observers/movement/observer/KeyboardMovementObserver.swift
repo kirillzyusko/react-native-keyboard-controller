@@ -38,6 +38,7 @@ public class KeyboardMovementObserver: NSObject {
   weak var transitionCoordinator: UIViewControllerTransitionCoordinator?
   var transition: KeyboardTransition?
   var transitionTrackingView: UIView?
+  weak var transitionGesture: UIGestureRecognizer?
   var transitionNotification: Notification?
   var restoredKeyboard: (tag: NSNumber, height: CGFloat)?
   /// `onStart` of a keyboard released by a gesture, it's dispatched when UIKit moves the keyboard

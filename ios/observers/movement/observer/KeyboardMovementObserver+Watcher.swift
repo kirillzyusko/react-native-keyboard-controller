@@ -25,18 +25,7 @@ extension KeyboardMovementObserver {
     // UIKit didn't move a released keyboard, so `onStart` can't wait any longer
     pendingStart?()
 
-    if isKeyboardInTransition {
-      return updateKeyboardFrameInTransition()
-    }
-
-    if keyboardTrackingView.view == nil {
-      return
-    }
-
-    let (visibleKeyboardHeight, keyboardFrameY) = keyboardTrackingView.view.frameTransitionInWindow
-    var keyboardPosition = visibleKeyboardHeight - KeyboardAreaExtender.shared.offset
-
-    if keyboardPosition == prevKeyboardPosition || keyboardFrameY == 0 {
+    guard var keyboardPosition = visibleKeyboardPosition, keyboardPosition != prevKeyboardPosition else {
       return
     }
 
@@ -72,12 +61,29 @@ extension KeyboardMovementObserver {
       animation.lastValue = keyboardPosition
     }
 
+    // `keyboardHeight` changes during a transition if the input loses its accessory view
+    let height = transitionTrackingView?.frame.height ?? CGFloat(keyboardHeight)
+
     onEvent(
       "onKeyboardMove",
       keyboardPosition as NSNumber,
-      keyboardPosition / CGFloat(keyboardHeight) as NSNumber,
+      keyboardPosition / height as NSNumber,
       duration as NSNumber,
       tag
     )
+  }
+
+  /// The position of the keyboard on the screen, or `nil` if it can't be read at the moment.
+  private var visibleKeyboardPosition: CGFloat? {
+    // the keyboard can't tell where it is while a transition moves it, but the view that tracks it can
+    if isKeyboardInTransition {
+      return transitionTrackingView?.layer.presentation()?.frame.origin.y
+    }
+
+    guard keyboardTrackingView.view != nil else { return nil }
+
+    let (visibleKeyboardHeight, keyboardFrameY) = keyboardTrackingView.view.frameTransitionInWindow
+
+    return keyboardFrameY == 0 ? nil : visibleKeyboardHeight - KeyboardAreaExtender.shared.offset
   }
 }
