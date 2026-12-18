@@ -85,11 +85,13 @@ A system transition (default `animation`) carries the keyboard sideways with its
 
 `KeyboardAvoidingView`, `KeyboardStickyView`, `useReanimatedKeyboardAnimation` and other parts of the library handle all three behaviors out-of-box. If you write your own [handler](../api/hooks/keyboard/use-keyboard-handler/index.mdx), this is what it receives:
 
-|             | Swipe starts                         | Screen is dragged                   | Swipe is finished                             | Swipe is cancelled                                  |
-| ----------- | ------------------------------------ | ----------------------------------- | --------------------------------------------- | --------------------------------------------------- |
-| **Dismiss** | regular events of a closing keyboard | -                                   | -                                             | regular events of an opening keyboard               |
-| **Slide**   | -                                    | -                                   | `onStart`/`onEnd` (`height: 0`, no animation) | -                                                   |
-| **Follow**  | `onStart` (`height: 0`)              | `onMove` with the keyboard position | `onEnd` (`height: 0`)                         | `onStart`/`onEnd` (keyboard `height`, no animation) |
+|             | Swipe starts                         | Screen is dragged                          | Swipe is finished                             | Swipe is cancelled                             |
+| ----------- | ------------------------------------ | ------------------------------------------ | --------------------------------------------- | ---------------------------------------------- |
+| **Dismiss** | regular events of a closing keyboard | -                                          | -                                             | regular events of an opening keyboard          |
+| **Slide**   | -                                    | -                                          | `onStart`/`onEnd` (`height: 0`, no animation) | -                                              |
+| **Follow**  | -                                    | `onInteractive` with the keyboard position | `onStart`/`onMove`/`onEnd` (`height: 0`)      | `onStart`/`onMove`/`onEnd` (keyboard `height`) |
+
+In **Follow** the swipe is reported as an [interactive dismissal](./interactive-keyboard.mdx) of the keyboard: `onInteractive` while the finger moves, and the regular `onStart`/`onMove`/`onEnd` cycle when the finger is lifted and the keyboard animates to its final position.
 
 ## Good to know
 
