@@ -208,6 +208,6 @@ public final class KeyboardTrackingView: UIView {
     )
 
     // a keyboard that covers the window partly keeps moving after it has left the window
-    return max(position, 0) - KeyboardAreaExtender.shared.offset
+    return max(position - KeyboardAreaExtender.shared.offset, 0)
   }
 }
