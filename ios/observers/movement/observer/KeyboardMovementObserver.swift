@@ -23,11 +23,11 @@ public class KeyboardMovementObserver: NSObject {
   var interactiveKeyboardObserver: NSKeyValueObservation?
   var isMounted = false
   // state variables
-  private(set) var rawKeyboardHeight: CGFloat = 0.0
+  private(set) var keyboardHeightWithOffset: CGFloat = 0.0
   var keyboardHeight: CGFloat {
     // the invisible `inputAccessoryView` of `KeyboardGestureArea` can be the only part of the keyboard in the window
-    get { max(rawKeyboardHeight - KeyboardAreaExtender.shared.offset, 0) }
-    set { rawKeyboardHeight = newValue }
+    get { max(keyboardHeightWithOffset - KeyboardAreaExtender.shared.offset, 0) }
+    set { keyboardHeightWithOffset = newValue }
   }
 
   var duration = 0

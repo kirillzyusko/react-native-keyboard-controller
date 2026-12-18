@@ -11,7 +11,7 @@ public extension KeyboardMovementObserver {
   @objc func windowDidResize() {
     guard var notification = notification, notification.name == UIResponder.keyboardWillShowNotification,
           let keyboardFrame = notification.keyboardMetaData().1,
-          keyboardTrackingView.keyboardHeight(for: keyboardFrame.cgRectValue) != rawKeyboardHeight
+          keyboardTrackingView.keyboardHeight(for: keyboardFrame.cgRectValue) != keyboardHeightWithOffset
     else { return }
 
     notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] = 0
