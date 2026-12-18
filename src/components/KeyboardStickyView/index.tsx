@@ -1,7 +1,8 @@
 import React, { forwardRef, useMemo } from "react";
 import Reanimated, { interpolate } from "react-native-reanimated";
 
-import { useKeyboardStyle } from "../../hooks/useKeyboardStyle";
+import { useReanimatedKeyboardAnimation } from "../../hooks";
+import { useAnimatedStyle } from "../../reanimated";
 
 import type { View, ViewProps } from "react-native";
 
@@ -51,20 +52,15 @@ const KeyboardStickyView = forwardRef<
     },
     ref,
   ) => {
-    const stickyViewStyle = useKeyboardStyle(
-      (keyboard) => {
-        "worklet";
+    const { height, progress } = useReanimatedKeyboardAnimation();
 
-        const offset = interpolate(keyboard.progress, [0, 1], [closed, opened]);
+    const stickyViewStyle = useAnimatedStyle(() => {
+      const offset = interpolate(progress.value, [0, 1], [closed, opened]);
 
-        return {
-          transform: [
-            { translateY: enabled ? -keyboard.height + offset : closed },
-          ],
-        };
-      },
-      [closed, opened, enabled],
-    );
+      return {
+        transform: [{ translateY: enabled ? height.value + offset : closed }],
+      };
+    }, [closed, opened, enabled]);
 
     const styles = useMemo(
       () => [style, stickyViewStyle],
