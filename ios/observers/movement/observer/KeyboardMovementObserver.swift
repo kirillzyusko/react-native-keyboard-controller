@@ -40,6 +40,8 @@ public class KeyboardMovementObserver: NSObject {
   var transitionTrackingView: UIView?
   var transitionNotification: Notification?
   var restoredKeyboard: (tag: NSNumber, height: CGFloat)?
+  /// `onStart` of a keyboard released by a gesture, it's dispatched when UIKit moves the keyboard
+  var pendingStart: (() -> Void)?
 
   @objc public init(
     handler: @escaping (NSString, NSNumber, NSNumber, NSNumber, NSNumber) -> Void,

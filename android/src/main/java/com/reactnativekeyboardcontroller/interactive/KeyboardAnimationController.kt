@@ -362,9 +362,14 @@ internal class KeyboardAnimationController {
       insetsAnimationController
         ?: throw IllegalStateException("Controller should not be null")
 
+    currentSpringAnimation?.cancel()
+
     currentSpringAnimation =
       springAnimationOf(
         setter = {
+          if (insetsAnimationController == null) {
+            return@springAnimationOf
+          }
           insetTo(it.roundToInt())
         },
         getter = { controller.currentInsets.bottom.toFloat() },
@@ -384,12 +389,14 @@ internal class KeyboardAnimationController {
         if (velocityY != null) {
           setStartVelocity(velocityY)
         }
-        addEndListener { anim, _, _, _ ->
-          if (anim == currentSpringAnimation) {
-            currentSpringAnimation = null
+        addEndListener { anim, canceled, _, _ ->
+          if (anim !== currentSpringAnimation) {
+            return@addEndListener
           }
-          // Once the animation has ended, finish the controller
-          finish()
+          currentSpringAnimation = null
+          if (!canceled && insetsAnimationController === controller && controller.isReady) {
+            finish()
+          }
         }
       }.also { it.start() }
   }

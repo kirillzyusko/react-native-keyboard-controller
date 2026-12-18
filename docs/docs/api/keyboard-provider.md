@@ -21,7 +21,7 @@ By default this library stretches to full screen (`edge-to-edge` mode) and statu
 
 A boolean prop to indicate whether [NavigationBar](https://m2.material.io/design/platform-guidance/android-bars.html#android-navigation-bar) should be translucent on `Android` or not.
 
-### `preserveEdgeToEdge` <div className="label android"></div>
+### `preserveEdgeToEdge` <div className="label android"></div> <Since version="1.16.0" />
 
 A boolean property indicating whether to keep [edge-to-edge](https://developer.android.com/develop/ui/views/layout/edge-to-edge) mode always enabled (even when you disable the module). This is useful if you are using an external library to enable it and don't want this library to disable it.
 
@@ -29,7 +29,7 @@ A boolean property indicating whether to keep [edge-to-edge](https://developer.a
 If you use [react-native-edge-to-edge](https://github.com/zoontek/react-native-edge-to-edge), then `statusBarTranslucent`, `navigationBarTranslucent` and `preserveEdgeToEdge` are automatically set to `true`, so you don't need to worry about them.
 :::
 
-### `preload` <div className="label ios"></div>
+### `preload` <div className="label ios"></div> <Since version="1.18.0" />
 
 A boolean prop that determines whether to preload the keyboard to eliminate the initial focus lag (improve TTI). Defaults to `true`.
 

@@ -17,7 +17,9 @@ public final class KeyboardTrackingView: UIView {
   }
 
   private var keyboardHeight = 0.0
-  private weak var currentAttachedView: UIView?
+  /// The view whose `keyboardLayoutGuide` we track. It's the only guide we can modify: creating
+  /// a guide of another view while keyboard is visible resets the tracked one on iOS 26.0
+  weak static var currentAttachedView: UIView?
   private var isAttaching = false
 
   static let invalidPosition: CGFloat = -.greatestFiniteMagnitude
@@ -80,7 +82,7 @@ public final class KeyboardTrackingView: UIView {
 
     guard let topView = topViewController?.view else { return }
 
-    if currentAttachedView === topView {
+    if superview === topView {
       return
     }
 
@@ -88,7 +90,7 @@ public final class KeyboardTrackingView: UIView {
     removeFromSuperview()
 
     topView.addSubview(self)
-    currentAttachedView = topView
+    KeyboardTrackingView.currentAttachedView = topView
 
     translatesAutoresizingMaskIntoConstraints = false
 
@@ -131,6 +133,17 @@ public final class KeyboardTrackingView: UIView {
     }
   }
 
+  /// `true` when a gesture moves the keyboard: it pushes the keyboard below the bottom edge of its window.
+  /// A keyboard that only changes its height (i. e. loses its suggestion bar) stays on this edge
+  private var isKeyboardUnderGesture: Bool {
+    // if the keyboard can't be found, we don't know: keep the events as they were
+    guard let keyboardView = UIWindow.keyboardWindow.flatMap(KeyboardView.find(in:)),
+          let window = keyboardView.window
+    else { return true }
+
+    return round(keyboardView.frame.maxY) > round(window.bounds.height)
+  }
+
   func interactive(point: CGPoint) -> CGFloat {
     guard let trackedView = view else { return Self.invalidPosition }
 
@@ -152,6 +165,10 @@ public final class KeyboardTrackingView: UIView {
       // only the accessory view is left on the screen, i. e. the keyboard is hidden
       if round(keyboardPosition) == round(KeyboardAreaExtender.shared.offset) {
         return 0
+      }
+      // the guide also moves when the keyboard gets smaller, and it's not an interactive movement
+      if !isKeyboardUnderGesture {
+        return Self.invalidPosition
       }
       return keyboardPosition
     }

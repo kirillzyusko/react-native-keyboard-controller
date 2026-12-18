@@ -1,8 +1,13 @@
 ---
 sidebar_position: 6
-description: Compatibility of library with different react-native versions and architectures
+description: Compatibility of library with different react-native versions and architectures, and react-native-reanimated versions
 keywords:
-  [react-native-keyboard-controller, compatibility, react-native versions]
+  [
+    react-native-keyboard-controller,
+    compatibility,
+    react-native versions,
+    react-native-reanimated versions,
+  ]
 ---
 
 # Compatibility
@@ -49,6 +54,14 @@ This library supports as minimal `react-native` version as possible. However it 
 This library is heavily relies on `react-native-reanimated` primitives to bring advanced concepts for keyboard handling.
 
 The minimum supported version of `react-native-reanimated` is `3.0.0` (as officially supported by `react-native-reanimated` team).
+
+Below you can find a table with supported versions:
+
+| library version | react-native-reanimated version |
+| --------------- | ------------------------------- |
+| 1.13.0+         | 3.0.0+                          |
+| 1.12.0+         | 2.11.0+                         |
+| 1.0.0+          | 2.3.0+                          |
 
 ## Third-party libraries compatibility
 

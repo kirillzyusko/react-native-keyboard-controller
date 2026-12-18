@@ -1,7 +1,14 @@
 import { Platform } from "react-native";
-import { useSharedValue } from "react-native-reanimated";
+import {
+  Easing,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from "react-native-reanimated";
 
 import { useKeyboardHandler } from "../../hooks";
+
+import type { NativeEvent } from "../../types";
 
 const OS = Platform.OS;
 
@@ -10,6 +17,31 @@ export const useKeyboardAnimation = () => {
   const height = useSharedValue(0);
   const progress = useSharedValue(0);
   const isClosed = useSharedValue(true);
+
+  const resize = (e: NativeEvent) => {
+    "worklet";
+
+    // the keyboard is fully shown and changes its height: emoji or numeric keyboard, the suggestion bar that
+    // iOS hides for a few frames when focus moves to a login field. We animate the change instead of a jump
+    const isResized =
+      progress.value === 1 && e.height !== heightWhenOpened.value;
+
+    if (!isResized) {
+      heightWhenOpened.value = e.height;
+
+      return;
+    }
+
+    // iOS hides the suggestion bar in an instant and brings it back in 20-80 ms, so the view starts 25 ms later
+    // and slowly: when the bar is back, the view hasn't moved yet
+    heightWhenOpened.value = withDelay(
+      25,
+      withTiming(e.height, {
+        duration: 250,
+        easing: Easing.inOut(Easing.cubic),
+      }),
+    );
+  };
 
   useKeyboardHandler(
     {
@@ -27,7 +59,7 @@ export const useKeyboardAnimation = () => {
 
         if (e.height > 0) {
           isClosed.value = false;
-          heightWhenOpened.value = e.height;
+          resize(e);
         }
       },
       onMove: (e) => {
@@ -49,7 +81,7 @@ export const useKeyboardAnimation = () => {
 
         // `onStart` is not received if the view was mounted during keyboard appearance
         if (e.height > 0) {
-          heightWhenOpened.value = e.height;
+          resize(e);
         }
 
         height.value = e.height;

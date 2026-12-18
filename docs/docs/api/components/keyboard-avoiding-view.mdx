@@ -114,7 +114,7 @@ Inherits [View Props](https://reactnative.dev/docs/view#props).
 
 Specify how to react to the presence of the keyboard. Could be one value of:
 
-- `translate-with-padding` - Combines **translation** (moves the view up) with **paddingTop** that gets applied only once per animation. As a result this mode delivers **the best** possible performance. It is commonly used in **chat-like** apps.
+- `translate-with-padding` <Since version="1.16.5" /> - Combines **translation** (moves the view up) with **paddingTop** that gets applied only once per animation. As a result this mode delivers **the best** possible performance. It is commonly used in **chat-like** apps.
 
 :::tip Building a chat app?
 
@@ -195,7 +195,7 @@ Since `StatusBar.currentHeight` is an **Android-only** property, using `?? 0` en
 
 </details>
 
-### `automaticOffset`
+### `automaticOffset` <Since version="1.21.0" />
 
 When `true`, the view automatically detects its position on screen, accounting for navigation headers, modals, and other layout offsets. This means `keyboardVerticalOffset` becomes purely additive extra space rather than compensation for unknown positioning.
 

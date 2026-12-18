@@ -39,7 +39,7 @@ import toolbar from "./toolbar.lottie.json";
 - **Extends ViewProps** 📜: Supports all the props that `View` component has.
 - **Compound component pattern** 🔌: Mix and match sub-components for granular control over the toolbar's structure.
 
-## Compound Components
+## Compound Components <Since version="1.19.0" />
 
 The new API uses sub-components as children of `KeyboardToolbar`. These allow for precise customization, such as conditional rendering of buttons or injecting custom elements.
 
@@ -87,6 +87,19 @@ import { KeyboardToolbar } from "react-native-keyboard-controller";
 ```
 
 ### `<KeyboardToolbar.Prev>`
+
+#### `accessibilityLabel` and `accessibilityHint` <Since version="1.25.1" />
+
+The text that screen readers (VoiceOver, TalkBack) read for the **Prev** button. Defaults are `"Previous"` and `"Moves focus to the previous field"`. Use them to translate the button:
+
+```tsx
+<KeyboardToolbar>
+  <KeyboardToolbar.Prev
+    accessibilityLabel={t("prev")}
+    accessibilityHint={t("prevHint")}
+  />
+</KeyboardToolbar>
+```
 
 #### `button`
 
@@ -174,6 +187,19 @@ To prevent the default action, call `e.preventDefault()` inside the callback:
 
 ### `<KeyboardToolbar.Next>`
 
+#### `accessibilityLabel` and `accessibilityHint` <Since version="1.25.1" />
+
+The text that screen readers (VoiceOver, TalkBack) read for the **Next** button. Defaults are `"Next"` and `"Moves focus to the next field"`. Use them to translate the button:
+
+```tsx
+<KeyboardToolbar>
+  <KeyboardToolbar.Next
+    accessibilityLabel={t("next")}
+    accessibilityHint={t("nextHint")}
+  />
+</KeyboardToolbar>
+```
+
 #### `button`
 
 This property allows to render custom touchable component.
@@ -260,6 +286,20 @@ To prevent the default action, call `e.preventDefault()` inside the callback:
 
 ### `<KeyboardToolbar.Done>`
 
+#### `accessibilityLabel` and `accessibilityHint` <Since version="1.25.1" />
+
+The text that screen readers (VoiceOver, TalkBack) read for the **Done** button. Defaults are `"Done"` and `"Closes the keyboard"`. Use them to translate the button:
+
+```tsx
+<KeyboardToolbar>
+  <KeyboardToolbar.Done
+    accessibilityLabel={t("done")}
+    accessibilityHint={t("doneHint")}
+    text={t("done")}
+  />
+</KeyboardToolbar>
+```
+
 #### `button`
 
 This property allows to render custom touchable component.
@@ -332,7 +372,7 @@ The property that allows to specify custom text for `Done` button.
 </KeyboardToolbar>
 ```
 
-### `<KeyboardToolbar.Group>`
+### `<KeyboardToolbar.Group>` <Since version="1.21.0" />
 
 This component defines a group of inputs that form an isolated navigation region. When the user presses the prev/next arrows on `KeyboardToolbar`, the focus will only cycle through inputs **within the same group**. Inputs outside the group are not reachable from within, and inputs inside the group are not reachable from outside.
 
@@ -358,11 +398,11 @@ When a grouped input is focused, the toolbar's prev/next buttons reflect the pos
 
 Inherits [View Props](https://reactnative.dev/docs/view#props).
 
-### [`KeyboardStickyViewProps`](./keyboard-sticky-view)
+### [`KeyboardStickyViewProps`](./keyboard-sticky-view) <Since version="1.15.0" />
 
 Inherits [KeyboardStickyViewProps](./keyboard-sticky-view).
 
-### `insets`
+### `insets` <Since version="1.16.8" />
 
 An object containing `left` and `right` properties that define the `KeyboardToolbar` padding. This helps prevent overlap with system UI elements, especially in landscape orientation:
 
@@ -405,6 +445,38 @@ const theme: KeyboardToolbarProps["theme"] = {
 
 :::info dark/light theme support
 Don't forget that you need to specify colors for **both** `dark` and `light` theme. The theme will be selected automatically based on the device preferences.
+:::
+
+## Constants <Since version="1.25.1" />
+
+### `KeyboardToolbar.HEIGHT`
+
+The height of the toolbar (`42`).
+
+### `KeyboardToolbar.OFFSET`
+
+The default `offset.opened` of the toolbar. When the keyboard has rounded corners (`KEYBOARD_HAS_ROUNDED_CORNERS`, iOS 26+), the toolbar floats `11` above it, so the value is `-11`. Otherwise it's `0`.
+
+Use both to keep your own content (for example, a footer in a `KeyboardStickyView`) above the toolbar when the keyboard is shown:
+
+```tsx
+import {
+  KeyboardStickyView,
+  KeyboardToolbar,
+} from "react-native-keyboard-controller";
+
+<>
+  <KeyboardStickyView
+    offset={{ opened: KeyboardToolbar.OFFSET - KeyboardToolbar.HEIGHT }}
+  >
+    <Footer />
+  </KeyboardStickyView>
+  <KeyboardToolbar />
+</>;
+```
+
+:::info
+If you pass your own `offset` to `KeyboardToolbar`, add it too: the toolbar adds `offset.opened` to `KeyboardToolbar.OFFSET`.
 :::
 
 ## Example
