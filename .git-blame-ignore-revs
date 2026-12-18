@@ -1,0 +1,44 @@
+# Commits that only reformat code: formatters, linters and their autofixes.
+# `git blame` skips them and shows the commit that wrote the line.
+#
+# GitHub reads this file automatically. For local `git blame`, run once:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+#
+# Add only commits that keep every line in its file and change no behavior.
+# Commits that move code to other files (for example #1071 or #1860) do not
+# belong here: git matches the lines of an ignored commit against the same
+# file only, so it blames moved code on unrelated commits. Use `git blame -C`
+# for them instead.
+
+# swift format (#23)
+46d00464cacde1abeea3dfd24b243355072c9eec
+
+# clang formatter (#48)
+65d9f62664360b9997e026c7c99582dd5d740af6
+
+# markdown lint for docs (#161)
+f1674b00e284b05ce7097c909debd470551e51bb
+
+# integrate `typescript-eslint-plugin` (#252)
+235fc9d3527a1c183510071f1c70ba37e942ab1d
+
+# apply prettier on the whole project files (#313)
+b6d2ca810cabdfdadf5caa408275b8bf9bbe4a96
+
+# minor eslint tweaks (#534)
+bb43792e447d22acad0c088ce9d29c72feeef11b
+
+# update ktlint (#596)
+1d43a3263a4d2e9adddcbecfcf2b1e462dd7613c
+
+# format `CODE_OF_CONDUCT` (#614)
+9846bc6d9856a3f8ddc25cc0b2c80e0170db2876
+
+# update `swiftformat` (#1028)
+8cca8df8a323af4ef1977e90aaa32a0a8fa6996f
+
+# clang format (#1060)
+3ae5e72d8cb2b08c7385a36929aac827e232c3c8
+
+# update swiftformat (#1305)
+5ef74d9365c8d036f1069f9e00cd3719081cc6f6
