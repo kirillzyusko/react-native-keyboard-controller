@@ -138,6 +138,16 @@ public final class KeyboardTrackingView: UIView {
     }
   }
 
+  /// `true` when a gesture moves the keyboard: it pushes the keyboard below the bottom edge of its window.
+  /// A keyboard that only changes its height (i. e. loses its suggestion bar) stays on this edge
+  private var isKeyboardUnderGesture: Bool {
+    // if the keyboard can't be found, we don't know: keep the events as they were
+    guard let keyboardView = keyboardView, let window = keyboardView.window
+    else { return true }
+
+    return round(keyboardView.frame.maxY) > round(window.bounds.height)
+  }
+
   /// `true` when the keyboard itself is below its final position. On iOS 26 a gesture that releases
   /// the keyboard moves the guide there at once, and the keyboard returns later
   var isKeyboardViewLowered: Bool {
@@ -170,6 +180,10 @@ public final class KeyboardTrackingView: UIView {
         }
 
         return keyboardPosition - KeyboardAreaExtender.shared.offset
+      }
+      // the guide also moves when the keyboard gets smaller, and it's not an interactive movement
+      if !isKeyboardUnderGesture {
+        return Self.invalidPosition
       }
       return keyboardPosition
     }

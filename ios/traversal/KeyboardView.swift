@@ -25,6 +25,8 @@ enum KeyboardView {
     return nil
   }
 
+  /// The same search in a window that `find()` skips, i. e. in `UIWindow.keyboardWindow`:
+  /// on iOS 26+ the keyboard itself is there, and `UITextEffectsWindow` has only its placeholder
   static func find(in window: UIWindow) -> UIView? {
     for subview in window.subviews {
       if subview.description.hasAnyPrefix(containerPrefixes) {

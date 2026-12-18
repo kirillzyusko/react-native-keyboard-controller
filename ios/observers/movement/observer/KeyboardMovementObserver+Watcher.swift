@@ -70,10 +70,13 @@ extension KeyboardMovementObserver {
       animation.lastValue = keyboardPosition
     }
 
+    // a shown keyboard that gets smaller is above its new height, and `progress` is limited to `1` as in `onEnd`
+    let progress = min(keyboardPosition / CGFloat(keyboardHeight), 1)
+
     onEvent(
       "onKeyboardMove",
       keyboardPosition as NSNumber,
-      keyboardPosition / CGFloat(keyboardHeight) as NSNumber,
+      progress as NSNumber,
       duration as NSNumber,
       tag
     )
