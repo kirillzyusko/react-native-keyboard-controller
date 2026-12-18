@@ -2,9 +2,9 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Animated, StyleSheet, View } from "react-native";
 import { useSharedValue } from "react-native-reanimated";
 
+import { isSupported } from "./bindings";
 import { KeyboardContext } from "./context";
 import { useAnimatedValue } from "./internal";
-import { isSupported } from "./utils/isSupported";
 import { FocusedInput } from "./web/input";
 import { Keyboard } from "./web/keyboard";
 
@@ -75,18 +75,22 @@ function useWorkletHandlers() {
  * A component that wrap your app. On the web it tracks the keyboard through the browser,
  * maps its movement to `Animated`/`Reanimated` values and store them in context.
  *
- * @param props - Provider props, such as `enabled`, `web`, etc.
+ * @param props - Provider props, such as `enabled`, `enableOnWeb`, etc.
  * @returns A component that should be mounted in root of your App layout.
  * @see {@link https://kirillzyusko.github.io/react-native-keyboard-controller/docs/api/keyboard-provider|Documentation} page for more details.
  * @example
  * ```tsx
- * <KeyboardProvider web>
+ * <KeyboardProvider enableOnWeb>
  *   <NavigationContainer />
  * </KeyboardProvider>
  * ```
  */
 export const KeyboardProvider = (props: KeyboardProviderProps) => {
-  const { children, enabled: initiallyEnabled = true, web = false } = props;
+  const {
+    children,
+    enabled: initiallyEnabled = true,
+    enableOnWeb = false,
+  } = props;
   // state
   const [enabled, setEnabled] = useState(initiallyEnabled);
   // animated values
@@ -121,27 +125,28 @@ export const KeyboardProvider = (props: KeyboardProviderProps) => {
   );
 
   useEffect(() => {
-    if (!web || !enabled || !isSupported()) {
+    if (!enableOnWeb || !enabled || !isSupported()) {
       return;
     }
 
     const updateValues = (event: NativeEvent) => {
       progress.setValue(event.progress);
       height.setValue(event.height);
-      progressSV.set(event.progress);
-      heightSV.set(-event.height);
+      progressSV.value = event.progress;
+      heightSV.value = -event.height;
     };
     const stopTrackingInput = FocusedInput.track({
       onLayoutChanged: (event) => {
         if (event.target !== -1) {
-          layout.set(event);
+          // eslint-disable-next-line react-compiler/react-compiler
+          layout.value = event;
         } else {
-          layout.set(null);
-          selection.set(null);
+          layout.value = null;
+          selection.value = null;
         }
       },
       onSelectionChanged: (event) => {
-        selection.set(event);
+        selection.value = event;
         dispatchInputEvent("onFocusedInputSelectionChanged", event);
       },
       onTextChanged: (event) => {
@@ -169,7 +174,7 @@ export const KeyboardProvider = (props: KeyboardProviderProps) => {
       stopTrackingKeyboard();
       stopTrackingInput();
     };
-  }, [web, enabled]);
+  }, [enableOnWeb, enabled]);
 
   return (
     <KeyboardContext.Provider value={context}>

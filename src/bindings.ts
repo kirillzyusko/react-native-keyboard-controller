@@ -17,6 +17,7 @@ import type { EmitterSubscription } from "react-native";
 
 const NOOP = () => {};
 
+export const isSupported = () => false;
 export const KeyboardControllerNative: KeyboardControllerNativeModule = {
   setDefaultMode: NOOP,
   setInputMode: NOOP,

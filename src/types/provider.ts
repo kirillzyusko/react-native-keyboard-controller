@@ -48,5 +48,5 @@ export type KeyboardProviderProps = {
    *
    * @platform web
    */
-  web?: boolean;
+  enableOnWeb?: boolean;
 };

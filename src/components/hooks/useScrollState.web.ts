@@ -30,9 +30,10 @@ const useScrollState = (
       // the first child holds the content: its size has no paddings that the keyboard adds
       const content = node.firstElementChild ?? node;
 
-      offset.set(node.scrollTop);
-      layout.set({ width: node.clientWidth, height: node.clientHeight });
-      size.set({ width: content.scrollWidth, height: content.scrollHeight });
+      // eslint-disable-next-line react-compiler/react-compiler
+      offset.value = node.scrollTop;
+      layout.value = { width: node.clientWidth, height: node.clientHeight };
+      size.value = { width: content.scrollWidth, height: content.scrollHeight };
     };
 
     node.addEventListener("scroll", onScroll, { passive: true });
@@ -44,17 +45,17 @@ const useScrollState = (
 
   const onLayout = useCallback(
     (e: LayoutChangeEvent) => {
-      layout.set({
+      layout.value = {
         width: e.nativeEvent.layout.width,
         height: e.nativeEvent.layout.height,
-      });
+      };
     },
     [layout],
   );
 
   const onContentSizeChange = useCallback(
     (w: number, h: number) => {
-      size.set({ width: w, height: h });
+      size.value = { width: w, height: h };
     },
     [size],
   );

@@ -18,19 +18,19 @@ keywords:
 Starting from `1.26.0` the library can handle the keyboard in a browser, when your app runs with [`react-native-web`](https://github.com/react/react-native-web).
 
 :::warning Experimental
-The support is experimental and turned off by default. Without the [`web`](../api/keyboard-provider.md#web-) prop nothing changes for your web app: the browser handles the keyboard itself and the values of the library never change.
+The support is experimental and turned off by default. Without the [`enableOnWeb`](../api/keyboard-provider.md#enableonweb-) prop nothing changes for your web app: the browser handles the keyboard itself and the values of the library never change.
 :::
 
 ## Enabling
 
-Pass the `web` prop to `KeyboardProvider`:
+Pass the `enableOnWeb` prop to `KeyboardProvider`:
 
 ```tsx
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
 export default function App() {
   return (
-    <KeyboardProvider web>
+    <KeyboardProvider enableOnWeb>
       {/* your main application code goes here */}
     </KeyboardProvider>
   );

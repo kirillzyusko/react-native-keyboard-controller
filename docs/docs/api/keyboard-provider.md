@@ -47,7 +47,7 @@ A boolean prop indicating whether the module is enabled. It indicate only initia
 
 Could be useful to set it to `false` if you want to activate the module only on specific screens.
 
-### `web` <div className="label web"></div> <Since version="1.26.0" />
+### `enableOnWeb` <div className="label web"></div> <Since version="1.26.0" />
 
 A boolean prop indicating whether the library handles the keyboard in a browser. Defaults to `false`: the browser handles the keyboard itself and the values of the library never change, exactly as in previous versions.
 
