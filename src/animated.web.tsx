@@ -132,20 +132,21 @@ export const KeyboardProvider = (props: KeyboardProviderProps) => {
     const updateValues = (event: NativeEvent) => {
       progress.setValue(event.progress);
       height.setValue(event.height);
-      progressSV.set(event.progress);
-      heightSV.set(-event.height);
+      progressSV.value = event.progress;
+      heightSV.value = -event.height;
     };
     const stopTrackingInput = FocusedInput.track({
       onLayoutChanged: (event) => {
         if (event.target !== -1) {
-          layout.set(event);
+          // eslint-disable-next-line react-compiler/react-compiler
+          layout.value = event;
         } else {
-          layout.set(null);
-          selection.set(null);
+          layout.value = null;
+          selection.value = null;
         }
       },
       onSelectionChanged: (event) => {
-        selection.set(event);
+        selection.value = event;
         dispatchInputEvent("onFocusedInputSelectionChanged", event);
       },
       onTextChanged: (event) => {
