@@ -29,9 +29,12 @@ jobs:
     defaults:
       run:
         working-directory: FabricExample
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
 
       - name: Get yarn cache directory path
         id: fabric-yarn-cache-dir-path
@@ -59,7 +62,7 @@ jobs:
 
   test-web:
     name: ⚙️ Automated test cases
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     needs: build-web
     steps:
@@ -70,10 +73,11 @@ jobs:
           name: web-e2e-app
           path: FabricExample/dist/
       - name: Start static server
+        working-directory: FabricExample
         run: |
-          cd FabricExample
-          npx http-server dist -p 8080 --silent --gzip --brotli --hostname 127.0.0.1 >/dev/null 2>&1 &
-          echo $! > .server-pid
+          npx --yes http-server dist -p 8080 -a 127.0.0.1 --silent --gzip --brotli >/dev/null 2>&1 &
+          echo "$!" > "$RUNNER_TEMP/web-e2e-server.pid"
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://localhost:8080/ >/dev/null
       - name: Install Maestro
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
@@ -95,7 +99,10 @@ jobs:
       - name: Stop server
         if: always()
         run: |
-          kill $(cat .server-pid) || true
+          pid_file="$RUNNER_TEMP/web-e2e-server.pid"
+          if [[ -f "$pid_file" ]]; then
+            kill "$(cat "$pid_file")" || true
+          fi
       - name: Upload test report
         if: failure()
         uses: actions/upload-artifact@v4

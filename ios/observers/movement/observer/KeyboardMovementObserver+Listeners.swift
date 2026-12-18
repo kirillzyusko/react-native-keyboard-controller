@@ -25,9 +25,20 @@ extension KeyboardMovementObserver {
 
       // foldable devices can emit `keyboardWillShow` with a `0` keyboard height when the device is rotated
       let progress: NSNumber = self.keyboardHeight > 0 ? 1 : 0
+      let onStart = { [self] in
+        pendingStart = nil
+        onEvent("onKeyboardMoveStart", Float(self.keyboardHeight) as NSNumber, progress, duration as NSNumber, tag)
+        trackPath(to: self.keyboardHeight)
+      }
 
-      onEvent("onKeyboardMoveStart", Float(self.keyboardHeight) as NSNumber, progress, duration as NSNumber, tag)
-      trackPath(to: self.keyboardHeight)
+      if UIView.inheritedAnimationDuration == 0, isKeyboardDragged {
+        // UIKit posts this notification for a keyboard released by a gesture before it opens the
+        // animation block that moves the keyboard back. Values assigned in `onStart` are animated
+        // only within this block, so we dispatch the event from KVO, which fires inside of it
+        pendingStart = onStart
+      } else {
+        onStart()
+      }
       onNotify("KeyboardController::keyboardWillShow", buildEventParams(self.keyboardHeight, duration, tag))
 
       setupKeyboardWatcher()
@@ -46,6 +57,7 @@ extension KeyboardMovementObserver {
     self.notification?.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] =
       NSValue(cgRect: CGRect(x: 0, y: 0, width: 0, height: 0))
     self.duration = duration
+    pendingStart = nil
 
     onEvent("onKeyboardMoveStart", 0, 0, duration as NSNumber, tag)
     trackPath(to: 0)
@@ -75,6 +87,8 @@ extension KeyboardMovementObserver {
 
       removeKeyboardWatcher()
       setupKVObserver()
+      // an instant transition may have no frames, so the final position has to be stored here
+      prevKeyboardPosition = height
       animation = nil
       syncPathView(to: height)
 

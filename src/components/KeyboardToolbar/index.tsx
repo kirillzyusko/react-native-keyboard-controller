@@ -45,6 +45,8 @@ const KeyboardToolbar: React.FC<KeyboardToolbarProps> & {
   Next: typeof Next;
   Done: typeof Done;
   Group: typeof RCTKeyboardToolbarGroupView;
+  HEIGHT: number;
+  OFFSET: number;
 } = (props) => {
   const {
     children,
@@ -241,6 +243,8 @@ KeyboardToolbar.Prev = Prev;
 KeyboardToolbar.Next = Next;
 KeyboardToolbar.Done = Done;
 KeyboardToolbar.Group = RCTKeyboardToolbarGroupView;
+KeyboardToolbar.HEIGHT = KEYBOARD_TOOLBAR_HEIGHT;
+KeyboardToolbar.OFFSET = OPENED_OFFSET;
 
 export { colors as DefaultKeyboardToolbarTheme, KeyboardToolbarProps };
 export default KeyboardToolbar;

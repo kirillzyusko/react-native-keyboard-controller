@@ -13,6 +13,8 @@ const Next: React.FC<ButtonSubProps> = ({
   children,
   onPress,
   disabled,
+  accessibilityLabel = "Next",
+  accessibilityHint = "Moves focus to the next field",
   rippleRadius,
   style,
   button: ButtonContainer = Button,
@@ -36,8 +38,8 @@ const Next: React.FC<ButtonSubProps> = ({
 
   return (
     <ButtonContainer
-      accessibilityHint="Moves focus to the next field"
-      accessibilityLabel="Next"
+      accessibilityHint={accessibilityHint}
+      accessibilityLabel={accessibilityLabel}
       disabled={isDisabled}
       rippleRadius={rippleRadius}
       style={style}

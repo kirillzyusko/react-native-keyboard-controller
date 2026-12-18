@@ -26,7 +26,7 @@ This command generates static content into the `build` directory and can be serv
 
 ## Versions
 
-The site has two doc versions: `1.x` (released, served at `/docs`) is a copy of `docs` in `versioned_docs/version-1.x`, and `next` (`/docs/next`) is the `docs` folder itself. After publishing a release, copy `docs` to `1.x`:
+The site has two doc versions: `1.x` (released, served at `/docs`) is a copy of `docs` in `versioned_docs/version-1.x`, and `next` (`/docs/next`) is the `docs` folder itself. Copy `docs` to `1.x` in the release pull request: with the `release` label, the `📚 1.x docs` check fails until `1.x` matches `docs`.
 
 ```bash
 yarn release

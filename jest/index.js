@@ -131,6 +131,8 @@ const mock = {
     Next: "KeyboardToolbar.Next",
     Done: "KeyboardToolbar.Done",
     Group: "KeyboardToolbar.Group",
+    HEIGHT: 42,
+    OFFSET: 0,
   }),
   KeyboardChatScrollView: ScrollView,
   KeyboardEffects: View,
