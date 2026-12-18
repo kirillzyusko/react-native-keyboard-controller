@@ -60,9 +60,24 @@ body {
 
 In a browser the library does the same three things as on a phone:
 
-1. **Turns off the keyboard handling of the browser.** It declares [`interactive-widget=overlays-content`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport#interactive-widget) in the viewport `<meta>` tag, so that the browser neither resizes the page nor scrolls it to the focused input, and the keyboard simply shows over the page.
-2. **Learns that the keyboard is going to move** and where it is going to be. The browser tells that with the [`geometrychange`](https://developer.mozilla.org/en-US/docs/Web/API/VirtualKeyboard/geometrychange_event) event of the [VirtualKeyboard API](https://developer.mozilla.org/en-US/docs/Web/API/VirtualKeyboard_API), at the moment when the keyboard starts to move.
-3. **Moves your views.** A browser doesn't tell where the keyboard is in every frame, so the library plays the same animation as the operating system does (duration and curve of the Android keyboard are known). Every hook and every component of the library receives the keyboard position from this animation.
+1. **Turns off the keyboard handling of the browser**, so that the browser neither resizes the page nor scrolls it to the focused input, and the keyboard simply shows over the page.
+2. **Learns that the keyboard is going to move** and where it is going to be, at the moment when the keyboard starts to move.
+3. **Moves your views.** A browser doesn't tell where the keyboard is in every frame, so the library plays the same animation as the operating system does (duration and curve of Android and iOS keyboards are known). Every hook and every component of the library receives the keyboard position from this animation.
+
+Browsers give different tools for the first two steps:
+
+<!-- prettier-ignore-start -->
+| | Chrome and other Chromium browsers | Safari and other WebKit browsers |
+|-|------------------------------------|----------------------------------|
+| Turns the handling off | declares [`interactive-widget=overlays-content`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport#interactive-widget) in the viewport `<meta>` tag | sets the focus of an input again with [`preventScroll`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus#preventscroll), and holds the page while the keyboard is open |
+| Learns about the keyboard | [`geometrychange`](https://developer.mozilla.org/en-US/docs/Web/API/VirtualKeyboard/geometrychange_event) event of the VirtualKeyboard API | `resize` event of the [visual viewport](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport) |
+<!-- prettier-ignore-end -->
+
+Safari has no VirtualKeyboard API, and a page that declares `interactive-widget=overlays-content` there learns nothing about the keyboard: no event, no size. So in Safari the page keeps the default mode, where the browser reports the keyboard through the visual viewport. In that mode Safari brings the part of the page under the keyboard to a user itself, and the library stops every way it does that:
+
+- **The scroll to the focused input.** A browser skips that scroll only for a focus that a page sets with `preventScroll`. So when an input receives the focus, a tap included, the library moves the focus to an invisible input and back with this option. Your code doesn't see it: `onFocus` and `onBlur` are called once.
+- **The scroll to the caret** when a user types in an input that the keyboard covers. Safari doesn't scroll a page for an input inside of a fixed element, so `<body>` is fixed while the keyboard is open.
+- **The drag of the whole page** from under the keyboard. While the keyboard is open, a scroll view that is scrolled to its end doesn't pass a gesture on to the page ([`overscroll-behavior`](https://developer.mozilla.org/en-US/docs/Web/CSS/overscroll-behavior)), and a vertical drag that starts outside of scroll views is cancelled.
 
 Everything is taken back when the library gets disabled ([`setEnabled(false)`](../api/hooks/module/use-keyboard-controller.md)).
 
@@ -72,19 +87,17 @@ On a phone the library reads the real position of the keyboard in every frame. I
 
 ## Browsers
 
-The library needs the [VirtualKeyboard API](https://developer.mozilla.org/en-US/docs/Web/API/VirtualKeyboard_API#browser_compatibility):
-
 <!-- prettier-ignore-start -->
-| Browser | Supported |
-|---------|-----------|
-| Chrome, Edge and other Chromium browsers | ✅ |
-| Safari and every other browser on iOS | ❌ |
-| Firefox | ❌ |
+| Browser | Supported | The keyboard is tracked through |
+|---------|-----------|---------------------------------|
+| Chrome, Edge and other Chromium browsers | ✅ | [VirtualKeyboard API](https://developer.mozilla.org/en-US/docs/Web/API/VirtualKeyboard_API#browser_compatibility) |
+| Safari and every other browser on iOS | ✅ | visual viewport |
+| Firefox | 🟠 not tested | visual viewport |
 <!-- prettier-ignore-end -->
 
-The library is tested in Chrome on Android. A browser gives the API only to a page that is opened over HTTPS (or from `localhost`).
+The library is tested in Chrome on Android and in Safari on iOS. A browser with the VirtualKeyboard API is handled as Chrome, any other one as Safari. A browser gives the VirtualKeyboard API only to a page that is opened over HTTPS (or from `localhost`).
 
-In a browser without the API the library does nothing, as without the `enableOnWeb` prop. Use [`KeyboardController.isSupported()`](../api/keyboard-controller.md#issupported) to find out whether the library can track the keyboard in the browser that runs your app.
+Use [`KeyboardController.isSupported()`](../api/keyboard-controller.md#issupported) to find out whether the library can track the keyboard in the browser that runs your app.
 
 ## What is available
 
@@ -128,3 +141,5 @@ In a browser without the API the library does nothing, as without the `enableOnW
 - The position of the keyboard is predicted, see [above](#how-it-works).
 - A browser runs JavaScript animations 60 times per second, also on a 120 Hz screen.
 - A press outside of an input takes the focus from the input in a browser, before `onPress` is called. `KeyboardController.setFocusTo` called from `onPress` still moves the focus from that input. But a press that calls nothing closes the keyboard, and `KeyboardController.dismiss({ keepFocus: true })` keeps the focus only when the pressed element doesn't take it.
+- Safari shows its own bar with arrows above the keyboard. Unlike [`KeyboardToolbar`](../api/components/keyboard-toolbar/index.mdx), it stops on an input with `editable={false}` (and closes the keyboard there), and its arrow is disabled when the next input is outside of the page at the moment when an input receives the focus.
+- `KeyboardAwareScrollView` scrolls to an input that receives the focus under the opened keyboard at once, without an animation: a browser starts a smooth scroll with a delay.

@@ -1,8 +1,10 @@
 /// <reference lib="dom" />
-import { KeyboardAnimation } from "./animation";
+import { getKeyboardAnimation } from "./animation";
 import { opensKeyboard } from "./caret";
 import { Emitter } from "./emitter";
+import { preventScroll } from "./focus";
 import { FocusedInput, events as focusedInputEvents } from "./input";
+import { holdPage } from "./page";
 import { overlayContent } from "./viewport";
 
 import type {
@@ -48,14 +50,42 @@ let opened = 0;
 let changedAt: number | null = null;
 let startedAt = 0;
 let duration = 0;
+let easing = (time: number) => time;
 let frame: number | null = null;
 // gives the handling of the keyboard back to the browser
 let restoreBrowser = () => {};
 let stopWatchingFocus = () => {};
 
-// height of the part of the page that the keyboard covers, `0` while the keyboard is hidden
-const measure = () =>
-  Math.round(getVirtualKeyboard()?.boundingRect.height ?? 0);
+/**
+ * Reads the height of the part of the page that the keyboard covers.
+ *
+ * @returns Height of the keyboard in CSS pixels, `0` if the keyboard is hidden.
+ * @example
+ * ```ts
+ * const keyboardHeight = measure();
+ * ```
+ */
+function measure() {
+  const virtualKeyboard = getVirtualKeyboard();
+  const viewport = window.visualViewport;
+
+  // a browser with the VirtualKeyboard API reports the keyboard that overlays the page there
+  if (virtualKeyboard) {
+    return Math.round(virtualKeyboard.boundingRect.height);
+  }
+
+  // a zoomed page has a smaller visual viewport without any keyboard
+  if (!viewport || viewport.scale !== 1) {
+    return destination;
+  }
+
+  // Any other browser takes the area of the keyboard out of the visual viewport and keeps the
+  // layout viewport (`innerHeight` is not its height: Safari shrinks it when it scrolls a page
+  // to an input).
+  return Math.round(
+    Math.max(document.documentElement.clientHeight - viewport.height, 0),
+  );
+}
 
 const toNativeEvent = (current: number): NativeEvent => ({
   height: current,
@@ -79,9 +109,7 @@ const move = (now: number) => {
   const elapsed = Math.max(0, now - startedAt);
   const time = duration > 0 ? Math.min(elapsed / duration, 1) : 1;
 
-  height =
-    origin +
-    (destination - origin) * (time < 1 ? KeyboardAnimation.easing(time) : 1);
+  height = origin + (destination - origin) * (time < 1 ? easing(time) : 1);
   listeners.forEach((listener) => listener.onMove(toNativeEvent(height)));
 
   if (time < 1) {
@@ -109,11 +137,13 @@ const transitionTo = (next: number, reportedAt: number, now: number) => {
   // A browser may report a keyboard that slides in with an intermediate size first.
   // The transition that already runs goes on, only to another height.
   if (frame === null || destination === 0 || next === 0) {
+    const animation = getKeyboardAnimation(next > 0);
     // the keyboard slides in and out, and changes its size (emoji, suggestions) in place
     const isSliding = destination === 0 || next === 0;
 
-    duration = isSliding ? KeyboardAnimation.duration : 0;
-    startedAt = reportedAt;
+    duration = isSliding ? animation.duration : 0;
+    easing = animation.easing;
+    startedAt = reportedAt + (isSliding ? animation.delay : 0);
     origin = height;
   }
 
@@ -152,6 +182,23 @@ const onGeometryChange = () => {
   }
 };
 
+// A browser without the VirtualKeyboard API (Safari) reports a hidden keyboard when it is already
+// gone. But there the keyboard hides at the moment when the focus leaves the inputs.
+const onFocusOut = (e: FocusEvent) => {
+  // the focus goes to another input, the keyboard stays
+  if (opensKeyboard(e.relatedTarget as Element | null)) {
+    return;
+  }
+
+  // the keyboard starts to move a frame after the focus is gone
+  requestAnimationFrame((now) => {
+    // unless the focus has come back meanwhile
+    if (!opensKeyboard(document.activeElement)) {
+      transitionTo(0, now, now);
+    }
+  });
+};
+
 // The keyboard stays where it is when the focus goes from one input to another, but the
 // handlers have to learn the new target. As on Android, they get an instant start and end.
 const onFocusDidSet = () => {
@@ -172,7 +219,8 @@ const onFocusDidSet = () => {
   events.emit("keyboardDidShow", toKeyboardEvent());
 };
 
-// size of the layout viewport: the app is laid out in it, and the keyboard doesn't change it
+// Size of the layout viewport: the keyboard doesn't change it, unlike the size that `Dimensions`
+// of `react-native-web` gives (the visual viewport) and unlike `innerHeight` in Safari.
 const onWindowResize = () => {
   windowEvents.emit("windowDidResize", {
     width: document.documentElement.clientWidth,
@@ -181,10 +229,29 @@ const onWindowResize = () => {
 };
 
 const subscribe = () => {
-  // from now on the browser neither resizes the page nor scrolls it to the focused input,
-  // and tells where the keyboard is going to be
-  restoreBrowser = overlayContent();
-  getVirtualKeyboard()?.addEventListener("geometrychange", onGeometryChange);
+  const virtualKeyboard = getVirtualKeyboard();
+
+  if (virtualKeyboard) {
+    // from now on the browser neither resizes the page nor scrolls it to the focused input,
+    // and tells where the keyboard is going to be
+    restoreBrowser = overlayContent();
+    virtualKeyboard.addEventListener("geometrychange", onGeometryChange);
+  } else {
+    // A browser without the VirtualKeyboard API tells nothing about a keyboard that overlays
+    // the page. It reports the keyboard through the visual viewport, and it brings the part of
+    // the page under the keyboard to a user itself: it scrolls the page to the focused input
+    // unless the focus asks not to, and moves the page while the keyboard is open.
+    const restoreScroll = preventScroll();
+    const releasePage = holdPage();
+
+    restoreBrowser = () => {
+      restoreScroll();
+      releasePage();
+    };
+    window.visualViewport?.addEventListener("resize", onGeometryChange);
+    document.addEventListener("focusout", onFocusOut);
+  }
+
   window.addEventListener("resize", onWindowResize);
   stopWatchingFocus = focusedInputEvents.addListener(
     "focusDidSet",
@@ -197,11 +264,20 @@ const subscribe = () => {
 };
 
 const unsubscribe = () => {
+  const virtualKeyboard = getVirtualKeyboard();
+
   restoreBrowser();
   restoreBrowser = () => {};
   stopWatchingFocus();
   stopWatchingFocus = () => {};
-  getVirtualKeyboard()?.removeEventListener("geometrychange", onGeometryChange);
+
+  if (virtualKeyboard) {
+    virtualKeyboard.removeEventListener("geometrychange", onGeometryChange);
+  } else {
+    window.visualViewport?.removeEventListener("resize", onGeometryChange);
+    document.removeEventListener("focusout", onFocusOut);
+  }
+
   window.removeEventListener("resize", onWindowResize);
 };
 
