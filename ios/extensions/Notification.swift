@@ -17,13 +17,8 @@ extension Notification {
 
   /// The same keyboard notification, but with zero animation duration.
   var withoutAnimation: Notification {
-    return withAnimation(duration: 0)
-  }
-
-  /// The same keyboard notification, but with another animation duration (in seconds).
-  func withAnimation(duration: TimeInterval) -> Notification {
     var notification = self
-    notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] = duration
+    notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] = 0.0
     return notification
   }
 

@@ -88,7 +88,7 @@ extension KeyboardMovementObserver {
     if isKeyboardFollowingGesture {
       followGesture(of: coordinator)
       coordinator.notifyWhenInteractionChanges { [weak self] context in
-        self?.releaseKeyboard(isCancelled: context.isCancelled, hiddenBy: notification, shownBy: returned())
+        self?.releaseKeyboard(isCancelled: context.isCancelled)
       }
     }
 
@@ -182,9 +182,17 @@ extension KeyboardMovementObserver {
     return !(keyboard.layer.animation(forKey: "position") is CASpringAnimation)
   }
 
-  /// While the finger is on the screen, the keyboard follows it like a keyboard that is dismissed interactively.
-  /// The gesture updates the transition in its own target, so the position is read in the next one: when the
-  /// keyboard has been moved, but before this frame is drawn.
+  /// `true` if UIKit has hidden the keyboard without animation: the revealed screen takes the focus and brings
+  /// its own keyboard right away (iOS 18).
+  var isKeyboardReplaced: Bool {
+    guard let keyboard = transitionKeyboardView else { return false }
+
+    return keyboard.layer.animation(forKey: "position") == nil
+  }
+
+  /// While the finger is on the screen, the transition holds the animation of the keyboard and sets its time to
+  /// the progress of the gesture. The gesture updates the transition in its own target, so the position is read in
+  /// the next one: when the keyboard has been moved, but before this frame is drawn.
   private func followGesture(of coordinator: UIViewControllerTransitionCoordinator) {
     let recognizers = coordinator.viewController(forKey: .to)?.navigationController?.customSwipeBackGestureRecognizers
     transitionGesture = recognizers?.first { $0.state == .began || $0.state == .changed }
@@ -207,50 +215,31 @@ extension KeyboardMovementObserver {
     let timing = TimingAnimation(animation: animation, fromValue: Double(start), toValue: Double(end))
     let position = visiblePosition(of: keyboard, movedBy: CGFloat(timing.valueAt(time: animation.timeOffset)))
 
+    // the gesture tells where the keyboard is, so the display link has nothing to add until the finger is lifted
+    removeKeyboardWatcher()
+
     guard position != prevKeyboardPosition else { return }
 
     prevKeyboardPosition = position
 
-    onEvent("onKeyboardMoveInteractive", position as NSNumber, position / height as NSNumber, -1, tag)
+    onEvent("onKeyboardMove", position as NSNumber, position / height as NSNumber, duration as NSNumber, tag)
   }
 
-  /// When the finger is lifted, the keyboard goes back or away like a keyboard that is released after an
-  /// interactive dismissal. UIKit moves it with a spring, but without an animation block, so we open our own
-  /// block with the same spring: the views that are changed in `onStart` move exactly like the keyboard.
-  private func releaseKeyboard(isCancelled: Bool, hiddenBy hidden: Notification, shownBy returned: Notification?) {
+  /// When the finger is lifted, UIKit finishes (or reverses) the transition: the keyboard goes on with a spring,
+  /// and so do the views that were changed in `onStart`. The display link follows this spring like any other
+  /// animation of the keyboard.
+  private func releaseKeyboard(isCancelled: Bool) {
     guard isKeyboardInTransition else { return }
 
-    let spring = transitionKeyboardView?.layer.animation(forKey: "position") as? CASpringAnimation
-    let duration = spring?.duration ?? 0
+    transitionGesture?.removeTarget(self, action: nil)
+    transitionGesture = nil
     // the spring starts where the keyboard is drawn (the value from the gesture can differ in the last digits)
     if let position = transitionKeyboardPosition {
       prevKeyboardPosition = position
     }
-    // the input has lost the focus during the transition, but the keyboard still belongs to it
-    let responder = tag
-
-    let release = { [self] in
-      if !isCancelled {
-        dispatchWillDisappear(hidden.withAnimation(duration: duration), of: responder)
-      } else if let returned = returned, returned.name == UIResponder.keyboardWillShowNotification {
-        dispatchWillAppear(returned.withAnimation(duration: duration), of: responder)
-        restoredKeyboard = (tag, keyboardHeight)
-      }
-    }
-
-    guard let spring = spring else {
-      return UIView.performWithoutAnimation(release)
-    }
-
-    let parameters = UISpringTimingParameters(
-      mass: spring.mass,
-      stiffness: spring.stiffness,
-      damping: spring.damping,
-      initialVelocity: CGVector(dx: 0, dy: spring.initialVelocity)
-    )
-    let animator = UIViewPropertyAnimator(duration: spring.settlingDuration, timingParameters: parameters)
-    animator.addAnimations(release)
-    animator.startAnimation()
+    animation = nil
+    initializeAnimation(fromValue: prevKeyboardPosition, toValue: isCancelled ? transitionKeyboardHeight ?? 0 : 0)
+    setupKeyboardWatcher()
   }
 
   /// The keyboard that a custom transition moves. The view that we track (`keyboardLayoutGuide` on iOS 26+)

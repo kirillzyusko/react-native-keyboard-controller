@@ -38,9 +38,10 @@ extension KeyboardMovementObserver {
     restoredKeyboard = (tag, keyboardHeight)
   }
 
-  func dispatchWillAppear(_ notification: Notification, of responder: NSNumber = UIResponder.current.reactViewTag) {
+  func dispatchWillAppear(_ notification: Notification) {
     let (duration, frame) = notification.keyboardMetaData()
     if let keyboardFrame = frame {
+      let responder = UIResponder.current.reactViewTag
       let keyboardHeight = keyboardFrame.cgRectValue.size.height
 
       guard !isOutdated(keyboardHeight, of: responder) else { return }
@@ -89,8 +90,8 @@ extension KeyboardMovementObserver {
     case .withScreen:
       // the keyboard stays where it is on its screen, so there is nothing to change until the screen is gone
       return
-    case .withGesture where isKeyboardFollowingGesture:
-      // the keyboard is dismissed interactively until the finger is lifted
+    case .withGesture where isKeyboardReplaced:
+      // the keyboard of the revealed screen is announced right after this one
       removeKeyboardWatcher()
       removeKVObserver()
       keyboardDidTask?.cancel()
@@ -100,9 +101,9 @@ extension KeyboardMovementObserver {
     }
   }
 
-  func dispatchWillDisappear(_ notification: Notification, of responder: NSNumber = UIResponder.current.reactViewTag) {
+  func dispatchWillDisappear(_ notification: Notification) {
     let (duration, _) = notification.keyboardMetaData()
-    tag = responder
+    tag = UIResponder.current.reactViewTag
     self.notification = notification
     // when keyboard disappears immediately replace the keyboard frame with .zero
     // since this will be the final frame of the keyboard after animation
@@ -132,11 +133,7 @@ extension KeyboardMovementObserver {
     let (duration, frame) = notification.keyboardMetaData()
     if let keyboardFrame = frame {
       let keyboardHeight = keyboardFrame.cgRectValue.size.height
-      let responder = UIResponder.current
-      // a transition takes the focus away until it's finished, but the keyboard still belongs to the input
-      if responder != nil {
-        tag = responder.reactViewTag
-      }
+      tag = UIResponder.current.reactViewTag
       self.keyboardHeight = keyboardHeight
 
       let height = self.keyboardHeight
