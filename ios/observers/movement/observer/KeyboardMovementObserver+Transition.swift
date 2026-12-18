@@ -108,7 +108,7 @@ extension KeyboardMovementObserver {
       return finishTransition(transition, hiddenBy: hidden, shownBy: nil)
     }
 
-    // the keyboard that travelled with its screen is where it was, and nobody was told that it had moved.
+    // the keyboard that traveled with its screen is where it was, and nobody was told that it had moved.
     // The keyboard that went down has to be dispatched again
     if transition == .withGesture, let returned = returned, returned.name == UIResponder.keyboardWillShowNotification {
       dispatchWillAppear(returned.withoutAnimation)
