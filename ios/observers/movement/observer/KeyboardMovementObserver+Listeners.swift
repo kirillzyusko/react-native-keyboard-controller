@@ -22,6 +22,7 @@ extension KeyboardMovementObserver {
       }
 
       self.duration = duration
+      hidingFrom = nil
 
       // foldable devices can emit `keyboardWillShow` with a `0` keyboard height when the device is rotated
       let progress: NSNumber = self.keyboardHeight > 0 ? 1 : 0
@@ -57,6 +58,7 @@ extension KeyboardMovementObserver {
       NSValue(cgRect: CGRect(x: 0, y: 0, width: 0, height: 0))
     self.duration = duration
     pendingStart = nil
+    hidingFrom = keyboardTrackingView.view.frameTransitionInWindow.0
 
     onEvent("onKeyboardMoveStart", 0, 0, duration as NSNumber, tag)
     onNotify("KeyboardController::keyboardWillHide", buildEventParams(0, duration, tag))
