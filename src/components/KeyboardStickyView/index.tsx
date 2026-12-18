@@ -1,7 +1,7 @@
 import React, { forwardRef, useMemo } from "react";
 import Reanimated, { interpolate } from "react-native-reanimated";
 
-import { useKeyboardLayout } from "../../hooks/useKeyboardLayout";
+import { useKeyboardStyle } from "../../hooks/useKeyboardStyle";
 
 import type { View, ViewProps } from "react-native";
 
@@ -51,7 +51,7 @@ const KeyboardStickyView = forwardRef<
     },
     ref,
   ) => {
-    const stickyViewStyle = useKeyboardLayout(
+    const stickyViewStyle = useKeyboardStyle(
       (keyboard) => {
         "worklet";
 

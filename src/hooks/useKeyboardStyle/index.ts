@@ -15,7 +15,7 @@ import { useKeyboardHandler } from "../index";
 import type { NativeEvent } from "../../types";
 import type { SharedValue } from "react-native-reanimated";
 
-export type KeyboardLayoutState = {
+export type KeyboardPosition = {
   /** Height of the keyboard. */
   height: number;
   /** A value between `0` and `1`, where `0` means keyboard is closed and `1` means keyboard is fully visible. */
@@ -64,18 +64,18 @@ if (CAN_PLAY_KEYFRAMES && !IS_FABRIC) {
  * Hook that maps the position of the keyboard to a style, so a view can follow the keyboard along
  * a path decided in JavaScript.
  *
- * `layout` must depend only on its argument and on values from the last render: on iOS it is
+ * `style` must depend only on its argument and on values from the last render: on iOS it is
  * called for every frame of a keyboard transition before the transition starts, and Core Animation
  * plays the resulting styles, also while the UI thread is busy. On Android, and while the keyboard
  * is dragged, it is called on every frame.
  *
- * @template Style - A type of the style returned from `layout`.
- * @param layout - A worklet that returns the style for the given keyboard position.
+ * @template Style - A type of the style returned from `style`.
+ * @param style - A worklet that returns the style for the given keyboard position.
  * @param [deps] - Dependencies array.
  * @returns An animated style for an `Animated` component of `react-native-reanimated`.
  * @example
  * ```tsx
- * const style = useKeyboardLayout(
+ * const style = useKeyboardStyle(
  *   (keyboard) => {
  *     "worklet";
  *
@@ -88,8 +88,8 @@ if (CAN_PLAY_KEYFRAMES && !IS_FABRIC) {
  * return <Reanimated.View style={style} />;
  * ```
  */
-export function useKeyboardLayout<Style extends DefaultStyle>(
-  layout: (keyboard: KeyboardLayoutState) => Style,
+export function useKeyboardStyle<Style extends DefaultStyle>(
+  style: (keyboard: KeyboardPosition) => Style,
   deps?: unknown[],
 ) {
   const context = useKeyboardContext();
@@ -101,11 +101,11 @@ export function useKeyboardLayout<Style extends DefaultStyle>(
   // `true` while Core Animation plays the styles of the current transition
   const isPlaying = useSharedValue(false);
 
-  const style = useAnimatedStyle(
-    () => layout({ height: height.value, progress: progress.value }),
+  const animatedStyle = useAnimatedStyle(
+    () => style({ height: height.value, progress: progress.value }),
     deps,
   );
-  const views = (style as AnimatedStyleHandle).viewDescriptors
+  const views = (animatedStyle as AnimatedStyleHandle).viewDescriptors
     ?.shareableViewDescriptors;
 
   const framesHandler = useEvent<KeyboardMoveFramesEvent>(
@@ -121,12 +121,12 @@ export function useKeyboardLayout<Style extends DefaultStyle>(
       }
 
       // the style that the view has now, apart from an animation that may still play
-      const committed = layout({
+      const committed = style({
         height: height.value,
         progress: progress.value,
       });
       const styles = e.frames.map((frame) =>
-        layout({
+        style({
           height: frame,
           progress: opened.value > 0 ? frame / opened.value : 0,
         }),
@@ -201,5 +201,5 @@ export function useKeyboardLayout<Style extends DefaultStyle>(
     deps,
   );
 
-  return style;
+  return animatedStyle;
 }

@@ -2,7 +2,7 @@ export * from "./bindings";
 export * from "./animated";
 export * from "./context";
 export * from "./hooks";
-export * from "./hooks/useKeyboardLayout";
+export * from "./hooks/useKeyboardStyle";
 export * from "./constants";
 export * from "./module";
 export * from "./types";
