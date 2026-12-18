@@ -29,6 +29,8 @@ public extension KeyboardMovementObserver {
 
   @objc func unmount() {
     isMounted = false
+    // the keyboard can be hidden while we don't listen, and `windowDidResize` must not repeat its last show
+    notification = nil
     // swiftlint:disable:next notification_center_detachment
     NotificationCenter.default.removeObserver(self)
   }
