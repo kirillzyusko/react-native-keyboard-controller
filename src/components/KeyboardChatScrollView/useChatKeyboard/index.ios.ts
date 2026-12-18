@@ -242,6 +242,9 @@ function useChatKeyboard(
           inverted,
           actualTotalPadding,
         );
+        // the scroll view doesn't report an offset that it already has: a cancelled back swipe puts the
+        // content back by itself, so the offset that we request is where the content is from now on
+        scroll.value = contentOffsetY.value;
       },
       onInteractive: () => {
         "worklet";

@@ -9,10 +9,44 @@ extension KeyboardMovementObserver {
   @objc func keyboardWillAppear(_ notification: Notification) {
     guard !UIResponder.isKeyboardPreloading else { return }
 
+    // UIKit announces a keyboard that belongs to nobody while it rearranges the input views of the screens
+    if UIResponder.current == nil, isKeyboardInTransition || isScreenInTransition {
+      return
+    }
+
+    if isAnimatedByItself(notification) {
+      endTransition()
+    }
+
+    // the screen that gets revealed brings its own keyboard, but only if the transition gets finished
+    if isKeyboardInTransition {
+      transitionNotification = notification
+      return
+    }
+
+    guard let transition = keyboardTransition(for: notification) else {
+      return dispatchWillAppear(notification)
+    }
+
+    if transition.kind == .withScreen {
+      // the keyboard arrives together with its screen, so the screen has to be ready before it becomes visible
+      UIView.performWithoutAnimation { dispatchWillAppear(notification.withoutAnimation) }
+    } else {
+      dispatchWillAppear(notification)
+    }
+
+    restoredKeyboard = (tag, keyboardHeight)
+  }
+
+  func dispatchWillAppear(_ notification: Notification) {
     let (duration, frame) = notification.keyboardMetaData()
     if let keyboardFrame = frame {
-      tag = UIResponder.current.reactViewTag
+      let responder = UIResponder.current.reactViewTag
       let keyboardHeight = keyboardFrame.cgRectValue.size.height
+
+      guard !isOutdated(keyboardHeight, of: responder) else { return }
+
+      tag = responder
       self.keyboardHeight = keyboardHeight
       self.notification = notification
 
@@ -20,6 +54,8 @@ extension KeyboardMovementObserver {
         KeyboardEventsIgnorer.shared.shouldIgnoreKeyboardEvents = false
         return
       }
+
+      guard !isKeyboardRestored() else { return }
 
       self.duration = duration
 
@@ -47,7 +83,25 @@ extension KeyboardMovementObserver {
   }
 
   @objc func keyboardWillDisappear(_ notification: Notification) {
-    guard !UIResponder.isKeyboardPreloading else { return }
+    guard !UIResponder.isKeyboardPreloading, !isKeyboardInTransition else { return }
+    restoredKeyboard = nil
+
+    switch beginTransition(hidingKeyboardWith: notification) {
+    case .withScreen:
+      // the keyboard stays where it is on its screen, so there is nothing to change until the screen is gone
+      return
+    case .withGesture where isKeyboardReplaced:
+      // the keyboard of the revealed screen is announced right after this one
+      removeKeyboardWatcher()
+      removeKVObserver()
+      keyboardDidTask?.cancel()
+      pendingStart = nil
+    default:
+      dispatchWillDisappear(notification)
+    }
+  }
+
+  func dispatchWillDisappear(_ notification: Notification) {
     let (duration, _) = notification.keyboardMetaData()
     tag = UIResponder.current.reactViewTag
     self.notification = notification
@@ -64,7 +118,13 @@ extension KeyboardMovementObserver {
     setupKeyboardWatcher()
     removeKVObserver()
     initializeAnimation(fromValue: prevKeyboardPosition, toValue: 0)
-    scheduleDidEvent(height: 0, duration: animation?.duration ?? CGFloat(duration) / 1000)
+
+    if isKeyboardInTransition {
+      // the keyboard is hidden when the transition is finished, not when `duration` elapses
+      keyboardDidTask?.cancel()
+    } else {
+      scheduleDidEvent(height: 0, duration: animation?.duration ?? CGFloat(duration) / 1000)
+    }
   }
 
   @objc func keyboardDidAppear(_ notification: Notification) {
