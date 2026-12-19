@@ -60,8 +60,24 @@ export type SelectionHandler = (e: FocusedInputSelectionChangedEvent) => void;
 // Mock state
 // ---------------------------------------------------------------------------
 export const mockScrollTo = jest.fn();
+// `useAnimatedReaction` callbacks that are run when `mockInput` changes
+export const mockInputReactions: ((
+  current: FocusedInputLayoutChangedEvent | null,
+  previous: FocusedInputLayoutChangedEvent | null,
+) => void)[] = [];
+
+let mockInputValue: FocusedInputLayoutChangedEvent | null = null;
+
 export const mockInput = {
-  value: null,
+  get value() {
+    return mockInputValue;
+  },
+  set value(current) {
+    const previous = mockInputValue;
+
+    mockInputValue = current;
+    mockInputReactions.forEach((react) => react(current, previous));
+  },
 } as SharedValue<FocusedInputLayoutChangedEvent | null>;
 export const mockOffset = { value: 0 } as SharedValue<number>;
 export const mockLayout = {
@@ -93,6 +109,7 @@ export const mockCapturedOnLayout: {
 // ---------------------------------------------------------------------------
 export const reset = () => {
   mockScrollTo.mockClear();
+  mockInputReactions.length = 0;
   mockOffset.value = 0;
   mockLayout.value = { width: 390, height: 812 };
   mockSize.value = { width: 390, height: 2000 };
