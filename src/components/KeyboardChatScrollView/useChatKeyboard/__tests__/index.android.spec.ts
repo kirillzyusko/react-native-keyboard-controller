@@ -125,6 +125,7 @@ describe("`useChatKeyboard` — Android non-inverted + always", () => {
     render({ inverted: false, keyboardLiftBehavior: "always" });
 
     handlers.onStart({ height: KEYBOARD });
+    handlers.onMove({ height: KEYBOARD });
     // user did NOT scroll — offset stays at what scrollTo set (100 + 300 = 400)
     mockOffset.value = 400;
     handlers.onEnd({ height: KEYBOARD });
