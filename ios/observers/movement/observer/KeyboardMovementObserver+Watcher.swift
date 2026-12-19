@@ -68,8 +68,9 @@ extension KeyboardMovementObserver {
       animation.lastValue = keyboardPosition
     }
 
-    // a shown keyboard that gets smaller is above its new height, and `progress` is limited to `1` as in `onEnd`
-    let progress = min(keyboardPosition / CGFloat(keyboardHeight), 1)
+    // a shown keyboard that gets smaller is above its new height, and `progress` is limited to `1` as in `onEnd`.
+    // A keyboard that stops covering the window gets `0`, as in `onStart`
+    let progress = keyboardHeight > 0 ? min(keyboardPosition / CGFloat(keyboardHeight), 1) : 0
 
     onEvent(
       "onKeyboardMove",
