@@ -37,6 +37,8 @@ public class KeyboardMovementObserver: NSObject {
   var keyboardDidTask: DispatchWorkItem?
   /// `onStart` of a keyboard released by a gesture, it's dispatched when UIKit moves the keyboard
   var pendingStart: (() -> Void)?
+  /// position from which the keyboard hides, `nil` when it doesn't hide
+  var hidingFrom: Double?
 
   @objc public init(
     handler: @escaping (NSString, NSNumber, NSNumber, NSNumber, NSNumber) -> Void,
