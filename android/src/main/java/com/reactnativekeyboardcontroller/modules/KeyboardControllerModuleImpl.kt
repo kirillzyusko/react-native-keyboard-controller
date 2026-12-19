@@ -5,6 +5,7 @@ import android.os.Build
 import android.view.Choreographer
 import android.view.View
 import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
 import androidx.core.view.ViewCompat
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
@@ -53,10 +54,17 @@ class KeyboardControllerModuleImpl(
     animated: Boolean,
   ) {
     val activity = mReactContext.currentActivity
-    val view: View? = FocusedInputHolder.get()
 
-    if (view != null) {
-      UiThreadUtil.runOnUiThread {
+    UiThreadUtil.runOnUiThread {
+      // FocusedInputHolder misses a field focused before it was attached to the window (react-native-screens
+      // focuses a header search field as it creates it) and keeps the last input it saw after it lost focus,
+      // so a focused field in the window comes before a held input that isn't focused.
+      val view: View? =
+        FocusedInputHolder.get()?.takeIf { it.isFocused }
+          ?: (activity?.currentFocus as? EditText)
+          ?: FocusedInputHolder.get()
+
+      if (view != null) {
         fun maybeClearFocus() {
           if (!keepFocus) {
             view.clearFocus()
