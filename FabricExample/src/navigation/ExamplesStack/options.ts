@@ -99,4 +99,12 @@ export const options = {
     title: "AI Keyboard",
     headerShown: false,
   },
+  [ScreenNames.CHAT_CONTENT_CHANGES]: {
+    title: "Chat content changes",
+    headerTintColor: "#fff",
+    headerStyle: {
+      backgroundColor: "#3A3A3C",
+    },
+    headerBackButtonDisplayMode: "minimal" as const,
+  },
 };

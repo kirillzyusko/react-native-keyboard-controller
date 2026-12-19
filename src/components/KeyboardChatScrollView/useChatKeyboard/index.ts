@@ -52,6 +52,8 @@ function useChatKeyboard(
   const closing = useSharedValue(false);
   const minimumPaddingFractionOnOpen = useSharedValue(0);
   const actualOpenShift = useSharedValue(0);
+  const lastWritten = useSharedValue<number | null>(null);
+  const previousWritten = useSharedValue<number | null>(null);
   const {
     layout,
     size,
@@ -59,6 +61,48 @@ function useChatKeyboard(
     onLayout,
     onContentSizeChange,
   } = useScrollState(scrollViewRef);
+  const scrollTo = useCallback(
+    (y: number) => {
+      "worklet";
+
+      // eslint-disable-next-line react-compiler/react-compiler
+      previousWritten.value = lastWritten.value;
+      lastWritten.value = y;
+      safeScrollTo(scrollViewRef, 0, y, false);
+    },
+    [scrollViewRef, lastWritten, previousWritten],
+  );
+  // Targets are computed from the position captured when the keyboard
+  // started. If the list moved since our last write for another reason
+  // (content added above it, or removed content clamping the offset), carry
+  // that move over instead of undoing it.
+  // The previous write is accepted too, because its scroll event can arrive
+  // a frame late.
+  const followOutsideMoves = useCallback(() => {
+    "worklet";
+
+    const last = lastWritten.value;
+
+    if (inverted || last === null) {
+      return;
+    }
+
+    const current = scroll.value;
+    const previous = previousWritten.value;
+
+    if (
+      Math.abs(current - last) <= 1 ||
+      (previous !== null && Math.abs(current - previous) <= 1)
+    ) {
+      return;
+    }
+
+    if (offsetBeforeScroll.value !== -1) {
+      offsetBeforeScroll.value += current - last;
+    }
+    lastWritten.value = current;
+    previousWritten.value = null;
+  }, [inverted, scroll, offsetBeforeScroll, lastWritten, previousWritten]);
   const clampScrollIfNeeded = useCallback(
     (effective: number, totalPaddingForMaxScroll?: number) => {
       "worklet";
@@ -73,10 +117,10 @@ function useChatKeyboard(
       );
 
       if (scroll.value > maxScroll) {
-        safeScrollTo(scrollViewRef, 0, maxScroll, false);
+        scrollTo(maxScroll);
       }
     },
-    [scrollViewRef, scroll, layout, size],
+    [scrollTo, scroll, layout, size],
   );
 
   useKeyboardHandler(
@@ -88,12 +132,14 @@ function useChatKeyboard(
           if (!inverted) {
             // The frozen transition doesn't shift the content, so the next
             // one must not undo a shift (same sentinel as "whenAtEnd").
-            // eslint-disable-next-line react-compiler/react-compiler
             offsetBeforeScroll.value = -1;
           }
 
           return;
         }
+
+        lastWritten.value = scroll.value;
+        previousWritten.value = null;
 
         if (e.height > 0) {
           targetKeyboardHeight.value = e.height;
@@ -179,6 +225,7 @@ function useChatKeyboard(
         }
 
         currentHeight.value = e.height;
+        followOutsideMoves();
 
         if (inverted) {
           // Skip post-interactive snap-back (duration === -1)
@@ -226,7 +273,7 @@ function useChatKeyboard(
               return;
             }
 
-            safeScrollTo(scrollViewRef, 0, 0, false);
+            scrollTo(0);
 
             return;
           }
@@ -255,7 +302,7 @@ function useChatKeyboard(
               // When at end, allow scrolling back (snap to end + reduce padding)
               if (wasAtEnd) {
                 padding.value = effective;
-                safeScrollTo(scrollViewRef, 0, 0, false);
+                scrollTo(0);
               } else if (closing.value) {
                 // Not at end: reduce padding to avoid gap
                 padding.value = effective;
@@ -269,7 +316,7 @@ function useChatKeyboard(
           const target =
             offsetBeforeScroll.value + padding.value - scrollEffective;
 
-          safeScrollTo(scrollViewRef, 0, target, false);
+          scrollTo(target);
         } else {
           const effective = getEffectiveHeight(
             e.height,
@@ -324,7 +371,7 @@ function useChatKeyboard(
               0,
             );
 
-            safeScrollTo(scrollViewRef, 0, Math.min(keepAt, maxScroll), false);
+            scrollTo(Math.min(keepAt, maxScroll));
 
             return;
           }
@@ -337,7 +384,7 @@ function useChatKeyboard(
             actualTotalPadding,
           );
 
-          safeScrollTo(scrollViewRef, 0, target, false);
+          scrollTo(target);
 
           // Track actual (clamped) displacement during open for symmetric close
           if (!closing.value) {
@@ -359,6 +406,7 @@ function useChatKeyboard(
         );
 
         padding.value = effective;
+        followOutsideMoves();
 
         // Record actual scroll displacement so close can be symmetric
         if (effective > 0 && offsetBeforeScroll.value !== -1) {
