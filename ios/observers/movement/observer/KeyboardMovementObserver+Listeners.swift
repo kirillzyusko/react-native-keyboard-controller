@@ -42,7 +42,7 @@ extension KeyboardMovementObserver {
     let (duration, frame) = notification.keyboardMetaData()
     if let keyboardFrame = frame {
       let responder = UIResponder.current.reactViewTag
-      let keyboardHeight = keyboardFrame.cgRectValue.size.height
+      let keyboardHeight = keyboardTrackingView.keyboardHeight(for: keyboardFrame.cgRectValue)
 
       guard !isOutdated(keyboardHeight, of: responder) else { return }
 
@@ -78,7 +78,10 @@ extension KeyboardMovementObserver {
 
       setupKeyboardWatcher()
       initializeAnimation(fromValue: prevKeyboardPosition, toValue: self.keyboardHeight)
-      scheduleDidEvent(height: self.keyboardHeight, duration: animation?.duration ?? CGFloat(duration) / 1000)
+      // the keyboard is shown even when it doesn't cover the window
+      scheduleDidEvent(
+        height: keyboardFrame.cgRectValue.height, duration: animation?.duration ?? CGFloat(duration) / 1000
+      )
     }
   }
 
@@ -132,13 +135,12 @@ extension KeyboardMovementObserver {
 
     let (duration, frame) = notification.keyboardMetaData()
     if let keyboardFrame = frame {
-      let keyboardHeight = keyboardFrame.cgRectValue.size.height
+      let keyboardHeight = keyboardTrackingView.keyboardHeight(for: keyboardFrame.cgRectValue)
       tag = UIResponder.current.reactViewTag
       self.keyboardHeight = keyboardHeight
 
       let height = self.keyboardHeight
-      // always limit progress to the maximum possible value
-      let progress = min(height / self.keyboardHeight, 1.0)
+      let progress = height > 0 ? 1.0 : 0.0
 
       onEvent("onKeyboardMoveEnd", height as NSNumber, progress as NSNumber, duration as NSNumber, tag)
       onNotify("KeyboardController::keyboardDidShow", buildEventParams(height, duration, tag))

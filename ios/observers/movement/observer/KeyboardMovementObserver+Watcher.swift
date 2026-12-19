@@ -74,8 +74,9 @@ extension KeyboardMovementObserver {
 
     // `keyboardHeight` changes during a transition if the input loses its accessory view
     let height = transitionKeyboardHeight ?? CGFloat(keyboardHeight)
-    // a shown keyboard that gets smaller is above its new height, and `progress` is limited to `1` as in `onEnd`
-    let progress = min(keyboardPosition / height, 1)
+    // a shown keyboard that gets smaller is above its new height, and `progress` is limited to `1` as in `onEnd`.
+    // A keyboard that stops covering the window gets `0`, as in `onStart`
+    let progress = height > 0 ? min(keyboardPosition / height, 1) : 0
 
     onEvent(
       "onKeyboardMove",
