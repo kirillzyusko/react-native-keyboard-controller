@@ -121,15 +121,19 @@ describe("`useChatKeyboard` — iOS non-inverted + always", () => {
     // the swipe begins: the content goes down together with the keyboard
     handlers.onStart({ height: 0 });
     mockOffset.value = 100;
-    // the swipe is cancelled: UIKit puts the content back to 400 without a scroll event,
+    // the keyboard follows the finger, and the spring of the cancelled swipe brings it back
+    handlers.onMove({ height: KEYBOARD / 2 });
+    handlers.onMove({ height: KEYBOARD });
+    // UIKit puts the content back to 400 without a scroll event,
     // and the keyboard that came back is dispatched without animation
-    handlers.onStart({ height: KEYBOARD });
-    handlers.onEnd({ height: KEYBOARD });
+    handlers.onStart({ height: KEYBOARD, duration: 0 });
+    handlers.onEnd({ height: KEYBOARD, duration: 0 });
 
     expect(result.current.contentOffsetY!.value).toBe(400);
 
     // the next swipe moves the content by the height of the keyboard, not twice as much
     handlers.onStart({ height: 0 });
+    handlers.onMove({ height: KEYBOARD / 2 });
 
     expect(result.current.contentOffsetY!.value).toBe(100);
   });
