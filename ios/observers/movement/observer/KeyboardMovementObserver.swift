@@ -35,7 +35,7 @@ public class KeyboardMovementObserver: NSObject {
   // manual did events
   var notification: Notification?
   var keyboardDidTask: DispatchWorkItem?
-  // interactive transition
+  // interactive back transition
   weak var transitionCoordinator: UIViewControllerTransitionCoordinator?
   var transition: KeyboardTransition?
   var transitionKeyboardHeight: CGFloat?
