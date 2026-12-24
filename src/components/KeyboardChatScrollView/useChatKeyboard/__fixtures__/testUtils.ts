@@ -85,11 +85,16 @@ export function setupBeforeEach() {
 
 type RenderOptions = Omit<
   Parameters<typeof useChatKeyboard>[1],
-  "freeze" | "offset" | "blankSpace" | "extraContentPadding"
+  | "freeze"
+  | "offset"
+  | "blankSpace"
+  | "contentBlankSpace"
+  | "extraContentPadding"
 > & {
   freeze?: boolean | SharedValue<boolean>;
   offset?: number;
   blankSpace?: SharedValue<number>;
+  contentBlankSpace?: SharedValue<number>;
   extraContentPadding?: SharedValue<number>;
 };
 
@@ -121,6 +126,7 @@ export function createRender(modulePath: string) {
         freeze: typeof freeze === "boolean" ? sv(freeze) : freeze,
         offset: options.offset ?? 0,
         blankSpace: options.blankSpace ?? sv(0),
+        contentBlankSpace: options.contentBlankSpace ?? sv(0),
         extraContentPadding: options.extraContentPadding ?? sv(0),
       });
     });

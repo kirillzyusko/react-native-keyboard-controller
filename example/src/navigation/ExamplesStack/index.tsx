@@ -6,6 +6,7 @@ import AILegendListChat from "../../screens/Examples/AILegendListChat";
 import AwareScrollView from "../../screens/Examples/AwareScrollView";
 import AwareScrollViewStickyFooter from "../../screens/Examples/AwareScrollViewStickyFooter";
 import CloseScreen from "../../screens/Examples/Close";
+import ContentBlankSpaceChat from "../../screens/Examples/ContentBlankSpaceChat";
 import EnabledDisabled from "../../screens/Examples/EnabledDisabled";
 import Events from "../../screens/Examples/Events";
 import FocusedInputHandlers from "../../screens/Examples/FocusedInputHandlers";
@@ -66,6 +67,7 @@ export type ExamplesStackParamList = {
   [ScreenNames.CHAT_KIT]: undefined;
   [ScreenNames.CHAT_KIT_PROFILE]: undefined;
   [ScreenNames.AI_LEGEND_LIST_CHAT]: undefined;
+  [ScreenNames.CONTENT_BLANK_SPACE_CHAT]: undefined;
   [ScreenNames.KEYBOARD_EFFECTS]: undefined;
   [ScreenNames.AI_KEYBOARD]: undefined;
 };
@@ -216,6 +218,11 @@ const ExamplesStack = (
       component={AILegendListChat}
       name={ScreenNames.AI_LEGEND_LIST_CHAT}
       options={options[ScreenNames.AI_LEGEND_LIST_CHAT]}
+    />
+    <Stack.Screen
+      component={ContentBlankSpaceChat}
+      name={ScreenNames.CONTENT_BLANK_SPACE_CHAT}
+      options={options[ScreenNames.CONTENT_BLANK_SPACE_CHAT]}
     />
     <Stack.Screen
       component={KeyboardEffectsExample}
