@@ -11,6 +11,8 @@ type UseChatKeyboardOptions = {
   /** Initial JS scroll position, before the native scroll handler is attached. */
   initialContentOffsetY?: number;
   blankSpace: SharedValue<number>;
+  /** Empty space at the end of the content itself (included in the content size). */
+  contentBlankSpace: SharedValue<number>;
   /** Extra content padding shared value — needed on iOS to correctly clamp contentOffset. */
   extraContentPadding: SharedValue<number>;
 };

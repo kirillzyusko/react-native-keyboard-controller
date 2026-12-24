@@ -92,6 +92,9 @@ export const options = {
   [ScreenNames.AI_LEGEND_LIST_CHAT]: {
     title: "AI LegendList Chat",
   },
+  [ScreenNames.CONTENT_BLANK_SPACE_CHAT]: {
+    title: "Content blank space",
+  },
   [ScreenNames.KEYBOARD_EFFECTS]: {
     title: "Keyboard Effects",
   },

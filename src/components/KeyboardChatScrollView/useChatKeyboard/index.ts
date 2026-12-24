@@ -7,10 +7,13 @@ import { safeScrollTo } from "../../utils/safeScrollTo";
 
 import {
   clampedScrollTarget,
+  getContentBlankSpace,
   getEffectiveHeight,
   getMinimumPaddingAbsorbed,
   getScrollEffective,
+  getVisibleContentBlankSpace,
   getVisibleMinimumPaddingFraction,
+  isLiftObsolete,
   isScrollAtEnd,
   shouldShiftContent,
 } from "./helpers";
@@ -42,6 +45,7 @@ function useChatKeyboard(
     freeze,
     offset,
     blankSpace,
+    contentBlankSpace,
     extraContentPadding,
   } = options;
 
@@ -51,6 +55,7 @@ function useChatKeyboard(
   const targetKeyboardHeight = useSharedValue(0);
   const closing = useSharedValue(false);
   const minimumPaddingFractionOnOpen = useSharedValue(0);
+  const contentBlankSpaceAbsorbedOnOpen = useSharedValue(0);
   const actualOpenShift = useSharedValue(0);
   const {
     layout,
@@ -108,10 +113,15 @@ function useChatKeyboard(
           offset,
         );
 
+        const contentBlank = getContentBlankSpace(
+          contentBlankSpace.value,
+          size.value.height,
+          inverted,
+        );
         const atEnd = isScrollAtEnd(
           scroll.value,
           layout.value.height,
-          size.value.height,
+          size.value.height - contentBlank,
           inverted,
         );
 
@@ -124,13 +134,22 @@ function useChatKeyboard(
           blankSpace.value,
           inverted,
         );
-        const minimumPaddingAbsorbed =
+        const contentBlankSpaceAbsorbed = getVisibleContentBlankSpace(
+          scroll.value,
+          layout.value.height,
+          size.value.height,
+          contentBlank,
+          extraContentPadding.value,
+        );
+        const minimumPaddingAbsorbed = Math.max(
           visibleFraction >= 1
             ? getMinimumPaddingAbsorbed(
                 blankSpace.value,
                 extraContentPadding.value,
               )
-            : 0;
+            : 0,
+          contentBlankSpaceAbsorbed,
+        );
         const scrollEffective = getScrollEffective(
           effective,
           minimumPaddingAbsorbed,
@@ -144,6 +163,7 @@ function useChatKeyboard(
         } else if (e.height > 0) {
           // Android: keyboard opening — set padding + capture scroll position
           minimumPaddingFractionOnOpen.value = visibleFraction >= 1 ? 1 : 0;
+          contentBlankSpaceAbsorbedOnOpen.value = contentBlankSpaceAbsorbed;
           padding.value = effective;
           offsetBeforeScroll.value = scroll.value;
 
@@ -151,7 +171,7 @@ function useChatKeyboard(
             // Sentinel: don't scroll in onMove (non-inverted only)
             offsetBeforeScroll.value = -1;
           } else if (!inverted && scrollEffective === 0) {
-            // blankSpace fully absorbs the keyboard — prevent scroll
+            // the blank space fully absorbs the keyboard — prevent scroll
             offsetBeforeScroll.value = -1;
           } else if (inverted && scrollEffective === 0) {
             // blankSpace fully absorbs the keyboard — guard for inverted
@@ -163,7 +183,9 @@ function useChatKeyboard(
             offsetBeforeScroll.value = scroll.value;
           } else {
             // Preserve "whenAtEnd" sentinel: if open didn't shift, close shouldn't either
-            if (offsetBeforeScroll.value !== -1) {
+            if (isLiftObsolete(contentBlankSpaceAbsorbed, padding.value)) {
+              offsetBeforeScroll.value = -1;
+            } else if (offsetBeforeScroll.value !== -1) {
               // Use the actual displacement recorded at end of open animation
               // (not the theoretical value) so close is symmetric with open
               offsetBeforeScroll.value = scroll.value - actualOpenShift.value;
@@ -277,11 +299,13 @@ function useChatKeyboard(
             offset,
           );
 
-          const minimumPaddingAbsorbed =
+          const minimumPaddingAbsorbed = Math.max(
             getMinimumPaddingAbsorbed(
               blankSpace.value,
               extraContentPadding.value,
-            ) * minimumPaddingFractionOnOpen.value;
+            ) * minimumPaddingFractionOnOpen.value,
+            contentBlankSpaceAbsorbedOnOpen.value,
+          );
           const scrollEffective = getScrollEffective(
             effective,
             minimumPaddingAbsorbed,
@@ -370,7 +394,7 @@ function useChatKeyboard(
         }
       },
     },
-    [inverted, keyboardLiftBehavior, offset],
+    [inverted, keyboardLiftBehavior, offset, contentBlankSpace],
   );
 
   return {

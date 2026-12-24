@@ -3,7 +3,7 @@ import { runOnJS } from "react-native-reanimated";
 
 import { useAnimatedReaction, useDerivedValue } from "../../reanimated";
 
-import { isScrollAtEnd } from "./useChatKeyboard/helpers";
+import { getContentBlankSpace, isScrollAtEnd } from "./useChatKeyboard/helpers";
 
 import type { SharedValue } from "react-native-reanimated";
 
@@ -13,6 +13,7 @@ type Options = {
   scroll: SharedValue<number>;
   layout: SharedValue<{ width: number; height: number }>;
   size: SharedValue<{ width: number; height: number }>;
+  contentBlankSpace: SharedValue<number>;
   inverted: boolean;
   onEndVisible?: EndVisibleCallback;
 };
@@ -25,6 +26,7 @@ export const useEndVisible = ({
   scroll,
   layout,
   size,
+  contentBlankSpace,
   inverted,
   onEndVisible,
 }: Options) => {
@@ -41,7 +43,12 @@ export const useEndVisible = ({
     return isScrollAtEnd(
       scroll.value,
       layout.value.height,
-      size.value.height,
+      size.value.height -
+        getContentBlankSpace(
+          contentBlankSpace.value,
+          size.value.height,
+          inverted,
+        ),
       inverted,
     );
   });
