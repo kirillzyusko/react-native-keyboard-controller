@@ -50,6 +50,7 @@ const getBackSwipeOptions = () =>
 export const chatsOptions: NativeStackNavigationOptions = {
   ...header,
   title: "Chats",
+  headerBackVisible: false,
 };
 
 export const chatOptions = (): NativeStackNavigationOptions => ({
