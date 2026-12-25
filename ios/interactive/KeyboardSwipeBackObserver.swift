@@ -48,6 +48,13 @@ final class KeyboardSwipeBackObserver {
     }
   }
 
+  /// Stops to observe the gestures (i. e. when the library gets disabled).
+  func stop() {
+    observations = []
+    pendingRecognizer = nil
+    dismissedInput = nil
+  }
+
   private func dismissKeyboard(
     of input: UIView, by recognizer: UIGestureRecognizer, in navigationController: UINavigationController
   ) {
