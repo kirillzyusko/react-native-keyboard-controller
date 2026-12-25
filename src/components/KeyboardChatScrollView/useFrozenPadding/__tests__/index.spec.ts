@@ -63,26 +63,59 @@ function flushAnimatedReactions() {
 }
 
 /**
- * Render `useFrozenPadding` with a fresh padding shared value.
+ * Render `useFrozenPadding` with fresh shared values.
  *
  * @param options - Hook inputs owned by the test.
  * @param options.freeze - The `freeze` shared value driven by the test.
  * @param options.offset - The distance between the bottom of the screen and the `ScrollView`.
- * @returns The padding shared value owned by the caller.
- * @example const { padding } = render({ freeze: sv(false) });
+ * @param options.inverted - Whether the list is inverted.
+ * @param options.scroll - Optional current scroll offset shared value.
+ * @param options.contentOffsetY - Optional iOS content offset shared value (`null` omits it to simulate Android).
+ * @param options.blankSpace - Optional minimum inset floor shared value.
+ * @param options.extraContentPadding - Optional extra content padding shared value.
+ * @param options.layout - Optional viewport dimensions shared value.
+ * @param options.size - Optional content dimensions shared value.
+ * @returns The padding and contentOffsetY shared values owned by the caller.
+ * @example const { padding, contentOffsetY } = render({ freeze: sv(false) });
  */
-function render(options: { freeze: SharedValue<boolean>; offset?: number }) {
+function render(options: {
+  freeze: SharedValue<boolean>;
+  offset?: number;
+  inverted?: boolean;
+  scroll?: SharedValue<number>;
+  contentOffsetY?: SharedValue<number> | null;
+  blankSpace?: SharedValue<number>;
+  extraContentPadding?: SharedValue<number>;
+  layout?: SharedValue<{ width: number; height: number }>;
+  size?: SharedValue<{ width: number; height: number }>;
+}) {
   const padding = sv(0);
+  const contentOffsetY =
+    options.contentOffsetY === null
+      ? undefined
+      : options.contentOffsetY ?? sv(0);
+  const scroll = options.scroll ?? sv(0);
+  const layout = options.layout ?? sv({ width: 390, height: 800 });
+  const size = options.size ?? sv({ width: 390, height: 2000 });
+  const blankSpace = options.blankSpace ?? sv(0);
+  const extraContentPadding = options.extraContentPadding ?? sv(0);
 
   renderHook(() =>
     useFrozenPadding({
       freeze: options.freeze,
       offset: options.offset ?? 0,
       padding,
+      contentOffsetY,
+      scroll,
+      layout,
+      size,
+      blankSpace,
+      extraContentPadding,
+      inverted: options.inverted ?? false,
     }),
   );
 
-  return { padding };
+  return { padding, contentOffsetY, scroll };
 }
 
 beforeEach(() => {
@@ -157,5 +190,139 @@ describe("`useFrozenPadding`", () => {
     flushAnimatedReactions();
 
     expect(padding.value).toBe(KEYBOARD);
+  });
+
+  it("should reconcile contentOffsetY to 0 on inverted list when keyboard closes while frozen", () => {
+    const freeze = sv(false);
+    const scroll = sv(-KEYBOARD);
+    const contentOffsetY = sv(-KEYBOARD);
+    const { padding } = render({
+      freeze,
+      inverted: true,
+      scroll,
+      contentOffsetY,
+    });
+
+    handlers.onStart({ height: KEYBOARD });
+    handlers.onEnd({ height: KEYBOARD });
+    padding.value = KEYBOARD;
+
+    freeze.value = true;
+    flushAnimatedReactions();
+    handlers.onStart({ height: 0 });
+    handlers.onEnd({ height: 0 });
+
+    freeze.value = false;
+    flushAnimatedReactions();
+
+    expect(padding.value).toBe(0);
+    expect(contentOffsetY.value).toBe(0);
+  });
+
+  it("should clamp contentOffsetY to maxScroll on non-inverted list when keyboard closes while frozen", () => {
+    const freeze = sv(false);
+    // Natural maxScroll = 2000 - 800 = 1200; with keyboard = 1500
+    const scroll = sv(1500);
+    const contentOffsetY = sv(1500);
+    const { padding } = render({
+      freeze,
+      inverted: false,
+      scroll,
+      contentOffsetY,
+    });
+
+    handlers.onStart({ height: KEYBOARD });
+    handlers.onEnd({ height: KEYBOARD });
+    padding.value = KEYBOARD;
+
+    freeze.value = true;
+    flushAnimatedReactions();
+    handlers.onStart({ height: 0 });
+    handlers.onEnd({ height: 0 });
+
+    freeze.value = false;
+    flushAnimatedReactions();
+
+    expect(padding.value).toBe(0);
+    expect(contentOffsetY.value).toBe(1200);
+  });
+
+  it("should account for extraContentPadding and blankSpace when clamping contentOffsetY on thaw", () => {
+    const freeze = sv(false);
+    const scroll = sv(-350);
+    const contentOffsetY = sv(-350);
+    const extraContentPadding = sv(50);
+    const blankSpace = sv(80);
+    const { padding } = render({
+      freeze,
+      inverted: true,
+      scroll,
+      contentOffsetY,
+      extraContentPadding,
+      blankSpace,
+    });
+
+    handlers.onStart({ height: KEYBOARD });
+    handlers.onEnd({ height: KEYBOARD });
+    padding.value = KEYBOARD;
+
+    freeze.value = true;
+    flushAnimatedReactions();
+    handlers.onStart({ height: 0 });
+    handlers.onEnd({ height: 0 });
+
+    freeze.value = false;
+    flushAnimatedReactions();
+
+    // actualTotalPadding = max(blankSpace=80, 0 + extraContentPadding=50) = 80
+    expect(padding.value).toBe(0);
+    expect(contentOffsetY.value).toBe(-80);
+  });
+
+  it("should not overwrite contentOffsetY when keyboard did not change while frozen", () => {
+    const freeze = sv(false);
+    const scroll = sv(500);
+    const contentOffsetY = sv(-KEYBOARD);
+    const { padding } = render({
+      freeze,
+      inverted: true,
+      scroll,
+      contentOffsetY,
+    });
+
+    handlers.onStart({ height: KEYBOARD });
+    handlers.onEnd({ height: KEYBOARD });
+    padding.value = KEYBOARD;
+
+    freeze.value = true;
+    flushAnimatedReactions();
+    freeze.value = false;
+    flushAnimatedReactions();
+
+    expect(padding.value).toBe(KEYBOARD);
+    expect(contentOffsetY.value).toBe(-KEYBOARD);
+  });
+
+  it("should handle undefined contentOffsetY (Android)", () => {
+    const freeze = sv(false);
+    const { padding, contentOffsetY } = render({
+      freeze,
+      contentOffsetY: null,
+    });
+
+    handlers.onStart({ height: KEYBOARD });
+    handlers.onEnd({ height: KEYBOARD });
+    padding.value = KEYBOARD;
+
+    freeze.value = true;
+    flushAnimatedReactions();
+    handlers.onStart({ height: 0 });
+    handlers.onEnd({ height: 0 });
+
+    freeze.value = false;
+    flushAnimatedReactions();
+
+    expect(padding.value).toBe(0);
+    expect(contentOffsetY).toBeUndefined();
   });
 });
