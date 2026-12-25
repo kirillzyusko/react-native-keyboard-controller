@@ -20,6 +20,8 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 const AVATAR_SIZE = 48;
 
+const Separator = () => <View style={styles.separator} />;
+
 function KeyboardChatScrollViewChats() {
   const navigation =
     useNavigation<NativeStackNavigationProp<ExamplesStackParamList>>();
@@ -37,6 +39,7 @@ function KeyboardChatScrollViewChats() {
   return (
     <FlatList
       data={chats}
+      ItemSeparatorComponent={Separator}
       keyExtractor={(chat) => chat.id}
       renderItem={({ item }) => (
         <TouchableOpacity
@@ -72,6 +75,12 @@ const styles = StyleSheet.create({
     gap: MARGIN,
     paddingHorizontal: MARGIN,
     paddingVertical: MARGIN / 2,
+  },
+  // starts under the text, not under the avatar
+  separator: {
+    height: StyleSheet.hairlineWidth,
+    marginLeft: MARGIN + AVATAR_SIZE + MARGIN,
+    backgroundColor: "#FFFFFF33",
   },
   content: {
     flex: 1,
