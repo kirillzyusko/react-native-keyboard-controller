@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://www.googletagmanager.com">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-4JH9YK1X2Q"></script>
 <script>function gtag(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],gtag("js",new Date),gtag("config","G-4JH9YK1X2Q",{anonymize_ip:!0})</script><link rel="stylesheet" href="/react-native-keyboard-controller/pr-preview/pr-1870/assets/css/styles.6c949dff.css">
-<script src="/react-native-keyboard-controller/pr-preview/pr-1870/assets/js/runtime~main.cf13ff4b.js" defer="defer"></script>
+<script src="/react-native-keyboard-controller/pr-preview/pr-1870/assets/js/runtime~main.d695dfe6.js" defer="defer"></script>
 <script src="/react-native-keyboard-controller/pr-preview/pr-1870/assets/js/main.e86eb24f.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
@@ -57,7 +57,8 @@
 <li><code>style</code> is called for each of these positions on the UI thread, before the first frame of the transition.</li>
 <li>The styles become keyframes of a Core Animation animation that has the timing of the keyboard, and the render server plays them.</li>
 </ol>
-<p>If a transition is interrupted (for example, the keyboard gets closed while it is being opened), the path is calculated again. While the keyboard is dragged interactively it follows a finger and there is nothing to calculate in advance, so <code>style</code> is called on every frame.</p>
+<p>If a transition is interrupted (for example, the keyboard gets closed while it is being opened), the path is calculated again.</p>
+<p>While a finger moves the keyboard (an interactive dismissal or a swipe back gesture that takes the keyboard with it), there is nothing to calculate in advance, so <code>style</code> is called on every frame. When the finger is lifted during a swipe back, the keyboard goes on by itself, and Core Animation plays the rest of its path.</p>
 <p>Core Animation plays these props:</p>
 <ul>
 <li><code>transform</code> and <code>opacity</code>;</li>
