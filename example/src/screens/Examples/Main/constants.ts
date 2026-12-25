@@ -162,7 +162,7 @@ export const examples: Example[] = [
   {
     title: "Chat Kit",
     testID: "chat_kit",
-    info: ScreenNames.CHAT_KIT,
+    info: ScreenNames.CHATS_LIST,
     icons: "🛠 💬",
   },
   {
