@@ -6,10 +6,18 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
     <title>Keyboard Controller Example</title>
     <style>
+      /* `100vh` is taller than the screen of a phone while the browser shows its toolbars */
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+      }
       #app-root {
         display: flex;
-        flex: 1 1 100%;
-        height: 100vh;
+        height: 100%;
       }
     </style>
   </head>
