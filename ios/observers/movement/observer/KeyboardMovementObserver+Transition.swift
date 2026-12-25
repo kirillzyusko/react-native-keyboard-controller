@@ -170,15 +170,6 @@ extension KeyboardMovementObserver {
     return isRestored
   }
 
-  /// When the accessory view has just been attached, UIKit can announce the keyboard of the same input once
-  /// again with the frame that it had before: when a swipe begins, or when the keyboard has arrived with its
-  /// screen. The height of such a frame is the height that is known already, but it doesn't include the view.
-  func isOutdated(_ height: CGFloat, of responder: NSNumber) -> Bool {
-    guard isScreenInTransition || restoredKeyboard != nil else { return false }
-
-    return KeyboardAreaExtender.shared.offset > 0 && responder == tag && height == keyboardHeight
-  }
-
   // MARK: - Keyboard that follows the gesture
 
   /// `true` if the keyboard is moved by the transition, i. e. it follows the finger. When the revealed screen

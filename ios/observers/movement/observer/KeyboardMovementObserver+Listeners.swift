@@ -43,12 +43,8 @@ extension KeyboardMovementObserver {
   func dispatchWillAppear(_ notification: Notification) {
     let (duration, frame) = notification.keyboardMetaData()
     if let keyboardFrame = frame {
-      let responder = UIResponder.current.reactViewTag
+      tag = UIResponder.current.reactViewTag
       let keyboardHeight = keyboardTrackingView.keyboardHeight(for: keyboardFrame.cgRectValue)
-
-      guard !isOutdated(keyboardHeight, of: responder) else { return }
-
-      tag = responder
       self.keyboardHeight = keyboardHeight
       self.notification = notification
 
