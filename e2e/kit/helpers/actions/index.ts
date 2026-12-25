@@ -120,6 +120,14 @@ export const switchToEmojiKeyboard = async () => {
   }
 };
 
+export const switchToTextKeyboard = async () => {
+  if (device.getPlatform() === "android") {
+    await device.getUiDevice().click(88, 1704); // Gboard's ABC key
+  } else {
+    await switchToEmojiKeyboard();
+  }
+};
+
 export const scrollDownUntilElementIsVisible = async (
   scrollViewId: string,
   elementId: string,
