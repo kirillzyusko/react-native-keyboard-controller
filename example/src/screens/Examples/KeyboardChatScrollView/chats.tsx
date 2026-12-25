@@ -49,9 +49,12 @@ function KeyboardChatScrollViewChats() {
         >
           <Avatar name={item.name} size={AVATAR_SIZE} />
           <View style={styles.content}>
-            <Text numberOfLines={1} style={styles.name}>
-              {item.name.trim() || "Unknown"}
-            </Text>
+            <View style={styles.title}>
+              <Text numberOfLines={1} style={styles.name}>
+                {item.name.trim() || "Unknown"}
+              </Text>
+              <Text style={styles.time}>{item.time}</Text>
+            </View>
             <Text numberOfLines={1} style={styles.message}>
               {item.lastMessage}
             </Text>
@@ -86,10 +89,19 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 4,
   },
+  title: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: MARGIN / 2,
+  },
   name: {
+    flex: 1,
     color: "#FFFFFF",
     fontSize: 17,
     fontWeight: "600",
+  },
+  time: {
+    color: "#BCBCBC",
   },
   message: {
     color: "#BCBCBC",
