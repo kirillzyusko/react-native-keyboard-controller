@@ -151,7 +151,6 @@ extension KeyboardMovementObserver {
       // an instant transition may have no frames, so the final position has to be stored here
       prevKeyboardPosition = height
       animation = nil
-      syncPathView(to: height)
 
       NotificationCenter.default.post(
         name: .keyboardDidAppear, object: notification, userInfo: nil
@@ -170,7 +169,6 @@ extension KeyboardMovementObserver {
     removeKeyboardWatcher()
     prevKeyboardPosition = 0
     animation = nil
-    syncPathView(to: 0)
   }
 
   @objc func scheduleDidEvent(height: CGFloat, duration: CGFloat) {

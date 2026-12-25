@@ -45,7 +45,7 @@ extension KeyboardMovementObserver {
     window?.addSubview(pathView)
   }
 
-  /// Tells the path view where the keyboard is while nothing animates it: it is dragged, or it has stopped.
+  /// Tells the path view where the keyboard is while a finger drags it.
   func syncPathView(to height: CGFloat) {
     UIView.performWithoutAnimation {
       pathView.center = CGPoint(x: 0, y: height)
