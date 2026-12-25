@@ -247,7 +247,7 @@ extension KeyboardMovementObserver {
   var transitionKeyboardView: UIView? {
     guard transition == .withGesture else { return nil }
 
-    return UIWindow.keyboardWindow.flatMap(KeyboardView.find(in:))
+    return UIWindow.keyboardView
   }
 
   /// The position of the keyboard as it's drawn at the moment.

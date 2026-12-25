@@ -162,9 +162,7 @@ public final class KeyboardTrackingView: UIView {
   /// A keyboard that only changes its height (i. e. loses its suggestion bar) stays on this edge
   private var isKeyboardUnderGesture: Bool {
     // if the keyboard can't be found, we don't know: keep the events as they were
-    guard let keyboardView = UIWindow.keyboardWindow.flatMap(KeyboardView.find(in:)),
-          let window = keyboardView.window
-    else { return true }
+    guard let keyboardView = UIWindow.keyboardView, let window = keyboardView.window else { return true }
 
     return round(keyboardView.frame.maxY) > round(window.bounds.height)
   }
