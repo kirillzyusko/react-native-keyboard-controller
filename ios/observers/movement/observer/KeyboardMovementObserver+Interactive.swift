@@ -15,7 +15,7 @@ extension KeyboardMovementObserver {
       self.keyboardDidMoveInteractively(changeValue: changeValue)
     }
     // on iOS 26 we track the guide, but UIKit animates the keyboard itself when a gesture releases it
-    if let keyboardView = keyboardTrackingView.keyboardView, keyboardView !== view {
+    if KeyboardControllerConfiguration.usesKeyboardLayoutGuideTracking, let keyboardView = UIWindow.keyboardView {
       keyboardViewObserver = keyboardView.observe(\.center) { [weak self] _, _ in self?.pendingStart?() }
     }
   }
@@ -31,7 +31,7 @@ extension KeyboardMovementObserver {
     let view = keyboardTrackingView.view
 
     if keyboardViewObserver != nil, view?.layer.animationKeys() == nil,
-       let keyboardView = keyboardTrackingView.keyboardView, keyboardView.layer.animationKeys() != nil
+       let keyboardView = UIWindow.keyboardView, keyboardView.layer.animationKeys() != nil
     {
       return keyboardView
     }

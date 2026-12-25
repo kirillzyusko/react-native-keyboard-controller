@@ -12,13 +12,8 @@ import UIKit
  * and uses `keyboardLayoutGuide` for configured iOS 26+ behavior.
  */
 public final class KeyboardTrackingView: UIView {
-  /// The keyboard itself. iOS 26 keeps it in its own window
-  var keyboardView: UIView? {
-    if KeyboardControllerConfiguration.usesKeyboardLayoutGuideTracking {
-      return UIWindow.keyboardWindow.flatMap(KeyboardView.find(in:))
-    }
-
-    return KeyboardViewLocator.shared.resolve()
+  private var keyboardView: UIView? {
+    KeyboardViewLocator.shared.resolve()
   }
 
   /// Frame of the keyboard in the coordinate space of the screen
@@ -175,7 +170,7 @@ public final class KeyboardTrackingView: UIView {
   /// `true` when the keyboard itself is below its final position. On iOS 26 a gesture that releases
   /// the keyboard moves the guide there at once, and the keyboard returns later
   var isKeyboardViewLowered: Bool {
-    guard let keyboardView = keyboardView, let window = keyboardView.window,
+    guard let keyboardView = UIWindow.keyboardView, let window = keyboardView.window,
           abs(keyboardView.bounds.height - keyboardHeight) < 1
     else { return false }
 
