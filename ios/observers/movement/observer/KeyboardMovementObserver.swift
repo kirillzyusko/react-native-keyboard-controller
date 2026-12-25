@@ -23,10 +23,11 @@ public class KeyboardMovementObserver: NSObject {
   var interactiveKeyboardObserver: NSKeyValueObservation?
   var isMounted = false
   // state variables
-  private var _keyboardHeight: CGFloat = 0.0
+  private(set) var keyboardHeightWithOffset: CGFloat = 0.0
   var keyboardHeight: CGFloat {
-    get { _keyboardHeight - KeyboardAreaExtender.shared.offset }
-    set { _keyboardHeight = newValue }
+    // the invisible `inputAccessoryView` of `KeyboardGestureArea` can be the only part of the keyboard in the window
+    get { max(keyboardHeightWithOffset - KeyboardAreaExtender.shared.offset, 0) }
+    set { keyboardHeightWithOffset = newValue }
   }
 
   var duration = 0
@@ -34,6 +35,9 @@ public class KeyboardMovementObserver: NSObject {
   // manual did events
   var notification: Notification?
   var keyboardDidTask: DispatchWorkItem?
+  // interactive back transition
+  var transition: KeyboardTransition?
+  var restoredKeyboard: (tag: NSNumber, height: CGFloat)?
   /// `onStart` of a keyboard released by a gesture, it's dispatched when UIKit moves the keyboard
   var pendingStart: (() -> Void)?
 
