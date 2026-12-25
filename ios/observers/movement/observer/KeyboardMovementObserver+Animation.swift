@@ -7,8 +7,11 @@
 
 extension KeyboardMovementObserver {
   func initializeAnimation(fromValue: Double, toValue: Double) {
+    // the view that we track doesn't move with a transition, but the keyboard itself does
+    let layer = transitionKeyboardView?.layer ?? animatedView?.layer.presentation()
+
     for key in ["position", "opacity"] {
-      if let keyboardAnimation = animatedView?.layer.presentation()?.animation(forKey: key) {
+      if let keyboardAnimation = layer?.animation(forKey: key) {
         if let springAnimation = keyboardAnimation as? CASpringAnimation {
           animation = SpringAnimation(animation: springAnimation, fromValue: fromValue, toValue: toValue)
         } else if let basicAnimation = keyboardAnimation as? CABasicAnimation {

@@ -78,6 +78,10 @@ public class FocusedInputObserver: NSObject {
     }
 
     isMounted = true
+    // an input that has kept the focus doesn't announce itself again
+    if let responder = currentResponder {
+      KeyboardSwipeBackObserver.shared.observe(responder)
+    }
 
     NotificationCenter.default.addObserver(
       self,
@@ -113,6 +117,7 @@ public class FocusedInputObserver: NSObject {
 
   @objc public func unmount() {
     isMounted = false
+    KeyboardSwipeBackObserver.shared.stop()
     // swiftlint:disable:next notification_center_detachment
     NotificationCenter.default.removeObserver(self)
   }
@@ -163,6 +168,7 @@ public class FocusedInputObserver: NSObject {
     syncUpLayout()
 
     FocusedInputHolder.shared.set(currentResponder as? TextInput)
+    KeyboardSwipeBackObserver.shared.observe(responder)
 
     let groupAncestor = ViewHierarchyNavigator.findGroupAncestor(currentResponder)
     let allInputFields = ViewHierarchyNavigator.getAllInputFields(root: groupAncestor)
