@@ -14,6 +14,7 @@
   NSNumber *_height;
   NSNumber *_duration;
   NSNumber *_target;
+  NSArray<NSNumber *> *_frames;
   uint16_t _coalescingKey;
 }
 
@@ -27,6 +28,23 @@
                         duration:(NSNumber *)duration
                           target:(NSNumber *)target
 {
+  return [self initWithReactTag:reactTag
+                          event:event
+                         height:height
+                       progress:progress
+                       duration:duration
+                         target:target
+                         frames:nil];
+}
+
+- (instancetype)initWithReactTag:(NSNumber *)reactTag
+                           event:(NSString *)event
+                          height:(NSNumber *)height
+                        progress:(NSNumber *)progress
+                        duration:(NSNumber *)duration
+                          target:(NSNumber *)target
+                          frames:(NSArray<NSNumber *> *)frames
+{
   RCTAssertParam(reactTag);
 
   if ((self = [super init])) {
@@ -36,6 +54,7 @@
     _height = height;
     _duration = duration;
     _target = target;
+    _frames = frames;
     _coalescingKey = 0;
   }
   return self;
@@ -50,12 +69,16 @@ RCT_NOT_IMPLEMENTED(-(instancetype)init)
 
 - (NSDictionary *)body
 {
-  NSDictionary *body = @{
+  NSMutableDictionary *body = [@{
     @"progress" : _progress,
     @"height" : _height,
     @"duration" : _duration,
     @"target" : _target,
-  };
+  } mutableCopy];
+
+  if (_frames != nil) {
+    body[@"frames"] = _frames;
+  }
 
   return body;
 }

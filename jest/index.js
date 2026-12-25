@@ -71,6 +71,9 @@ const mock = {
   useKeyboardState: jest
     .fn()
     .mockImplementation((selector) => (selector ? selector(state) : state)),
+  useKeyboardStyle: jest
+    .fn()
+    .mockImplementation((style) => style({ height: 0, progress: 0 })),
   /// input
   useReanimatedFocusedInput: jest.fn().mockReturnValue(focusedInput),
   useFocusedInputHandler: jest.fn(),

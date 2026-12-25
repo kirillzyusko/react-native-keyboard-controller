@@ -18,4 +18,14 @@
                         duration:(NSNumber *)duration
                           target:(NSNumber *)target;
 
+/// `frames`: where the keyboard is going to be during the transition, see
+/// `KeyboardMovementObserver.frames`.
+- (instancetype)initWithReactTag:(NSNumber *)reactTag
+                           event:(NSString *)event
+                          height:(NSNumber *)height
+                        progress:(NSNumber *)progress
+                        duration:(NSNumber *)duration
+                          target:(NSNumber *)target
+                          frames:(NSArray<NSNumber *> *)frames;
+
 @end

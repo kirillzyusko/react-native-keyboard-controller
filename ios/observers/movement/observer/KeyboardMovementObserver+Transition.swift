@@ -246,6 +246,7 @@ extension KeyboardMovementObserver {
     animation = nil
     initializeAnimation(fromValue: prevKeyboardPosition, toValue: isCancelled ? transition?.keyboardHeight ?? 0 : 0)
     setupKeyboardWatcher()
+    reportPath()
   }
 
   /// The keyboard that a custom transition moves. The view that we track (`keyboardLayoutGuide` on iOS 26+)
