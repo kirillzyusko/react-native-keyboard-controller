@@ -16,6 +16,7 @@ import KeyboardAnimation from "../../screens/Examples/KeyboardAnimation";
 import KeyboardAvoidingViewExample from "../../screens/Examples/KeyboardAvoidingView";
 import KeyboardAvoidingViewAutomaticExample from "../../screens/Examples/KeyboardAvoidingViewAutomatic";
 import KeyboardChatScrollViewPlayground from "../../screens/Examples/KeyboardChatScrollView";
+import KeyboardChatScrollViewChats from "../../screens/Examples/KeyboardChatScrollView/chats";
 import KeyboardChatScrollViewProfile from "../../screens/Examples/KeyboardChatScrollView/profile";
 import KeyboardEffectsExample from "../../screens/Examples/KeyboardEffects";
 import KeyboardExtender from "../../screens/Examples/KeyboardExtender";
@@ -63,6 +64,7 @@ export type ExamplesStackParamList = {
   [ScreenNames.LIQUID_KEYBOARD]: undefined;
   [ScreenNames.KEYBOARD_SHARED_TRANSITIONS]: undefined;
   [ScreenNames.KEYBOARD_EXTENDER]: undefined;
+  [ScreenNames.CHATS_LIST]: undefined;
   [ScreenNames.CHAT_KIT]: undefined;
   [ScreenNames.CHAT_KIT_PROFILE]: undefined;
   [ScreenNames.AI_LEGEND_LIST_CHAT]: undefined;
@@ -201,6 +203,11 @@ const ExamplesStack = (
       component={KeyboardExtender}
       name={ScreenNames.KEYBOARD_EXTENDER}
       options={options[ScreenNames.KEYBOARD_EXTENDER]}
+    />
+    <Stack.Screen
+      component={KeyboardChatScrollViewChats}
+      name={ScreenNames.CHATS_LIST}
+      options={options[ScreenNames.CHATS_LIST]}
     />
     <Stack.Screen
       component={KeyboardChatScrollViewPlayground}
