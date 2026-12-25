@@ -6,8 +6,6 @@ type AvatarProps = {
   size: number;
 };
 
-// `K` (the default "Ksu" chat) has to stay `#64D2FF`, because its avatar is
-// visible on e2e screenshots.
 const COLORS = [
   "#FF9F0A",
   "#30D158",
