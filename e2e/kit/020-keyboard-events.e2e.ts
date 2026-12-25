@@ -26,7 +26,7 @@ const emulator = parseDeviceName(device.name);
 const legacyAndroid = emulator === "e2e_emulator_28";
 const input = "keyboard_animation_text_input";
 // A focus change can be followed by a separate IME resize.
-const retarget = /^onStart( onMove)? onEnd( onStart onMove onEnd)?$/;
+const focusChange = /^onStart( onMove)? onEnd( onStart onMove onEnd)?$/;
 
 async function rotate() {
   // Gboard can open a fullscreen editor in landscape. Let it settle in
@@ -161,7 +161,7 @@ describe("Keyboard events", () => {
       // #1804: the next focus change must not reuse the landscape height.
       const switched = await eventsAfter("TextInput#2");
 
-      expect(switched.sequence).toMatch(retarget);
+      expect(switched.sequence).toMatch(focusChange);
       expect(switched.motion[0].height).toBe(opened.height);
       expect(switched.end.target).not.toBe(opened.target);
     },
@@ -189,19 +189,19 @@ describe("Keyboard events", () => {
     expect(restored.end.target).toBe(password.target);
   });
 
-  it("retargets the keyboard when switching input types and keeps it still while typing", async () => {
+  it("updates the target when switching input types and keeps the keyboard still while typing", async () => {
     await openExample("aware_scroll_view");
     const text = await focus("TextInput#1");
     const numeric = await eventsAfter("TextInput#0");
 
-    expect(numeric.sequence).toMatch(retarget);
+    expect(numeric.sequence).toMatch(focusChange);
     expect(numeric.end.target).not.toBe(text.target);
     expect(numeric.motion[0].focus).toBe(numeric.inputs[0].target);
     expect(numeric.motion[0].target).toBe(numeric.inputs[0].target);
 
     const restored = await eventsAfter("TextInput#1");
 
-    expect(restored.sequence).toMatch(retarget);
+    expect(restored.sequence).toMatch(focusChange);
     expect(restored.end.target).toBe(text.target);
     expect(restored.end.height).toBe(text.height);
 
