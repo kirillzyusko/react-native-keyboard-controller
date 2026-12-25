@@ -245,3 +245,22 @@ export const onEndCode = (
 </div>
 
 <div className="mobile">{onEndCode}</div>
+
+### Order of events
+
+Which handlers are called depends on what moves the keyboard. In the table below **Gesture** is the time while a finger is on the screen, and **Animation** is the time when the keyboard moves by itself:
+
+|                                                                                                                  | Start     | Gesture         | Animation           | End     |
+| ---------------------------------------------------------------------------------------------------------------- | --------- | --------------- | ------------------- | ------- |
+| The keyboard appears or disappears                                                                               | `onStart` | -               | `onMove`            | `onEnd` |
+| Interactive dismissal on iOS                                                                                     | -         | `onInteractive` | `onStart`, `onMove` | `onEnd` |
+| Interactive dismissal on Android                                                                                 | `onStart` | `onInteractive` | `onMove`            | `onEnd` |
+| [Interactive back swipe](../../../../guides/interactive-back-swipe.mdx#follow) on iOS <Since version="1.26.0" /> | `onStart` | `onMove`        | `onMove`            | `onEnd` |
+| Predictive back gesture on Android                                                                               | `onStart` | `onMove`        | `onMove`            | `onEnd` |
+
+`onInteractive` and `onMove` both report the position of the keyboard on every frame. The difference is in who moves the keyboard:
+
+- `onInteractive` - a finger moves the keyboard itself. There is no animation behind this movement, and nobody knows where the keyboard stops until the finger is lifted;
+- `onMove` - the system animates the keyboard to the destination from `onStart`. A gesture can drive this animation too: in an interactive back swipe on iOS and in a predictive back gesture on Android the system starts to hide the keyboard as soon as the gesture begins and ties the progress of the animation to the finger. It looks like an interactive dismissal, but it's a regular animation, so you get `onMove`.
+
+`onStart` tells where the keyboard is going, and the keyboard doesn't always get there: a back swipe can be cancelled, and an animation can be interrupted by another one. If you need the final state, read it from `onEnd`.
