@@ -89,8 +89,9 @@ extension KeyboardMovementObserver {
 
     switch beginTransition(hidingKeyboardWith: notification) {
     case .withScreen:
-      // the keyboard stays where it is on its screen, so there is nothing to change until the screen is gone
-      return
+      // the keyboard stays where it is on its screen, so there is nothing to change (and to watch) until the
+      // screen is gone
+      removeKeyboardWatcher()
     case .withGesture where isKeyboardReplaced:
       // the keyboard of the revealed screen is announced right after this one
       removeKeyboardWatcher()
