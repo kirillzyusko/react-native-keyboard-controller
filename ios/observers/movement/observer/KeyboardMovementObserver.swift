@@ -36,11 +36,7 @@ public class KeyboardMovementObserver: NSObject {
   var notification: Notification?
   var keyboardDidTask: DispatchWorkItem?
   // interactive back transition
-  weak var transitionCoordinator: UIViewControllerTransitionCoordinator?
   var transition: KeyboardTransition?
-  var transitionKeyboardHeight: CGFloat?
-  weak var transitionGesture: UIGestureRecognizer?
-  var transitionNotification: Notification?
   var restoredKeyboard: (tag: NSNumber, height: CGFloat)?
   /// `onStart` of a keyboard released by a gesture, it's dispatched when UIKit moves the keyboard
   var pendingStart: (() -> Void)?

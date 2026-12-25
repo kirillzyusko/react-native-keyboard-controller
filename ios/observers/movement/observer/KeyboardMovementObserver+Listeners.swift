@@ -22,7 +22,7 @@ extension KeyboardMovementObserver {
 
     // the screen that gets revealed brings its own keyboard, but only if the transition gets finished
     if isKeyboardInTransition {
-      transitionNotification = notification
+      transition?.notification = notification
       return
     }
 

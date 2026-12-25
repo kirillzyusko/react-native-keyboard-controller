@@ -5,12 +5,25 @@
 //  Created by Kiryl Ziusko on 18/11/2026.
 //
 
-/// The way an interactive transition (i. e. "swipe back" gesture) moves the keyboard.
-enum KeyboardTransition {
-  /// System transition: the keyboard moves horizontally, together with its screen.
-  case withScreen
-  /// Custom transition: the keyboard moves vertically as the transition progresses.
-  case withGesture
+/// An interactive transition (i. e. "swipe back" gesture) that moves the keyboard.
+struct KeyboardTransition {
+  /// The way the transition moves the keyboard.
+  enum Kind {
+    /// System transition: the keyboard moves horizontally, together with its screen.
+    case withScreen
+    /// Custom transition: the keyboard moves vertically as the transition progresses.
+    case withGesture
+  }
+
+  let kind: Kind
+  /// UIKit releases the coordinator when the transition is over.
+  weak var coordinator: UIViewControllerTransitionCoordinator?
+  /// The height that the keyboard had when the transition began.
+  let keyboardHeight: CGFloat
+  /// The gesture that moves the keyboard of a custom transition while the finger is on the screen.
+  weak var gesture: UIGestureRecognizer?
+  /// The keyboard that UIKit has announced during the transition (i. e. the one of the revealed screen).
+  var notification: Notification?
 }
 
 /// When a screen with an opened keyboard is swiped back, UIKit moves the keyboard as a part of the
@@ -21,7 +34,7 @@ extension KeyboardMovementObserver {
 
   /// All notifications that are posted during the transition describe the transition, not the keyboard.
   var isKeyboardInTransition: Bool {
-    return transitionCoordinator != nil
+    return transition?.coordinator != nil
   }
 
   /// `true` if the screen of the focused input is being moved by a gesture. UIKit rearranges the keyboard
@@ -33,7 +46,7 @@ extension KeyboardMovementObserver {
   /// Returns an interactive transition that moves the keyboard at the moment (if any).
   func keyboardTransition(
     for notification: Notification
-  ) -> (kind: KeyboardTransition, coordinator: UIViewControllerTransitionCoordinator)? {
+  ) -> (kind: KeyboardTransition.Kind, coordinator: UIViewControllerTransitionCoordinator)? {
     let (duration, _) = notification.keyboardMetaData()
 
     guard
@@ -58,8 +71,8 @@ extension KeyboardMovementObserver {
   /// Starts tracking of an interactive transition that hides the keyboard.
   ///
   /// - Returns: `nil` if the keyboard is hidden in a regular way.
-  func beginTransition(hidingKeyboardWith notification: Notification) -> KeyboardTransition? {
-    guard let (transition, coordinator) = keyboardTransition(for: notification) else { return nil }
+  func beginTransition(hidingKeyboardWith notification: Notification) -> KeyboardTransition.Kind? {
+    guard let (kind, coordinator) = keyboardTransition(for: notification) else { return nil }
     let shown = self.notification
     let offset = KeyboardAreaExtender.shared.offset
     // if the keyboard comes back, it has no accessory view when the input was resigned by the transition
@@ -67,23 +80,21 @@ extension KeyboardMovementObserver {
 
     let isTracked = coordinator.animate(alongsideTransition: nil) { [weak self] context in
       guard let self = self, self.isKeyboardInTransition else { return }
-      let announced = self.transitionNotification
+      let announced = self.transition?.notification
       self.endTransition()
 
       UIView.performWithoutAnimation {
         if context.isCancelled {
-          self.cancelTransition(transition, hiddenBy: notification, shownBy: announced ?? returned())
+          self.cancelTransition(kind, hiddenBy: notification, shownBy: announced ?? returned())
         } else {
-          self.finishTransition(transition, hiddenBy: notification, shownBy: announced)
+          self.finishTransition(kind, hiddenBy: notification, shownBy: announced)
         }
       }
     }
 
     guard isTracked else { return nil }
 
-    transitionCoordinator = coordinator
-    self.transition = transition
-    transitionKeyboardHeight = keyboardHeight
+    transition = KeyboardTransition(kind: kind, coordinator: coordinator, keyboardHeight: keyboardHeight)
 
     if isKeyboardFollowingGesture {
       followGesture(of: coordinator)
@@ -92,17 +103,17 @@ extension KeyboardMovementObserver {
       }
     }
 
-    return transition
+    return kind
   }
 
   /// The screen is gone together with its keyboard, but the revealed screen can bring its own one.
   private func finishTransition(
-    _ transition: KeyboardTransition, hiddenBy hidden: Notification, shownBy arrived: Notification?
+    _ kind: KeyboardTransition.Kind, hiddenBy hidden: Notification, shownBy arrived: Notification?
   ) {
     if let arrived = arrived {
       dispatchWillAppear(arrived.withoutAnimation)
       restoredKeyboard = (tag, keyboardHeight)
-    } else if transition == .withScreen {
+    } else if kind == .withScreen {
       keyboardWillDisappear(hidden.withoutAnimation)
     } else {
       keyboardDidDisappear(hidden)
@@ -111,15 +122,15 @@ extension KeyboardMovementObserver {
 
   /// The screen is back, and so is its keyboard if the input has the focus.
   private func cancelTransition(
-    _ transition: KeyboardTransition, hiddenBy hidden: Notification, shownBy returned: Notification?
+    _ kind: KeyboardTransition.Kind, hiddenBy hidden: Notification, shownBy returned: Notification?
   ) {
     guard UIResponder.current is TextInput else {
-      return finishTransition(transition, hiddenBy: hidden, shownBy: nil)
+      return finishTransition(kind, hiddenBy: hidden, shownBy: nil)
     }
 
     // the keyboard that traveled with its screen is where it was, and nobody was told that it had moved.
     // The keyboard that went down has to be dispatched again
-    if transition == .withGesture, let returned = returned, returned.name == UIResponder.keyboardWillShowNotification {
+    if kind == .withGesture, let returned = returned, returned.name == UIResponder.keyboardWillShowNotification {
       dispatchWillAppear(returned.withoutAnimation)
     }
 
@@ -127,12 +138,8 @@ extension KeyboardMovementObserver {
   }
 
   func endTransition() {
-    transitionGesture?.removeTarget(self, action: nil)
-    transitionGesture = nil
-    transitionCoordinator = nil
+    transition?.gesture?.removeTarget(self, action: nil)
     transition = nil
-    transitionNotification = nil
-    transitionKeyboardHeight = nil
     animation = nil
   }
 
@@ -142,7 +149,7 @@ extension KeyboardMovementObserver {
   /// a regular animation when the screen has arrived, so the notification has to be handled when it's posted
   /// (inside the animation of the keyboard), and not when the transition is finished.
   func isAnimatedByItself(_ notification: Notification) -> Bool {
-    return transition == .withGesture && notification.keyboardMetaData().0 > 0
+    return transition?.kind == .withGesture && notification.keyboardMetaData().0 > 0
   }
 
   /// A transition puts a keyboard on the screen when the revealed screen brings its own one, or when the
@@ -195,15 +202,15 @@ extension KeyboardMovementObserver {
   /// the next one: when the keyboard has been moved, but before this frame is drawn.
   private func followGesture(of coordinator: UIViewControllerTransitionCoordinator) {
     let recognizers = coordinator.viewController(forKey: .to)?.navigationController?.customSwipeBackGestureRecognizers
-    transitionGesture = recognizers?.first { $0.state == .began || $0.state == .changed }
-    transitionGesture?.addTarget(self, action: #selector(keyboardDidMoveWithGesture))
+    transition?.gesture = recognizers?.first { $0.state == .began || $0.state == .changed }
+    transition?.gesture?.addTarget(self, action: #selector(keyboardDidMoveWithGesture))
   }
 
   @objc private func keyboardDidMoveWithGesture(_ recognizer: UIGestureRecognizer) {
     guard
       recognizer.state == .changed,
       let keyboard = transitionKeyboardView,
-      let height = transitionKeyboardHeight,
+      let height = transition?.keyboardHeight,
       // the transition pauses its animations and sets their time to the progress of the gesture
       let animation = keyboard.layer.animation(forKey: "position") as? CABasicAnimation,
       animation.speed == 0,
@@ -231,21 +238,21 @@ extension KeyboardMovementObserver {
   private func releaseKeyboard(isCancelled: Bool) {
     guard isKeyboardInTransition else { return }
 
-    transitionGesture?.removeTarget(self, action: nil)
-    transitionGesture = nil
+    transition?.gesture?.removeTarget(self, action: nil)
+    transition?.gesture = nil
     // the spring starts where the keyboard is drawn (the value from the gesture can differ in the last digits)
     if let position = transitionKeyboardPosition {
       prevKeyboardPosition = position
     }
     animation = nil
-    initializeAnimation(fromValue: prevKeyboardPosition, toValue: isCancelled ? transitionKeyboardHeight ?? 0 : 0)
+    initializeAnimation(fromValue: prevKeyboardPosition, toValue: isCancelled ? transition?.keyboardHeight ?? 0 : 0)
     setupKeyboardWatcher()
   }
 
   /// The keyboard that a custom transition moves. The view that we track (`keyboardLayoutGuide` on iOS 26+)
   /// stays where it is until the transition is finished, but the transition animates the keyboard itself.
   var transitionKeyboardView: UIView? {
-    guard transition == .withGesture else { return nil }
+    guard transition?.kind == .withGesture else { return nil }
 
     return UIWindow.keyboardView
   }
@@ -261,7 +268,7 @@ extension KeyboardMovementObserver {
   /// contains an input accessory view as well, and the transition takes the accessory view away from the input,
   /// so its height is the difference with the height that the keyboard had when the transition began.
   private func visiblePosition(of keyboard: UIView, movedBy offset: CGFloat) -> CGFloat {
-    guard let window = keyboard.window, let height = transitionKeyboardHeight else { return 0 }
+    guard let window = keyboard.window, let height = transition?.keyboardHeight else { return 0 }
 
     let top = keyboard.convert(keyboard.bounds, to: window).minY + offset
     let accessory = max(keyboard.bounds.height - height, 0)
