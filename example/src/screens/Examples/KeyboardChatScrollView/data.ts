@@ -37,7 +37,7 @@ export const chats: Chat[] = [
   { id: "maria", name: "Maria", lastMessage: "The new build works great 🎉" },
   { id: "tom", name: "Tom", lastMessage: "Can you review my pull request?" },
   { id: "olivia", name: "Olivia", lastMessage: "Happy birthday! 🎂" },
-  { id: "daniel", name: "Daniel", lastMessage: "Let's grab a coffee later" },
-  { id: "emma", name: "Emma", lastMessage: "I'll send you the photos tonight" },
-  { id: "lucas", name: "Lucas", lastMessage: "Did you see the game?" },
+  { id: "nina", name: "Nina", lastMessage: "Let's grab a coffee later" },
+  { id: "rob", name: "Rob", lastMessage: "I'll send you the photos tonight" },
+  { id: "hugo", name: "Hugo", lastMessage: "Did you see the game?" },
 ];
