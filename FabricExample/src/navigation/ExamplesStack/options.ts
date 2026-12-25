@@ -1,6 +1,7 @@
 import { ScreenNames } from "../../constants/screenNames";
 import {
   chatOptions,
+  chatsOptions,
   profileOptions,
 } from "../../screens/Examples/KeyboardChatScrollView/options";
 
@@ -87,6 +88,7 @@ export const options = {
     title: "Keyboard Extender",
     headerShown: false,
   },
+  [ScreenNames.CHAT_KIT_CHATS]: chatsOptions,
   [ScreenNames.CHAT_KIT]: chatOptions,
   [ScreenNames.CHAT_KIT_PROFILE]: profileOptions,
   [ScreenNames.AI_LEGEND_LIST_CHAT]: {

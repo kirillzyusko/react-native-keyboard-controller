@@ -47,6 +47,11 @@ export const backSwipeOptions: Record<
 const getBackSwipeOptions = () =>
   backSwipeOptions[useChatConfigStore.getState().backSwipeMode];
 
+export const chatsOptions: NativeStackNavigationOptions = {
+  ...header,
+  title: "Chats",
+};
+
 export const chatOptions = (): NativeStackNavigationOptions => ({
   ...header,
   title: "Chat Kit",

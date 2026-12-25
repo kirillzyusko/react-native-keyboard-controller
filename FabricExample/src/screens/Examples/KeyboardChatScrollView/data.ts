@@ -23,3 +23,21 @@ export const messages = [
   { text: "Wow! That's awesome!" },
   { text: "Yes! Totally agree!", sender: true },
 ];
+
+export type Chat = {
+  id: string;
+  name: string;
+  lastMessage: string;
+};
+
+// every chat opens the same conversation (`messages`)
+export const chats: Chat[] = [
+  { id: "ksu", name: "Ksu", lastMessage: "Yes! Totally agree!" },
+  { id: "alex", name: "Alex", lastMessage: "See you tomorrow at the office" },
+  { id: "maria", name: "Maria", lastMessage: "The new build works great 🎉" },
+  { id: "tom", name: "Tom", lastMessage: "Can you review my pull request?" },
+  { id: "olivia", name: "Olivia", lastMessage: "Happy birthday! 🎂" },
+  { id: "daniel", name: "Daniel", lastMessage: "Let's grab a coffee later" },
+  { id: "emma", name: "Emma", lastMessage: "I'll send you the photos tonight" },
+  { id: "lucas", name: "Lucas", lastMessage: "Did you see the game?" },
+];
