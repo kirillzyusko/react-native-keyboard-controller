@@ -118,7 +118,9 @@ Only `useKeyboardHandler` gives your code a value on every frame. This is what y
 2. `style` is called for each of these positions on the UI thread, before the first frame of the transition.
 3. The styles become keyframes of a Core Animation animation that has the timing of the keyboard, and the render server plays them.
 
-If a transition is interrupted (for example, the keyboard gets closed while it is being opened), the path is calculated again. While the keyboard is dragged interactively it follows a finger and there is nothing to calculate in advance, so `style` is called on every frame.
+If a transition is interrupted (for example, the keyboard gets closed while it is being opened), the path is calculated again.
+
+While a finger moves the keyboard (an interactive dismissal or a swipe back gesture that takes the keyboard with it), there is nothing to calculate in advance, so `style` is called on every frame. When the finger is lifted during a swipe back, the keyboard goes on by itself, and Core Animation plays the rest of its path.
 
 Core Animation plays these props:
 
