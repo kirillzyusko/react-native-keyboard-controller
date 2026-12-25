@@ -5,7 +5,7 @@
 //  Created by Kiryl Ziusko on 18/11/2026.
 //
 
-/// An interactive transition (i. e. "swipe back" gesture) that moves the keyboard.
+/// A transition between screens (i. e. "swipe back" gesture or `push`) that moves the keyboard.
 struct KeyboardTransition {
   /// The way the transition moves the keyboard.
   enum Kind {
@@ -43,7 +43,7 @@ extension KeyboardMovementObserver {
     return FocusedInputHolder.shared.get()?.viewController?.transitionCoordinator?.isInteractive == true
   }
 
-  /// Returns an interactive transition that moves the keyboard at the moment (if any).
+  /// Returns a transition that moves the keyboard at the moment (if any).
   func keyboardTransition(
     for notification: Notification
   ) -> (kind: KeyboardTransition.Kind, coordinator: UIViewControllerTransitionCoordinator)? {
@@ -51,12 +51,20 @@ extension KeyboardMovementObserver {
 
     guard
       let input = FocusedInputHolder.shared.get(),
-      let coordinator = input.viewController?.transitionCoordinator,
-      coordinator.isInteractive
+      let coordinator = input.viewController?.transitionCoordinator
     else { return nil }
 
     // the keyboard is animated by the transition (and not dismissed by someone during the transition)
     let isAnimated = abs(coordinator.transitionDuration * 1000 - Double(duration)) < 1
+
+    guard coordinator.isInteractive else {
+      // without a gesture (i. e. `push`) a system transition takes the keyboard away together with its screen
+      // (and brings it back in the same way), and a custom one hides it with a regular animation
+      let isAttachedToScreen = UIWindow.keyboardView.map { $0.layer.animation(forKey: "position") == nil } ?? false
+
+      return isAnimated && isAttachedToScreen ? (.withScreen, coordinator) : nil
+    }
+
     // a keyboard with an input accessory view is moved by the transition too, but it's announced without
     // animation (and the input keeps the focus, so UIKit can bring the keyboard back)
     let isMoved = duration == 0 && input.isFirstResponder
