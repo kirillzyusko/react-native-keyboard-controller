@@ -66,9 +66,17 @@ extension KeyboardMovementObserver {
   /// is from its end and lets that distance fade out. A new transition stacks one more animation on those that
   /// still run, so the path of an interrupted transition is the sum of all of them.
   func trackPath(to target: CGFloat) {
-    pathGeneration += 1
     pathView.center = CGPoint(x: 0, y: target)
+    reportPath()
+  }
 
+  /// Reports the path that the path view has now. A transition between screens moves the keyboard without
+  /// notifications: when the finger is lifted, UIKit replaces the animations of everything that was changed
+  /// when the transition began, the path view included, and puts the path view where the keyboard is going to stop.
+  func reportPath() {
+    pathGeneration += 1
+
+    let target = pathView.center.y
     let generation = pathGeneration
     let report = { [weak self] in
       guard let self = self, self.pathGeneration == generation else { return }
