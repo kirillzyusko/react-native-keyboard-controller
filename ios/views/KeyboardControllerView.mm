@@ -315,6 +315,7 @@ using namespace facebook::react;
   NSDictionary *data = @{@"width" : @(screenSize.width), @"height" : @(screenSize.height)};
 
   [KeyboardController.shared sendEvent:@"KeyboardController::windowDidResize" body:data];
+  [keyboardObserver windowDidResize];
 }
 
 - (void)updateProps:(Props::Shared const &)props oldProps:(Props::Shared const &)oldProps

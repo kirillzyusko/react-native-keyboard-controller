@@ -138,6 +138,7 @@ class KeyboardControllerView: UIView {
     data["width"] = screenSize.width
     data["height"] = screenSize.height
     onNotify(event: "KeyboardController::windowDidResize", data: data)
+    keyboardObserver?.windowDidResize()
   }
 
   func onLayoutChanged(event: NSObject) {

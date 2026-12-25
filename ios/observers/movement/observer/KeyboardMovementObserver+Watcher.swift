@@ -31,6 +31,10 @@ extension KeyboardMovementObserver {
 
     let (visibleKeyboardHeight, keyboardFrameY) = keyboardTrackingView.view.frameTransitionInWindow
     var keyboardPosition = visibleKeyboardHeight - KeyboardAreaExtender.shared.offset
+    // the view that we track doesn't move with a transition, but the keyboard itself does
+    if let position = transitionKeyboardPosition {
+      keyboardPosition = position
+    }
 
     if keyboardPosition == prevKeyboardPosition || keyboardFrameY == 0 {
       return
@@ -68,10 +72,16 @@ extension KeyboardMovementObserver {
       animation.lastValue = keyboardPosition
     }
 
+    // `keyboardHeight` changes during a transition if the input loses its accessory view
+    let height = transition?.keyboardHeight ?? CGFloat(keyboardHeight)
+    // a shown keyboard that gets smaller is above its new height, and `progress` is limited to `1` as in `onEnd`.
+    // A keyboard that stops covering the window gets `0`, as in `onStart`
+    let progress = height > 0 ? min(keyboardPosition / height, 1) : 0
+
     onEvent(
       "onKeyboardMove",
       keyboardPosition as NSNumber,
-      keyboardPosition / CGFloat(keyboardHeight) as NSNumber,
+      progress as NSNumber,
       duration as NSNumber,
       tag
     )

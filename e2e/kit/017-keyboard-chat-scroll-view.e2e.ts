@@ -18,6 +18,7 @@ describe("`KeyboardChatScrollView` specs", () => {
   it("should navigate to `KeyboardChatScrollView` example", async () => {
     await scrollDownUntilElementIsVisible("main_scroll_view", "chat_kit");
     await waitAndTap("chat_kit");
+    await waitAndTap("chats.ksu");
     await waitForElementById("chat.input");
   });
 

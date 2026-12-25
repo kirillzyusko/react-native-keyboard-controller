@@ -34,7 +34,7 @@ extension KeyboardMovementObserver {
   }
 
   private func keyboardDidMoveInteractively(changeValue: CGPoint) {
-    if UIResponder.isKeyboardPreloading {
+    if UIResponder.isKeyboardPreloading || isKeyboardInTransition || isScreenInTransition {
       return
     }
     // UIKit moves a released keyboard, i. e. we are in its animation block
@@ -61,8 +61,15 @@ extension KeyboardMovementObserver {
       return
     }
 
+    if position == prevKeyboardPosition {
+      // the keyboard is already there (i. e. a cancelled transition has put it back)
+      return
+    }
+
     prevKeyboardPosition = position
     syncPathView(to: position)
+    // the keyboard is not where a transition has left it anymore
+    restoredKeyboard = nil
 
     keyboardDidTask?.cancel()
 
