@@ -83,7 +83,7 @@ extension KeyboardMovementObserver {
       )
     }
 
-    if pathSteps().count > 1 {
+    if pathSteps().count > 1, !isKeyboardFollowingGesture {
       // The animations that already run go on until the transaction of this run loop turn is committed, and
       // only then the new one starts. Nobody knows now how long that takes, and the keyboard moves up to
       // 3 pt per millisecond, so the path is read right after the commit, when every animation has its begin time.
@@ -137,6 +137,9 @@ extension KeyboardMovementObserver {
   private func samplePath(to target: CGFloat) {
     frames = []
     framesDuration = 0
+
+    // while the finger moves the keyboard, a transition holds its animations: they don't tell the time
+    guard !isKeyboardFollowingGesture else { return }
 
     let steps = pathSteps()
     // The transition starts when its own animation does: the last one. If that one is not committed
