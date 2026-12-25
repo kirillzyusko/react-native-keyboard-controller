@@ -12,7 +12,7 @@ extension KeyboardMovementObserver {
     // UIKit announces a keyboard that belongs to nobody while it rearranges the input views of the screens.
     // A screen revealed by a swipe gets its keyboard back the same way (before its input gets the focus), and
     // if the focus doesn't change the height of this keyboard (a number pad), there is no other announcement
-    if UIResponder.current == nil, isKeyboardInTransition {
+    if isKeyboardInTransition, UIResponder.current == nil {
       return
     }
 
