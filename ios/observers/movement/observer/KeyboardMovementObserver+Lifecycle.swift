@@ -29,6 +29,10 @@ public extension KeyboardMovementObserver {
 
   @objc func unmount() {
     isMounted = false
+    endTransition()
+    // the display link follows a keyboard released by a swipe until the transition is over (it's ended above)
+    removeKeyboardWatcher()
+    restoredKeyboard = nil
     // the keyboard can be hidden while we don't listen, and `windowDidResize` must not repeat its last show
     notification = nil
     // swiftlint:disable:next notification_center_detachment

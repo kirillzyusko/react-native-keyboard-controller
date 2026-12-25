@@ -53,3 +53,10 @@ public extension UIWindow {
     return sharedKeyboardWindowObserver.getTopWindow()
   }
 }
+
+extension UIWindow {
+  /// The keyboard itself, i. e. its view in `keyboardWindow` (see `KeyboardView.find(in:)`)
+  static var keyboardView: UIView? {
+    return keyboardWindow.flatMap(KeyboardView.find(in:))
+  }
+}
