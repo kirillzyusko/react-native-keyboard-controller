@@ -74,7 +74,7 @@ extension KeyboardMovementObserver {
     return (coordinator.isSystemPop ? .withScreen : .withGesture, coordinator)
   }
 
-  // MARK: - Beginning and end
+  // MARK: - Transition management
 
   /// Starts tracking of an interactive transition that hides the keyboard.
   ///
