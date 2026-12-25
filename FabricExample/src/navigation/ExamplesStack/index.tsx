@@ -64,7 +64,7 @@ export type ExamplesStackParamList = {
   [ScreenNames.LIQUID_KEYBOARD]: undefined;
   [ScreenNames.KEYBOARD_SHARED_TRANSITIONS]: undefined;
   [ScreenNames.KEYBOARD_EXTENDER]: undefined;
-  [ScreenNames.CHAT_KIT_CHATS]: undefined;
+  [ScreenNames.CHATS_LIST]: undefined;
   [ScreenNames.CHAT_KIT]: undefined;
   [ScreenNames.CHAT_KIT_PROFILE]: undefined;
   [ScreenNames.AI_LEGEND_LIST_CHAT]: undefined;
@@ -206,8 +206,8 @@ const ExamplesStack = (
     />
     <Stack.Screen
       component={KeyboardChatScrollViewChats}
-      name={ScreenNames.CHAT_KIT_CHATS}
-      options={options[ScreenNames.CHAT_KIT_CHATS]}
+      name={ScreenNames.CHATS_LIST}
+      options={options[ScreenNames.CHATS_LIST]}
     />
     <Stack.Screen
       component={KeyboardChatScrollViewPlayground}
