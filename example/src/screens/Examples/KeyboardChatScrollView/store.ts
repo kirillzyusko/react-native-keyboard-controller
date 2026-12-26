@@ -1,7 +1,8 @@
 import { create } from "zustand";
 
-import { messages as initialMessages } from "./data";
+import { chats as initialChats, messages as initialMessages } from "./data";
 
+import type { Chat } from "./data";
 import type { MessageProps } from "../../../components/Message/types";
 import type { KeyboardChatScrollViewProps } from "react-native-keyboard-controller";
 
@@ -36,6 +37,9 @@ interface ChatConfigStore {
   resetMessages: () => void;
   keyboardLiftBehavior: KeyboardChatScrollViewProps["keyboardLiftBehavior"];
   nextLiftBehavior: () => void;
+  chats: Chat[];
+  selectedChatId: string;
+  selectChat: (chat: Chat) => void;
   contactName: string;
   setContactName: (contactName: string) => void;
   backSwipeMode: BackSwipeMode;
@@ -90,8 +94,19 @@ export const useChatConfigStore = create<ChatConfigStore>((set, get) => ({
         liftModes[idx === liftModes.length - 1 ? 0 : idx + 1],
     });
   },
-  contactName: "Ksu",
-  setContactName: (contactName) => set({ contactName }),
+  chats: initialChats,
+  selectedChatId: initialChats[0].id,
+  selectChat: ({ id, name }) => set({ selectedChatId: id, contactName: name }),
+  contactName: initialChats[0].name,
+  setContactName: (contactName) =>
+    set((state) => ({
+      contactName,
+      chats: state.chats.map((chat) =>
+        chat.id === state.selectedChatId
+          ? { ...chat, name: contactName }
+          : chat,
+      ),
+    })),
   backSwipeMode: "slide",
   nextBackSwipeMode: () => {
     const idx = backSwipeModes.indexOf(get().backSwipeMode);

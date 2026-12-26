@@ -430,6 +430,12 @@ SWIFT_CLASS_NAMED("KeyboardMovementObserver")
 @end
 
 @interface KeyboardMovementObserver (SWIFT_EXTENSION(react_native_keyboard_controller))
+/// UIKit posts no keyboard notification when the window gets resized, though the keyboard covers
+/// another part of it then. We report it as a keyboard that has instantly changed its height
+- (void)windowDidResize;
+@end
+
+@interface KeyboardMovementObserver (SWIFT_EXTENSION(react_native_keyboard_controller))
 - (void)mount;
 - (void)unmount;
 @end
