@@ -3,7 +3,9 @@ import { expect as expectElement } from "detox";
 
 import { scrollDownUntilElementIsVisible, tap, waitAndTap } from "./actions";
 
-export const animated = "onStart onMove onEnd";
+export const animated = ["onStart", "onMove", "onEnd"];
+export const showNotifications = ["keyboardWillShow", "keyboardDidShow"];
+export const hideNotifications = ["keyboardWillHide", "keyboardDidHide"];
 export const keyboardShown = ["onEnd", "keyboardDidShow"];
 
 function parseRow(line: string) {
@@ -128,8 +130,8 @@ async function readAndReset() {
     inputs,
     boundaries,
     focuses,
-    notifications: notifications.map(({ name }) => name).join(" "),
-    sequence: motion.map(({ name }) => name).join(" "),
+    notifications: notifications.map(({ name }) => name),
+    sequence: motion.map(({ name }) => name),
     end: motion[motion.length - 1],
   };
 }
@@ -142,9 +144,7 @@ export async function openExample(id: string) {
 
   const log = await takeEvents(["onSync"]);
 
-  expect(log.rows.map(({ name }) => name)).toEqual(["onSync"]);
-  expect(log.end.height).toBe(0);
-  expect(log.end.peak).toBe(0);
+  expect(log.rows).toMatchObject([{ name: "onSync", height: 0, peak: 0 }]);
 }
 
 export async function eventsAfter(id: string) {
@@ -153,7 +153,7 @@ export async function eventsAfter(id: string) {
   return takeEvents();
 }
 
-export async function focus(id: string, expected = /^onStart onMove onEnd$/) {
+export async function focus(id: string, expected = [animated]) {
   await waitAndTap(id);
   // A cold IME can take seconds to start after focusDidSet on Android.
   const log = await takeEvents(keyboardShown);
@@ -162,19 +162,22 @@ export async function focus(id: string, expected = /^onStart onMove onEnd$/) {
   // Gboard can first show its previous layout, then sync the new height.
   if (
     device.getPlatform() === "android" &&
-    log.sequence === `${animated} ${animated}`
+    motion.length === 2 * animated.length
   ) {
+    expect(log.sequence).toEqual([...animated, ...animated]);
     expect(motion[2].height).toBeGreaterThan(0);
     expect(motion[2].height).not.toBe(end.height);
     expect(motion[4].height).toBe(end.height);
-    expect(log.notifications).toBe(
-      "keyboardWillShow keyboardDidShow keyboardWillShow keyboardDidShow",
-    );
+    expect(log.notifications).toEqual([
+      ...showNotifications,
+      ...showNotifications,
+    ]);
   } else {
-    expect(log.sequence).toMatch(expected);
-    expect(log.notifications).toMatch(
-      /^keyboardWillShow( keyboardWillShow)? keyboardDidShow$/,
-    );
+    expect(expected).toContainEqual(log.sequence);
+    expect([
+      showNotifications,
+      ["keyboardWillShow", ...showNotifications],
+    ]).toContainEqual(log.notifications);
   }
 
   expect(log.focuses).toHaveLength(1);
@@ -193,10 +196,12 @@ export async function focus(id: string, expected = /^onStart onMove onEnd$/) {
 }
 
 export async function expectHidden() {
-  const { sequence, notifications, end } = await takeEvents();
+  const { motion, notifications } = await takeEvents();
 
-  expect(sequence).toBe(animated);
-  expect(notifications).toBe("keyboardWillHide keyboardDidHide");
-  expect(end.height).toBe(0);
-  expect(end.peak).toBe(0);
+  expect(motion).toMatchObject([
+    { name: "onStart" },
+    { name: "onMove" },
+    { name: "onEnd", height: 0, peak: 0 },
+  ]);
+  expect(notifications).toEqual(hideNotifications);
 }

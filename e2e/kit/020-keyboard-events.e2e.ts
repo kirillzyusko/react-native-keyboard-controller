@@ -13,9 +13,11 @@ import {
   eventsAfter,
   expectHidden,
   focus,
+  hideNotifications,
   keyboardShown,
   openExample,
   rotate,
+  showNotifications,
   takeEvents,
 } from "./helpers/events";
 import { iosVersion, test } from "./helpers/test";
@@ -26,9 +28,43 @@ const emulator = parseDeviceName(device.name);
 const legacyAndroid = emulator === "e2e_emulator_28";
 const android17 = emulator === "e2e_emulator_37.0";
 const input = "keyboard_animation_text_input";
-const withAccessory = /^onStart( onStart)? onMove onEnd$/;
+const instant = ["onStart", "onEnd"];
+const withAccessory = [animated, ["onStart", ...animated]];
+const resize = [instant, ["onStart", ...instant], ...withAccessory];
 // A focus change can be followed by a separate IME resize.
-const focusChange = /^onStart( onMove)? onEnd( onStart onMove onEnd)?$/;
+const focusChange = [
+  instant,
+  animated,
+  [...instant, ...animated],
+  [...animated, ...animated],
+];
+
+function transitions(sequence: string[]) {
+  const groups: string[][] = [];
+  let start = 0;
+
+  for (const [index, name] of sequence.entries()) {
+    if (name === "onEnd") {
+      groups.push(sequence.slice(start, index + 1));
+      start = index + 1;
+    }
+  }
+  // An unfinished transition or a stray frame must fail too.
+  expect(sequence.slice(start)).toEqual([]);
+
+  return groups;
+}
+
+function expectWindowChanges(sequence: string[]) {
+  const [first, ...updates] = transitions(sequence);
+
+  expect([instant, animated]).toContainEqual(first);
+  expect(updates.length).toBeGreaterThan(0);
+
+  for (const update of updates) {
+    expect([instant, animated, ["onStart", ...instant]]).toContainEqual(update);
+  }
+}
 
 async function swipeBack(mode: "follow" | "slide") {
   await openExample("chat_kit");
@@ -73,17 +109,11 @@ async function focusInModal() {
   );
 
   expect(opening).toBeGreaterThanOrEqual(0);
-  expect(
-    log.motion
-      .slice(opening, opening + 3)
-      .map(({ name }) => name)
-      .join(" "),
-  ).toBe(animated);
+  expect(log.sequence.slice(opening, opening + animated.length)).toEqual(
+    animated,
+  );
   // Every window sync is a full transition. A single additional didHide
   // is possible when Android removes the modal and syncs the activity to zero.
-  expect(log.sequence).toMatch(
-    /^onStart( onMove)? onEnd( (onEnd )?onStart( onMove| onStart)? onEnd)+$/,
-  );
   const releases = log.motion.filter(
     (event, i) => event.name === "onEnd" && log.motion[i - 1]?.name === "onEnd",
   );
@@ -96,8 +126,11 @@ async function focusInModal() {
     expect(index).toBeGreaterThan(opening);
     expect(log.motion[index - 1].height).toBeGreaterThan(0);
     expect(release.height).toBe(0);
-    expect(log.motion[index + 1].height).toBe(0);
+    expect(log.motion[index + 1]).toMatchObject({ name: "onStart", height: 0 });
   }
+  const updates = log.motion.filter((event) => !releases.includes(event));
+
+  expectWindowChanges(updates.map(({ name }) => name));
 
   return log;
 }
@@ -116,10 +149,16 @@ describe("Keyboard events", () => {
 
     // Legacy Android can sync zero insets repeatedly, including one
     // overlapping update. Every start still needs a move and exactly one end.
-    const insetUpdates =
-      /^(onStart onMove (onStart onMove onEnd )?onEnd( |$))*$/;
+    const overlapping = ["onStart", "onMove", ...animated, "onEnd"];
+    let remaining = log.sequence;
 
-    expect(log.sequence).toMatch(legacyAndroid ? insetUpdates : /^$/);
+    while (legacyAndroid && remaining.length) {
+      const update = remaining[2] === "onStart" ? overlapping : animated;
+
+      expect(remaining.slice(0, update.length)).toEqual(update);
+      remaining = remaining.slice(update.length);
+    }
+    expect(remaining).toEqual([]);
 
     for (const event of log.motion) {
       expect(event.height).toBe(0);
@@ -135,9 +174,7 @@ describe("Keyboard events", () => {
       const opened = await focus("TextInput#3");
       const log = await rotate(opened.height);
 
-      expect(log.sequence).toMatch(
-        /^onStart( onMove)? onEnd( onStart( onMove| onStart)? onEnd)+$/,
-      );
+      expectWindowChanges(log.sequence);
       // Fullscreen Gboard reports keyboardDidShow at zero height in landscape.
       expect(
         log.rows.some(
@@ -157,13 +194,15 @@ describe("Keyboard events", () => {
       // #1804: both fields use the same keyboard. Only the target changes.
       const switched = await eventsAfter("TextInput#1");
 
-      expect(switched.sequence).toBe("onStart onEnd");
-      expect(switched.notifications).toBe("keyboardWillShow keyboardDidShow");
-      expect(switched.motion.map(({ height }) => height)).toEqual([
-        opened.height,
-        opened.height,
+      expect(switched.motion).toMatchObject([
+        { name: "onStart", height: opened.height },
+        {
+          name: "onEnd",
+          height: opened.height,
+          target: switched.inputs[0].target,
+        },
       ]);
-      expect(switched.end.target).toBe(switched.inputs[0].target);
+      expect(switched.notifications).toEqual(showNotifications);
       expect(switched.end.target).not.toBe(opened.target);
     },
   );
@@ -182,9 +221,15 @@ describe("Keyboard events", () => {
 
     for (const log of [username, restored]) {
       // iOS 17 can interrupt the resize with two AutoFill updates.
-      expect(log.sequence).toMatch(
-        /^(onStart( onStart)?( onMove)? onEnd( onStart( onStart)?( onMove)? onEnd)?|onStart onMove onStart onStart onEnd)$/,
-      );
+      const interrupted = ["onStart", "onMove", "onStart", "onStart", "onEnd"];
+      const changes = transitions(log.sequence);
+      const allowed = changes.length === 1 ? [...resize, interrupted] : resize;
+
+      expect([1, 2]).toContain(changes.length);
+
+      for (const change of changes) {
+        expect(allowed).toContainEqual(change);
+      }
       expect(log.end.target).toBe(log.inputs[0].target);
     }
     expect(username.end.target).not.toBe(password.target);
@@ -196,14 +241,14 @@ describe("Keyboard events", () => {
     const text = await focus("TextInput#1");
     const numeric = await eventsAfter("TextInput#0");
 
-    expect(numeric.sequence).toMatch(focusChange);
+    expect(focusChange).toContainEqual(numeric.sequence);
     expect(numeric.end.target).not.toBe(text.target);
     expect(numeric.motion[0].focus).toBe(numeric.inputs[0].target);
     expect(numeric.motion[0].target).toBe(numeric.inputs[0].target);
 
     const restored = await eventsAfter("TextInput#1");
 
-    expect(restored.sequence).toMatch(focusChange);
+    expect(focusChange).toContainEqual(restored.sequence);
     expect(restored.end.target).toBe(text.target);
     expect(restored.end.height).toBe(text.height);
 
@@ -211,21 +256,18 @@ describe("Keyboard events", () => {
     const typed = await takeEvents(["onSelectionChange"]);
 
     // UIKit can re-announce the same keyboard when typing the first letter.
-    expect(typed.sequence).toMatch(/^(onStart onEnd)?$/);
-    expect(typed.notifications).toMatch(
-      /^(keyboardWillShow keyboardDidShow)?$/,
-    );
+    expect([[], instant]).toContainEqual(typed.sequence);
+    expect([[], showNotifications]).toContainEqual(typed.notifications);
     expect(typed.focuses).toEqual([]);
 
     for (const event of typed.motion) {
       expect(event.height).toBe(text.height);
       expect(event.target).toBe(text.target);
     }
-    expect(typed.inputs.map(({ name }) => name)).toEqual([
-      "onChangeText",
-      "onSelectionChange",
+    expect(typed.inputs).toMatchObject([
+      { name: "onChangeText" },
+      { name: "onSelectionChange", target: text.target },
     ]);
-    expect(typed.inputs[1].target).toBe(text.target);
   });
 
   it("restores the same input after dismissing with keepFocus", async () => {
@@ -237,7 +279,7 @@ describe("Keyboard events", () => {
     await expectHidden();
     const restored = await eventsAfter("set_focus_to_current");
 
-    expect(restored.sequence).toBe(animated);
+    expect(restored.sequence).toEqual(animated);
     expect(restored.end.target).toBe(opened.target);
     expect(restored.end.height).toBe(opened.height);
   });
@@ -252,7 +294,7 @@ describe("Keyboard events", () => {
       await expectHidden();
       const restored = await eventsAfter(input);
 
-      expect(restored.sequence).toBe(animated);
+      expect(restored.sequence).toEqual(animated);
       expect(restored.end.target).toBe(opened.target);
       expect(restored.end.height).toBe(opened.height);
     },
@@ -287,11 +329,7 @@ describe("Keyboard events", () => {
         [text, emoji.end],
       ] as const) {
         // Instant UIKit transitions can omit frames. Gboard sends a synthetic move.
-        expect(log.sequence).toMatch(
-          ios
-            ? /^onStart( onStart)?( onMove)? onEnd$/
-            : /^onStart onMove onEnd$/,
-        );
+        expect(ios ? resize : [animated]).toContainEqual(log.sequence);
         expect(log.focuses).toEqual([]);
         expect(log.end.target).toBe(opened.target);
         expect(log.boundaries[log.boundaries.length - 2].height).toBe(
@@ -325,9 +363,16 @@ describe("Keyboard events", () => {
       const log = await takeEvents();
 
       // UIKit can detach the accessory with a final zero-height update.
-      expect(log.sequence).toMatch(
-        /^onInteractive onStart( onStart)? onMove( (onEnd )?onStart)? onEnd$/,
-      );
+      const [drag, ...release] = log.sequence;
+
+      expect(drag).toBe("onInteractive");
+      expect([
+        ...withAccessory,
+        ["onStart", "onMove", ...instant],
+        ["onStart", "onStart", "onMove", ...instant],
+        [...animated, ...instant],
+        ["onStart", ...animated, ...instant],
+      ]).toContainEqual(release);
 
       for (const event of log.boundaries) {
         expect(event.height).toBe(0);
@@ -345,25 +390,32 @@ describe("Keyboard events", () => {
       await gesture.swipe("down", "fast", 0.48, 0.5, 0.3);
       const down = await takeEvents();
 
-      expect(down.sequence).toMatch(/^onStart onInteractive( onMove)? onEnd$/);
-      expect(down.notifications).toBe("keyboardWillHide keyboardDidHide");
+      expect([
+        ["onStart", "onInteractive", "onEnd"],
+        ["onStart", "onInteractive", "onMove", "onEnd"],
+      ]).toContainEqual(down.sequence);
+      expect(down.notifications).toEqual(hideNotifications);
       expect(down.end.height).toBe(0);
 
       // Give Android time to hand control of the IME to the drag.
       await device.getUiDevice().swipe(540, 1200, 540, 520, 160);
       const up = await takeEvents();
 
-      expect(up.sequence).toBe("onStart onInteractive onMove onEnd");
-      expect(up.motion[0].height).toBe(opened.height);
-      expect(up.end.target).toBe(opened.target);
+      expect(up.motion).toMatchObject([
+        { name: "onStart", height: opened.height },
+        { name: "onInteractive" },
+        { name: "onMove" },
+        { name: "onEnd", target: opened.target },
+      ]);
       // A release can complete the opening or spring back to zero. The
       // settling frames, native end and JS notification must agree.
       const reopened = up.motion[2].peak === 1;
 
-      expect([up.notifications, up.end.height, up.end.peak]).toEqual(
-        reopened
-          ? ["keyboardWillShow keyboardDidShow", opened.height, 1]
-          : ["keyboardWillShow keyboardDidHide", 0, 0],
+      expect(up.notifications).toEqual(
+        reopened ? showNotifications : ["keyboardWillShow", "keyboardDidHide"],
+      );
+      expect(up.end).toMatchObject(
+        reopened ? { height: opened.height, peak: 1 } : { height: 0, peak: 0 },
       );
     },
   );
@@ -379,8 +431,8 @@ describe("Keyboard events", () => {
       expect(log.end.target).toBe(log.inputs[0].target);
     }
     // UIKit can attach the bar before the first display link tick.
-    expect(number.sequence).toMatch(/^onStart( onStart)?( onMove)? onEnd$/);
-    expect(restored.sequence).toMatch(withAccessory);
+    expect(resize).toContainEqual(number.sequence);
+    expect(withAccessory).toContainEqual(restored.sequence);
     expect(number.end.height).toBeGreaterThan(text.height);
     expect(
       restored.motion.find(({ name }) => name === "onMove")?.height,
@@ -409,7 +461,10 @@ describe("Keyboard events", () => {
       const attached = await eventsAfter("donation_amount");
 
       for (const log of [detached, attached]) {
-        expect(log.sequence).toMatch(/^onStart( onStart){0,2} onMove onEnd$/);
+        expect([
+          ...withAccessory,
+          ["onStart", "onStart", ...animated],
+        ]).toContainEqual(log.sequence);
         expect(log.end.target).toBe(log.inputs[0].target);
       }
       expect(detached.end.height).toBeLessThan(opened.height);
@@ -447,7 +502,7 @@ describe("Keyboard events", () => {
       const restored = await eventsAfter("chat.input");
 
       expect(restored.focuses.length).toBeLessThanOrEqual(1);
-      expect(restored.sequence).toBe(animated);
+      expect(restored.sequence).toEqual(animated);
       expect(restored.end.target).toBe(opened.target);
       expect(restored.end.height).toBe(opened.height);
     },
@@ -459,12 +514,15 @@ describe("Keyboard events", () => {
       const { opened, cancelled, completed } = await swipeBack("follow");
 
       // Older UIKit can send one final frame as it restores the responder.
-      expect(cancelled.sequence).toMatch(
-        iosVersion < 26
-          ? /^onStart onMove onStart( onMove)? onEnd$/
-          : /^onStart onMove onStart onEnd$/,
+      expect(cancelled.motion.slice(0, 2)).toMatchObject([
+        { name: "onStart", height: 0 },
+        { name: "onMove" },
+      ]);
+      const restored = cancelled.sequence.slice(2);
+
+      expect(iosVersion < 26 ? [instant, animated] : [instant]).toContainEqual(
+        restored,
       );
-      expect(cancelled.motion[0].height).toBe(0);
 
       for (const frame of cancelled.motion.slice(2)) {
         expect(frame).toMatchObject({
@@ -474,10 +532,11 @@ describe("Keyboard events", () => {
           target: opened.target,
         });
       }
-      expect(cancelled.notifications).toBe(
-        "keyboardWillHide keyboardWillShow keyboardDidShow",
-      );
-      expect(completed.sequence).toBe(animated);
+      expect(cancelled.notifications).toEqual([
+        "keyboardWillHide",
+        ...showNotifications,
+      ]);
+      expect(completed.sequence).toEqual(animated);
     },
   );
 
@@ -488,9 +547,9 @@ describe("Keyboard events", () => {
     async () => {
       const { cancelled, completed } = await swipeBack("slide");
 
-      expect(cancelled.sequence).toBe("");
-      expect(completed.sequence).toBe("onStart onEnd");
-      expect(completed.notifications).toBe("keyboardWillHide keyboardDidHide");
+      expect(cancelled.sequence).toEqual([]);
+      expect(completed.sequence).toEqual(instant);
+      expect(completed.notifications).toEqual(hideNotifications);
     },
   );
 
@@ -506,7 +565,7 @@ describe("Keyboard events", () => {
     const log = await focusInModal();
 
     expect(log.focuses).toHaveLength(1);
-    expect(log.inputs.map(({ name }) => name)).toEqual(["onSelectionChange"]);
+    expect(log.inputs).toMatchObject([{ name: "onSelectionChange" }]);
     expect(log.end.height).toBe(0);
   });
 
@@ -520,12 +579,11 @@ describe("Keyboard events", () => {
       const log = await focusInModal();
 
       expect(log.focuses).toHaveLength(2);
-      expect(log.inputs.map(({ name }) => name)).toEqual([
-        "onSelectionChange",
-        "onSelectionChange",
+      expect(log.inputs).toMatchObject([
+        { name: "onSelectionChange" },
+        { name: "onSelectionChange", target: opened.target },
       ]);
       expect(log.inputs[0].target).not.toBe(opened.target);
-      expect(log.inputs[1].target).toBe(opened.target);
       expect([0, opened.height]).toContain(log.end.height);
     },
   );
