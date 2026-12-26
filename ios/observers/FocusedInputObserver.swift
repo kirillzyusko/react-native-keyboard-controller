@@ -167,7 +167,11 @@ public class FocusedInputObserver: NSObject {
 
     syncUpLayout()
 
-    FocusedInputHolder.shared.set(currentResponder as? TextInput)
+    // a responder that the keyboard can't type into (i. e. `RCTRootView`, which takes the focus on the old
+    // architecture when no input has it) doesn't replace the last focused input
+    if responder is UIKeyInput {
+      FocusedInputHolder.shared.set(currentResponder as? TextInput)
+    }
     KeyboardSwipeBackObserver.shared.observe(responder)
 
     let groupAncestor = ViewHierarchyNavigator.findGroupAncestor(currentResponder)

@@ -15,6 +15,7 @@ function KeyboardChatScrollViewProfile() {
       bottomOffset={MARGIN}
       contentContainerStyle={styles.content}
       style={styles.container}
+      testID="profile.scroll"
     >
       <Avatar name={contactName} size={96} />
       <TextInput
