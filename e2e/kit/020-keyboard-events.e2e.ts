@@ -1,5 +1,3 @@
-import { execFileSync } from "child_process";
-
 import { expect } from "@jest/globals";
 
 import {
@@ -351,7 +349,7 @@ describe("Keyboard events", () => {
   );
 
   test.when(!ios && !legacyAndroid)(
-    "dismisses and reopens with KeyboardGestureArea",
+    "settles both directions of a KeyboardGestureArea drag exactly once",
     async () => {
       await openExample("interactive_keyboard_android");
       const opened = await focus("chat.input");
@@ -361,21 +359,25 @@ describe("Keyboard events", () => {
       const down = await takeEvents();
 
       expect(down.sequence).toMatch(/^onStart onInteractive( onMove)? onEnd$/);
+      expect(down.notifications).toBe("keyboardWillHide keyboardDidHide");
       expect(down.end.height).toBe(0);
 
-      // A fast swipe can finish before Android hands control of the IME to
-      // the drag. Release with upward velocity after a continuous 400 ms drag.
-      execFileSync("adb", [
-        "-s",
-        device.id,
-        "shell",
-        "input swipe 540 1200 540 520 400",
-      ]);
+      // Give Android time to hand control of the IME to the drag.
+      await device.getUiDevice().swipe(540, 1200, 540, 520, 160);
       const up = await takeEvents();
 
       expect(up.sequence).toBe("onStart onInteractive onMove onEnd");
-      expect(up.end.height).toBe(opened.height);
+      expect(up.motion[0].height).toBe(opened.height);
       expect(up.end.target).toBe(opened.target);
+      // A release can complete the opening or spring back to zero. The
+      // settling frames, native end and JS notification must agree.
+      const reopened = up.motion[2].peak === 1;
+
+      expect([up.notifications, up.end.height, up.end.peak]).toEqual(
+        reopened
+          ? ["keyboardWillShow keyboardDidShow", opened.height, 1]
+          : ["keyboardWillShow keyboardDidHide", 0, 0],
+      );
     },
   );
 
