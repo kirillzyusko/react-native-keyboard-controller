@@ -94,15 +94,7 @@ export async function takeEvents(after?: RegExp) {
 }
 
 export async function openExample(id: string) {
-  // On Android the RN bridge can stay busy after launch or navigation.
-  // Wait for the controls and keyboard notifications instead of bridge idle.
-  await device.launchApp({
-    newInstance: true,
-    launchArgs:
-      device.getPlatform() === "android"
-        ? { detoxEnableSynchronization: 0 }
-        : undefined,
-  });
+  await device.launchApp({ newInstance: true });
   await waitAndTap("events.toggle");
   await scrollDownUntilElementIsVisible("main_scroll_view", id);
   await waitAndTap(id);
