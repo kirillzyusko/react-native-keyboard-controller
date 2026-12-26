@@ -143,6 +143,9 @@ extension KeyboardMovementObserver {
     }
 
     restoredKeyboard = (tag, keyboardHeight)
+    // iOS 15 takes the focus from the input for the time of the transition, so the input comes back without
+    // the accessory view of `KeyboardAreaExtender` (this view gets attached when the keyboard appears)
+    NotificationCenter.default.post(name: .keyboardDidAppear, object: returned, userInfo: nil)
   }
 
   func endTransition() {
