@@ -1,7 +1,6 @@
 import { expect } from "@jest/globals";
 
 import {
-  delay,
   switchToEmojiKeyboard,
   switchToTextKeyboard,
   waitAndTap,
@@ -14,7 +13,9 @@ import {
   eventsAfter,
   expectHidden,
   focus,
+  keyboardShown,
   openExample,
+  rotate,
   takeEvents,
 } from "./helpers/events";
 import { iosVersion, test } from "./helpers/test";
@@ -28,20 +29,6 @@ const input = "keyboard_animation_text_input";
 const withAccessory = /^onStart( onStart)? onMove onEnd$/;
 // A focus change can be followed by a separate IME resize.
 const focusChange = /^onStart( onMove)? onEnd( onStart onMove onEnd)?$/;
-
-async function rotate() {
-  // Gboard can open a fullscreen editor in landscape. Let it settle in
-  // each orientation before interacting with the overlay in portrait.
-  try {
-    await device.setOrientation("landscape");
-    await delay(1500);
-  } finally {
-    await device.setOrientation("portrait");
-    await delay(1500);
-  }
-
-  return takeEvents();
-}
 
 async function swipeBack(mode: "follow" | "slide") {
   await openExample("chat_kit");
@@ -58,7 +45,7 @@ async function swipeBack(mode: "follow" | "slide") {
 
   // Hold past the keyboard animation duration, then release short of halfway.
   await chat.longPressAndDrag(50, 0.08, 0.35, chat, 0.3, 0.35, "slow", 750);
-  const cancelled = await takeEvents();
+  const cancelled = await takeEvents(mode === "slide" ? [] : keyboardShown);
 
   await chat.swipe("right", "slow", 0.82, 0.08, 0.35);
   await waitForElementById("chats.ksu");
@@ -72,9 +59,10 @@ async function swipeBack(mode: "follow" | "slide") {
 async function focusInModal() {
   await waitAndTap("show_button");
   await waitForElementById("close_button");
-  await element(by.id(input)).atIndex(0).tap();
-  // The root overlay can't be tapped until the native modal has closed.
-  await delay(1000);
+  const modalInput = element(by.id(input)).atIndex(0);
+
+  await modalInput.tap();
+  await waitFor(modalInput).toBeFocused().withTimeout(10000);
   const log = await eventsAfter("close_button");
 
   const opening = log.motion.findIndex(
@@ -145,15 +133,16 @@ describe("Keyboard events", () => {
     async () => {
       await openExample("aware_scroll_view");
       const opened = await focus("TextInput#3");
-      const log = await rotate();
+      const log = await rotate(opened.height);
 
       expect(log.sequence).toMatch(
         /^onStart( onMove)? onEnd( onStart( onMove| onStart)? onEnd)+$/,
       );
+      // Fullscreen Gboard reports keyboardDidShow at zero height in landscape.
       expect(
-        log.motion.some(
+        log.rows.some(
           ({ name, height }) =>
-            name === "onEnd" && height > 0 && height !== opened.height,
+            name === "keyboardDidShow" && height !== opened.height,
         ),
       ).toBe(true);
       expect(log.end.height).toBe(opened.height);
@@ -219,7 +208,7 @@ describe("Keyboard events", () => {
     expect(restored.end.height).toBe(text.height);
 
     await waitAndType("TextInput#1", "a");
-    const typed = await takeEvents();
+    const typed = await takeEvents(["onSelectionChange"]);
 
     // UIKit can re-announce the same keyboard when typing the first letter.
     expect(typed.sequence).toMatch(/^(onStart onEnd)?$/);
@@ -278,16 +267,13 @@ describe("Keyboard events", () => {
       // The iOS 15 emoji keyboard keeps Detox busy. Wait for the keyboard's
       // own completion notification in both directions.
       await device.disableSynchronization();
-      const resize = async (change: () => Promise<void>) => {
-        await change();
-
-        return takeEvents(/[\s\S]*keyboardDidShow[\s\S]*/);
-      };
       let emoji, text;
 
       try {
-        emoji = await resize(switchToEmojiKeyboard);
-        text = await resize(switchToTextKeyboard);
+        await switchToEmojiKeyboard();
+        emoji = await takeEvents(keyboardShown);
+        await switchToTextKeyboard();
+        text = await takeEvents(keyboardShown);
       } finally {
         await device.enableSynchronization();
       }
@@ -326,7 +312,7 @@ describe("Keyboard events", () => {
       await focus("chat.input");
       await element(by.id("chat.scroll")).swipe("down", "slow", 0.1, 0.5, 0.22);
 
-      expect((await takeEvents()).rows).toEqual([]);
+      expect((await takeEvents([])).rows).toEqual([]);
     },
   );
 

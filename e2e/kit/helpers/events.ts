@@ -1,13 +1,10 @@
 import { expect } from "@jest/globals";
+import { expect as expectElement } from "detox";
 
-import {
-  delay,
-  scrollDownUntilElementIsVisible,
-  tap,
-  waitAndTap,
-} from "./actions";
+import { scrollDownUntilElementIsVisible, tap, waitAndTap } from "./actions";
 
 export const animated = "onStart onMove onEnd";
+export const keyboardShown = ["onEnd", "keyboardDidShow"];
 
 function parseRow(line: string) {
   const [name, height, peak, target, focusedInput] = line
@@ -25,24 +22,68 @@ function parseRow(line: string) {
   };
 }
 
-export async function takeEvents(after?: RegExp) {
-  await waitAndTap("events.expand");
-  const history = by.id("events.log");
+async function getLogText() {
+  const history = element(by.id("events.log"));
+  const { text, label } =
+    (await history.getAttributes()) as Detox.ElementAttributes;
 
-  if (after) {
-    await waitFor(element(history.and(by.text(after))))
-      .toExist()
-      .withTimeout(10000);
+  return text || label || "";
+}
+
+// Wait for both streams without prescribing the order of JS and worklet callbacks.
+async function waitForEvents(patterns: string[]) {
+  let history = by.id("events.log");
+
+  for (const pattern of patterns) {
+    history = history.and(by.text(new RegExp(`[\\s\\S]*${pattern}[\\s\\S]*`)));
   }
-  // Read once after the transition settles. A late onMove must still fail.
-  await delay(600);
-  const { text, label } = (await element(
-    history,
-  ).getAttributes()) as Detox.ElementAttributes;
-  const log = text || label || "";
+
+  try {
+    await waitFor(element(history)).toExist().withTimeout(10000);
+  } catch (error) {
+    const log = await getLogText();
+
+    console.debug(`Waiting for ${patterns.join(" and ")}\n${log}`);
+
+    throw error;
+  }
+}
+
+export async function takeEvents(after = ["onEnd", "keyboardDid"]) {
+  await waitAndTap("events.expand");
+  await waitForEvents(after);
+
+  return readAndReset();
+}
+
+export async function rotate(portraitHeight?: number) {
+  // Gboard can cover the overlay in landscape. Open it before rotating.
+  await waitAndTap("events.expand");
+
+  try {
+    await device.setOrientation("landscape");
+    await waitForEvents(portraitHeight ? keyboardShown : []);
+  } finally {
+    await device.setOrientation("portrait");
+  }
+
+  // Several intermediate heights, including zero, can arrive in one rotation.
+  if (portraitHeight) {
+    const height = portraitHeight.toFixed(1).replace(".", "[.]");
+
+    await waitForEvents([`onEnd +${height}`, `keyboardDidShow +${height}`]);
+  }
+
+  return readAndReset();
+}
+
+async function readAndReset() {
+  const log = await getLogText();
 
   console.debug("Keyboard events\n" + log);
   expect(log).toBeTruthy();
+  // Catch frames that arrived after the first read, before resetting the log.
+  await expectElement(element(by.id("events.log"))).toHaveText(log);
   await tap("events.reset");
   await tap("events.expand");
 
@@ -99,7 +140,7 @@ export async function openExample(id: string) {
   await scrollDownUntilElementIsVisible("main_scroll_view", id);
   await waitAndTap(id);
 
-  const log = await takeEvents();
+  const log = await takeEvents(["onSync"]);
 
   expect(log.rows.map(({ name }) => name)).toEqual(["onSync"]);
   expect(log.end.height).toBe(0);
@@ -115,7 +156,7 @@ export async function eventsAfter(id: string) {
 export async function focus(id: string, expected = /^onStart onMove onEnd$/) {
   await waitAndTap(id);
   // A cold IME can take seconds to start after focusDidSet on Android.
-  const log = await takeEvents(/[\s\S]*keyboardDidShow[\s\S]*/);
+  const log = await takeEvents(keyboardShown);
   const { rows, motion, end } = log;
 
   // Gboard can first show its previous layout, then sync the new height.
