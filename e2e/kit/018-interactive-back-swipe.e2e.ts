@@ -1,9 +1,6 @@
 import { expect } from "detox";
 
-import {
-  expectBitmapsToBeEqual,
-  expectBitmapsToBeEqualDuring,
-} from "./asserts";
+import { expectBitmapsToBeEqual } from "./asserts";
 import {
   clearField,
   delay,
@@ -31,9 +28,11 @@ const MODES = [
 const SCENARIO_TIMEOUT = 10 * 60 * 1000;
 // less than a half of the screen: the swipe is cancelled when the finger is lifted
 const SWIPE_DISTANCE = 0.25;
-// Includes the swipe itself (less than 1s). The rest is enough for several
-// screenshots of the screen that doesn't move.
+// Includes the swipe itself (less than 1s). The screen is compared in the middle
+// of this time.
 const HOLD_DURATION = 6000;
+// The finger reaches its place, and the keyboard finishes its animation.
+const SETTLE_DURATION = 1500;
 // On iOS 15-18 the home indicator (0.2% of the screen) is tinted by the content
 // under it, and it keeps the tint of the swiped screen after the gesture.
 const ACCEPTABLE_DIFF_PERCENT = 0.3;
@@ -62,21 +61,25 @@ const waitForKeyboard = () =>
  * The speed is "slow", because Detox moves the finger once more after the hold,
  * and with the "fast" speed this last move is 5 times longer.
  */
-const expectScreenDuringBackSwipe = (id: string, name: string) => {
+const expectScreenDuringBackSwipe = async (id: string, name: string) => {
   const screen = element(by.id(id));
-  const swipe = () =>
-    screen.longPressAndDrag(
-      0,
-      0,
-      0.35,
-      screen,
-      SWIPE_DISTANCE,
-      0.35,
-      "slow",
-      HOLD_DURATION,
-    );
+  // resolves only when the finger is lifted
+  const swipe = screen.longPressAndDrag(
+    0,
+    0,
+    0.35,
+    screen,
+    SWIPE_DISTANCE,
+    0.35,
+    "slow",
+    HOLD_DURATION,
+  );
+  const expectHeldScreen = async () => {
+    await delay(SETTLE_DURATION);
+    await expectBitmapsToBeEqual(name, ACCEPTABLE_DIFF_PERCENT);
+  };
 
-  return expectBitmapsToBeEqualDuring(swipe, name, ACCEPTABLE_DIFF_PERCENT);
+  await Promise.all([swipe, expectHeldScreen()]);
 };
 
 const openChat = async () => {
