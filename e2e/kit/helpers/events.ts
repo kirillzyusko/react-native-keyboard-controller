@@ -40,6 +40,7 @@ export async function takeEvents(after?: RegExp) {
   ).getAttributes()) as Detox.ElementAttributes;
   const log = text || label || "";
 
+  console.debug("Keyboard events\n" + log);
   expect(log).toBeTruthy();
   await tap("events.reset");
   await tap("events.expand");

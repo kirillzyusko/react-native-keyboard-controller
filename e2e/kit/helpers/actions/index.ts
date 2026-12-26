@@ -124,7 +124,10 @@ export const switchToTextKeyboard = async () => {
   if (device.getPlatform() === "android") {
     await device.getUiDevice().click(88, 1704); // Gboard's ABC key
   } else {
-    await switchToEmojiKeyboard();
+    // Older versions of iOS relabel the same dock button after the switch.
+    await element(by.label(/^(Emoji|Next keyboard)$/))
+      .atIndex(0)
+      .tap();
   }
 };
 

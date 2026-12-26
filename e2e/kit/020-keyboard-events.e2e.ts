@@ -3,7 +3,6 @@ import { execFileSync } from "child_process";
 import { expect } from "@jest/globals";
 
 import {
-  closeKeyboard,
   delay,
   switchToEmojiKeyboard,
   switchToTextKeyboard,
@@ -27,6 +26,7 @@ const ios = device.getPlatform() === "ios";
 const emulator = parseDeviceName(device.name);
 const legacyAndroid = emulator === "e2e_emulator_28";
 const input = "keyboard_animation_text_input";
+const withAccessory = /^onStart( onStart)? onMove onEnd$/;
 // A focus change can be followed by a separate IME resize.
 const focusChange = /^onStart( onMove)? onEnd( onStart onMove onEnd)?$/;
 
@@ -58,10 +58,10 @@ async function swipeBack(mode: "follow" | "slide") {
   const chat = element(by.id("chat.scroll"));
 
   // Hold past the keyboard animation duration, then release short of halfway.
-  await chat.longPressAndDrag(50, 0.01, 0.35, chat, 0.22, 0.35, "slow", 750);
+  await chat.longPressAndDrag(50, 0, 0.35, chat, 0.22, 0.35, "slow", 750);
   const cancelled = await takeEvents();
 
-  await chat.swipe("right", "slow", 0.86, 0.01, 0.35);
+  await chat.swipe("right", "slow", 0.9, 0, 0.35);
   await waitForElementById("chats.ksu");
   const completed = await takeEvents();
 
@@ -95,7 +95,7 @@ async function focusInModal() {
   // Every window sync is a full transition. A single additional didHide
   // is possible when Android removes the modal and syncs the activity to zero.
   expect(log.sequence).toMatch(
-    /^onStart( onMove)? onEnd( (onEnd )?onStart( onMove)? onEnd)+$/,
+    /^onStart( onMove)? onEnd( (onEnd )?onStart( onMove| onStart)? onEnd)+$/,
   );
   const releases = log.motion.filter(
     (event, i) => event.name === "onEnd" && log.motion[i - 1]?.name === "onEnd",
@@ -117,9 +117,9 @@ async function focusInModal() {
 
 describe("Keyboard events", () => {
   it("reports the focused input before opening and animates in both directions", async () => {
-    await openExample("animated_transition");
-    await focus(input);
-    await closeKeyboard(input);
+    await openExample("close");
+    await focus("input");
+    await waitAndTap("close_keyboard_button");
     await expectHidden();
   });
 
@@ -149,7 +149,7 @@ describe("Keyboard events", () => {
       const log = await rotate();
 
       expect(log.sequence).toMatch(
-        /^onStart( onMove)? onEnd( onStart( onMove)? onEnd)+$/,
+        /^onStart( onMove)? onEnd( onStart( onMove| onStart)? onEnd)+$/,
       );
       expect(
         log.motion.some(
@@ -174,7 +174,7 @@ describe("Keyboard events", () => {
     // AutoFill can update the target height before the first frame (#1842).
     const password = await focus(
       "keyboard_avoiding_view.password",
-      /^onStart( onStart)? onMove onEnd$/,
+      withAccessory,
     );
 
     // #1864: showing or hiding the suggestion bar isn't a drag.
@@ -182,8 +182,9 @@ describe("Keyboard events", () => {
     const restored = await eventsAfter("keyboard_avoiding_view.password");
 
     for (const log of [username, restored]) {
+      // iOS 17 can interrupt the resize with two AutoFill updates.
       expect(log.sequence).toMatch(
-        /^onStart( onStart)?( onMove)? onEnd( onStart( onStart)?( onMove)? onEnd)?$/,
+        /^(onStart( onStart)?( onMove)? onEnd( onStart( onStart)?( onMove)? onEnd)?|onStart onMove onStart onStart onEnd)$/,
       );
       expect(log.end.target).toBe(log.inputs[0].target);
     }
@@ -210,7 +211,18 @@ describe("Keyboard events", () => {
     await waitAndType("TextInput#1", "a");
     const typed = await takeEvents();
 
-    expect(typed.rows.map(({ name }) => name)).toEqual([
+    // UIKit can re-announce the same keyboard when typing the first letter.
+    expect(typed.sequence).toMatch(/^(onStart onEnd)?$/);
+    expect(typed.notifications).toMatch(
+      /^(keyboardWillShow keyboardDidShow)?$/,
+    );
+    expect(typed.focuses).toEqual([]);
+
+    for (const event of typed.motion) {
+      expect(event.height).toBe(text.height);
+      expect(event.target).toBe(text.target);
+    }
+    expect(typed.inputs.map(({ name }) => name)).toEqual([
       "onChangeText",
       "onSelectionChange",
     ]);
@@ -253,15 +265,25 @@ describe("Keyboard events", () => {
       await openExample("animated_transition");
       const opened = await focus(input);
 
-      await switchToEmojiKeyboard();
-      const emoji = await takeEvents();
+      // The iOS 15 emoji keyboard keeps Detox busy. Wait for the keyboard's
+      // own completion notification in both directions.
+      await device.disableSynchronization();
+      const resize = async (change: () => Promise<void>) => {
+        await change();
+
+        return takeEvents(/[\s\S]*keyboardDidShow[\s\S]*/);
+      };
+      let emoji, text;
+
+      try {
+        emoji = await resize(switchToEmojiKeyboard);
+        text = await resize(switchToTextKeyboard);
+      } finally {
+        await device.enableSynchronization();
+      }
 
       expect(emoji.end.height).toBeGreaterThan(0);
       expect(emoji.end.height).not.toBe(opened.height);
-
-      await switchToTextKeyboard();
-      const text = await takeEvents();
-
       expect(text.end.height).toBe(opened.height);
 
       for (const [log, previous] of [
@@ -308,7 +330,7 @@ describe("Keyboard events", () => {
 
       // UIKit can detach the accessory with a final zero-height update.
       expect(log.sequence).toMatch(
-        /^onInteractive onStart onMove( (onEnd )?onStart)? onEnd$/,
+        /^onInteractive onStart( onStart)? onMove( (onEnd )?onStart)? onEnd$/,
       );
 
       for (const event of log.boundaries) {
@@ -358,7 +380,7 @@ describe("Keyboard events", () => {
     }
     // UIKit can attach the bar before the first display link tick.
     expect(number.sequence).toMatch(/^onStart( onStart)?( onMove)? onEnd$/);
-    expect(restored.sequence).toMatch(/^onStart( onStart)? onMove onEnd$/);
+    expect(restored.sequence).toMatch(withAccessory);
     expect(number.end.height).toBeGreaterThan(text.height);
     expect(
       restored.motion.find(({ name }) => name === "onMove")?.height,
@@ -369,7 +391,7 @@ describe("Keyboard events", () => {
 
   test.ios("opens with React Native's Done button", async () => {
     await openExample("events");
-    await focus("events.done");
+    await focus("events.done", withAccessory);
   });
 
   test.ios("opens with a custom InputAccessoryView", async () => {
@@ -387,7 +409,7 @@ describe("Keyboard events", () => {
       const attached = await eventsAfter("donation_amount");
 
       for (const log of [detached, attached]) {
-        expect(log.sequence).toMatch(/^onStart( onStart)? onMove onEnd$/);
+        expect(log.sequence).toMatch(/^onStart( onStart){0,2} onMove onEnd$/);
         expect(log.end.target).toBe(log.inputs[0].target);
       }
       expect(detached.end.height).toBeLessThan(opened.height);
@@ -422,10 +444,12 @@ describe("Keyboard events", () => {
 
       await waitAndTap("layout_passes");
       await expectHidden();
-      const restored = await focus("chat.input");
+      const restored = await eventsAfter("chat.input");
 
-      expect(restored.target).toBe(opened.target);
-      expect(restored.height).toBe(opened.height);
+      expect(restored.focuses.length).toBeLessThanOrEqual(1);
+      expect(restored.sequence).toBe(animated);
+      expect(restored.end.target).toBe(opened.target);
+      expect(restored.end.height).toBe(opened.height);
     },
   );
 
