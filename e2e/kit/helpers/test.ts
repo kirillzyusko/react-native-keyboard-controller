@@ -3,6 +3,7 @@ import { execFileSync } from "child_process";
 const ios = device.getPlatform() === "ios";
 
 // Use the runtime of the simulator Detox selected, independent of its model.
+// cspell:ignore xcrun simctl getenv
 export const iosVersion = ios
   ? parseInt(
       execFileSync(
