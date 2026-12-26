@@ -473,8 +473,8 @@ describe("Keyboard events", () => {
     },
   );
 
-  // TODO #1873: iOS 26+ emits onInteractive even without a gesture.
-  describe.skip("Dismissing an input accessory", () => {
+  // #1873: detaching the accessory without a gesture must not emit onInteractive.
+  describe("Dismissing an input accessory", () => {
     test.ios("dismisses from a custom InputAccessoryView", async () => {
       await openExample("events");
       await focus("events.accessory");
