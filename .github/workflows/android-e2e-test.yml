@@ -167,7 +167,8 @@ jobs:
           arch: x86_64
           script: |
             adb shell settings put secure stylus_handwriting_enabled 0
-            SOFT_CHECK=${{ matrix.devices.soft-check }} yarn test-example:android-${{ matrix.devices.api }}
+            yarn test-events --configuration example.android.emu-${{ matrix.devices.api }}.release
+            SOFT_CHECK=${{ matrix.devices.soft-check }} yarn test-example:android-${{ matrix.devices.api }} --testPathIgnorePatterns=020-keyboard-events
       - uses: actions/upload-artifact@v4
         if: ${{ failure() }}
         with:
