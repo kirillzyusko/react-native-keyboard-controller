@@ -24,13 +24,19 @@ function parseRow(line: string) {
   };
 }
 
-// Read the complete action once. Matching a prefix can miss a late onMove.
-// The system IME runs outside the app and is not synchronized by Detox.
-export async function takeEvents() {
-  await delay(600);
+export async function takeEvents(after?: RegExp) {
   await waitAndTap("events.expand");
+  const history = by.id("events.log");
+
+  if (after) {
+    await waitFor(element(history.and(by.text(after))))
+      .toExist()
+      .withTimeout(10000);
+  }
+  // Read once after the transition settles. A late onMove must still fail.
+  await delay(600);
   const { text, label } = (await element(
-    by.id("events.log"),
+    history,
   ).getAttributes()) as Detox.ElementAttributes;
   const log = text || label || "";
 
@@ -105,7 +111,9 @@ export async function eventsAfter(id: string) {
 }
 
 export async function focus(id: string, expected = /^onStart onMove onEnd$/) {
-  const log = await eventsAfter(id);
+  await waitAndTap(id);
+  // A cold IME can take seconds to start after focusDidSet on Android.
+  const log = await takeEvents(/[\s\S]*keyboardDidShow[\s\S]*/);
   const { rows, motion, end } = log;
 
   // Gboard can first show its previous layout, then sync the new height.

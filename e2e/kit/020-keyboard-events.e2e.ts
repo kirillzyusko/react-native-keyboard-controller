@@ -1,3 +1,5 @@
+import { execFileSync } from "child_process";
+
 import { expect } from "@jest/globals";
 
 import {
@@ -328,10 +330,17 @@ describe("Keyboard events", () => {
       expect(down.sequence).toMatch(/^onStart onInteractive( onMove)? onEnd$/);
       expect(down.end.height).toBe(0);
 
-      await gesture.swipe("up", "fast", 0.4, 0.5, 0.5);
+      // A fast swipe can finish before Android hands control of the IME to
+      // the drag. Release with upward velocity after a continuous 400 ms drag.
+      execFileSync("adb", [
+        "-s",
+        device.id,
+        "shell",
+        "input swipe 540 1200 540 520 400",
+      ]);
       const up = await takeEvents();
 
-      expect(up.sequence).toMatch(/^onStart( onInteractive)? onMove onEnd$/);
+      expect(up.sequence).toBe("onStart onInteractive onMove onEnd");
       expect(up.end.height).toBe(opened.height);
       expect(up.end.target).toBe(opened.target);
     },

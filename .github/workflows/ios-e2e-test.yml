@@ -207,7 +207,9 @@ jobs:
         run: defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool NO
       - name: Test app
         working-directory: e2e
-        run: SOFT_CHECK=false yarn test-example:ios-${{ matrix.devices.ios }}
+        run: |
+          yarn test-events --configuration example.ios.sim-${{ matrix.devices.ios }}.release
+          SOFT_CHECK=false yarn test-example:ios-${{ matrix.devices.ios }} --testPathIgnorePatterns=020-keyboard-events
       - uses: actions/upload-artifact@v4
         if: ${{ failure() }}
         with:

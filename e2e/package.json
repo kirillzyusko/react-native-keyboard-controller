@@ -4,6 +4,7 @@
   "description": "Set of E2E tests for react-native-keyboard-controller package",
   "main": "index.js",
   "scripts": {
+    "test-events": "detox test --loglevel verbose --take-screenshots none --record-videos none kit/020-keyboard-events.e2e.ts",
     "build-example:android": "detox build --configuration example.android.emu-28.release",
     "test-example:android-28": "detox test --configuration example.android.emu-28.release --loglevel verbose --take-screenshots failing --record-videos failing --retries 2",
     "test-example:android-31": "detox test --configuration example.android.emu-31.release --loglevel verbose --take-screenshots failing --record-videos failing --retries 2",
