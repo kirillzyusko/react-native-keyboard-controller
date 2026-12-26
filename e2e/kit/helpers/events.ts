@@ -58,15 +58,26 @@ export async function takeEvents(after = ["onEnd", "keyboardDid"]) {
   return readAndReset();
 }
 
+// Detox can return while the overlay is still laid out in the previous orientation.
+async function setOrientation(orientation: "landscape" | "portrait") {
+  await device.setOrientation(orientation);
+  await waitFor(element(by.id(`events.${orientation}`)))
+    .toExist()
+    .withTimeout(10000);
+}
+
 export async function rotate(portraitHeight?: number) {
   // Gboard can cover the overlay in landscape. Open it before rotating.
   await waitAndTap("events.expand");
 
   try {
-    await device.setOrientation("landscape");
-    await waitForEvents(portraitHeight ? keyboardShown : []);
+    await setOrientation("landscape");
+
+    if (portraitHeight) {
+      await waitForEvents(keyboardShown);
+    }
   } finally {
-    await device.setOrientation("portrait");
+    await setOrientation("portrait");
   }
 
   // Several intermediate heights, including zero, can arrive in one rotation.

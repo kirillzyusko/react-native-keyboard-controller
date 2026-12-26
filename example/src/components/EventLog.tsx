@@ -8,7 +8,10 @@ import {
   useReanimatedFocusedInput,
 } from "react-native-keyboard-controller";
 import { runOnJS } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  useSafeAreaFrame,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 
 import type { NativeEvent } from "react-native-keyboard-controller";
 
@@ -131,12 +134,17 @@ const EventInterceptor = React.memo(function EventInterceptor({
 
 export default function EventLog() {
   const { top } = useSafeAreaInsets();
+  const { width, height } = useSafeAreaFrame();
   const history = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [expanded, setExpanded] = useState(false);
   const [rows, log] = useReducer(append, []);
 
   return (
-    <View pointerEvents="box-none" style={[styles.overlay, { top: top + 58 }]}>
+    <View
+      pointerEvents="box-none"
+      style={[styles.overlay, { top: top + 58 }]}
+      testID={width > height ? "events.landscape" : "events.portrait"}
+    >
       <EventInterceptor log={log} />
       <View style={[styles.panel, !expanded && styles.compact]}>
         <View style={styles.toolbar}>
