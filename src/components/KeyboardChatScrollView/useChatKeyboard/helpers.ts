@@ -149,6 +149,103 @@ export const getVisibleMinimumPaddingFraction = (
 };
 
 /**
+ * Get the size of the empty space that is a part of the content itself
+ * (for example, created by `minHeight` of the content container).
+ *
+ * @param contentBlankSpace - Empty space at the end of the content.
+ * @param contentHeight - Total height of the scrollable content (includes `contentBlankSpace`).
+ * @param inverted - Whether the list is inverted (not supported, always `0`).
+ * @returns The value of `contentBlankSpace` limited to the content height.
+ * @example
+ * ```ts
+ * getContentBlankSpace(500, 800, false); // 500
+ * getContentBlankSpace(900, 800, false); // 800
+ * getContentBlankSpace(500, 800, true);  // 0
+ * ```
+ */
+export const getContentBlankSpace = (
+  contentBlankSpace: number,
+  contentHeight: number,
+  inverted: boolean,
+): number => {
+  "worklet";
+
+  if (inverted) {
+    return 0;
+  }
+
+  return Math.max(0, Math.min(contentBlankSpace, contentHeight));
+};
+
+/**
+ * Compute how much empty space is visible between the last message and the
+ * bottom of the viewport (or `extraContentPadding` that covers it).
+ *
+ * Unlike `blankSpace`, which lives in contentInset, `contentBlankSpace` is
+ * included in `contentHeight`, so the last message ends before the content does.
+ *
+ * @param scrollOffset - Current vertical scroll offset.
+ * @param layoutHeight - Visible height of the scroll view.
+ * @param contentHeight - Total height of the scrollable content (includes `contentBlankSpace`).
+ * @param contentBlankSpace - Result of `getContentBlankSpace`.
+ * @param extraContentPadding - Extra content padding from external elements.
+ * @returns The visible empty space, `0` when there is no `contentBlankSpace`.
+ * @example
+ * ```ts
+ * // messages take 1500px, the content is stretched to 2000px
+ * getVisibleContentBlankSpace(1200, 800, 2000, 500, 0);  // 500 (fully visible)
+ * getVisibleContentBlankSpace(800, 800, 2000, 500, 0);   // 100
+ * getVisibleContentBlankSpace(800, 800, 2000, 500, 40);  // 60
+ * getVisibleContentBlankSpace(500, 800, 2000, 500, 0);   // 0   (off-screen)
+ * ```
+ */
+export const getVisibleContentBlankSpace = (
+  scrollOffset: number,
+  layoutHeight: number,
+  contentHeight: number,
+  contentBlankSpace: number,
+  extraContentPadding: number,
+): number => {
+  "worklet";
+
+  if (contentBlankSpace === 0) {
+    return 0;
+  }
+
+  const messagesEnd = contentHeight - contentBlankSpace;
+
+  return Math.max(
+    0,
+    scrollOffset + layoutHeight - extraContentPadding - messagesEnd,
+  );
+};
+
+/**
+ * Check whether there is more empty space below the last message than the
+ * keyboard needs. In this case the content isn't lifted by the keyboard, even if
+ * it was lifted when the keyboard appeared (for example, a message was sent and
+ * pinned to the top while the keyboard was open), so there is nothing to undo.
+ *
+ * @param visibleContentBlankSpace - Result of `getVisibleContentBlankSpace`.
+ * @param keyboardPadding - Current keyboard padding.
+ * @returns `true` if the lift must not be undone when the keyboard hides.
+ * @example
+ * ```ts
+ * isLiftObsolete(500, 300); // true
+ * isLiftObsolete(300, 300); // false (the last message is right above the keyboard)
+ * ```
+ */
+export const isLiftObsolete = (
+  visibleContentBlankSpace: number,
+  keyboardPadding: number,
+): boolean => {
+  "worklet";
+
+  // native scroll offsets are rounded to physical pixels
+  return visibleContentBlankSpace > keyboardPadding + 1;
+};
+
+/**
  * Compute how much of the minimum content padding absorbs the keyboard + extraContentPadding.
  *
  * @param blankSpace - Minimum inset floor.

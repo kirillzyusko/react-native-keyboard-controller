@@ -5,7 +5,12 @@ import { useSharedValue } from "react-native-reanimated";
 import { IS_FABRIC } from "../../../architecture";
 import { useAnimatedReaction } from "../../../reanimated";
 import { safeScrollTo } from "../../utils/safeScrollTo";
-import { isScrollAtEnd, shouldShiftContent } from "../useChatKeyboard/helpers";
+import {
+  getContentBlankSpace,
+  getVisibleContentBlankSpace,
+  isScrollAtEnd,
+  shouldShiftContent,
+} from "../useChatKeyboard/helpers";
 
 import type { KeyboardLiftBehavior } from "../useChatKeyboard/types";
 import type { AnimatedRef, SharedValue } from "react-native-reanimated";
@@ -18,6 +23,8 @@ type UseExtraContentPaddingOptions = {
   keyboardPadding: SharedValue<number>;
   /** Minimum inset floor — used to absorb keyboard and extraContentPadding changes. */
   blankSpace: SharedValue<number>;
+  /** Empty space at the end of the content itself — absorbs changes like `blankSpace`. */
+  contentBlankSpace: SharedValue<number>;
   /** Current vertical scroll offset. */
   scroll: SharedValue<number>;
   /** Visible viewport dimensions. */
@@ -53,6 +60,7 @@ function useExtraContentPadding(options: UseExtraContentPaddingOptions): void {
     extraContentPadding,
     keyboardPadding,
     blankSpace,
+    contentBlankSpace,
     scroll,
     layout,
     size,
@@ -103,47 +111,6 @@ function useExtraContentPadding(options: UseExtraContentPaddingOptions): void {
         return;
       }
 
-      // Compute effective delta considering blankSpace floor
-      const previousTotal = Math.max(
-        blankSpace.value,
-        keyboardPadding.value + previous,
-      );
-      const currentTotal = Math.max(
-        blankSpace.value,
-        keyboardPadding.value + current,
-      );
-      // Native scroll offsets are pixel-rounded. Feeding their fractions back
-      // into each animation step accumulates drift depending on frame timing.
-      // Round absolute totals before subtracting so the total movement stays
-      // consistent; rounding individual deltas would lose small changes.
-      const effectiveDelta =
-        Math.round(currentTotal) - Math.round(previousTotal);
-
-      if (effectiveDelta === 0) {
-        // blankSpace or rounding absorbed the change
-        return;
-      }
-
-      const atEnd = isScrollAtEnd(
-        scroll.value,
-        layout.value.height,
-        size.value.height,
-        inverted,
-      );
-
-      // "persistent": scroll on grow, hold position on shrink (unless at end)
-      if (
-        keyboardLiftBehavior === "persistent" &&
-        effectiveDelta < 0 &&
-        !atEnd
-      ) {
-        return;
-      }
-
-      if (!shouldShiftContent(keyboardLiftBehavior, atEnd)) {
-        return;
-      }
-
       // Example: list is at 100 and `extraContentPadding` animates 0 -> 60,
       // 20px per frame. We want to scroll 100 -> 120 -> 140 -> 160.
       // But `scroll` is updated only when native scroll event arrives, and
@@ -170,13 +137,73 @@ function useExtraContentPadding(options: UseExtraContentPaddingOptions): void {
           ? lastCommanded.value
           : scroll.value;
 
+      const contentBlank = getContentBlankSpace(
+        contentBlankSpace.value,
+        size.value.height,
+        inverted,
+      );
+
+      // The space that absorbs the change. When the padding grows it's the space
+      // that is visible below the last message at the moment. When it shrinks,
+      // only the distance that didn't fit into the blank space has to be undone.
+      const floor =
+        contentBlank > 0 && rawDelta > 0
+          ? getVisibleContentBlankSpace(
+              base,
+              layout.value.height,
+              size.value.height,
+              contentBlank,
+              0,
+            )
+          : blankSpace.value + contentBlank;
+
+      // Compute effective delta considering the blank space floor
+      const previousTotal = Math.max(floor, keyboardPadding.value + previous);
+      const currentTotal = Math.max(floor, keyboardPadding.value + current);
+      // Native scroll offsets are pixel-rounded. Feeding their fractions back
+      // into each animation step accumulates drift depending on frame timing.
+      // Round absolute totals before subtracting so the total movement stays
+      // consistent; rounding individual deltas would lose small changes.
+      const effectiveDelta =
+        Math.round(currentTotal) - Math.round(previousTotal);
+
+      if (effectiveDelta === 0) {
+        // blank space or rounding absorbed the change
+        return;
+      }
+
+      const atEnd = isScrollAtEnd(
+        scroll.value,
+        layout.value.height,
+        size.value.height - contentBlank,
+        inverted,
+      );
+
+      // "persistent": scroll on grow, hold position on shrink (unless at end)
+      if (
+        keyboardLiftBehavior === "persistent" &&
+        effectiveDelta < 0 &&
+        !atEnd
+      ) {
+        return;
+      }
+
+      if (!shouldShiftContent(keyboardLiftBehavior, atEnd)) {
+        return;
+      }
+
+      // `contentBlankSpace` is a part of the content, so it doesn't extend the range
+      const totalPadding = Math.max(
+        blankSpace.value,
+        keyboardPadding.value + current,
+      );
       let target: number;
 
       if (inverted) {
-        target = Math.max(base - effectiveDelta, -currentTotal);
+        target = Math.max(base - effectiveDelta, -totalPadding);
       } else {
         const maxScroll = Math.max(
-          size.value.height - layout.value.height + currentTotal,
+          size.value.height - layout.value.height + totalPadding,
           0,
         );
 

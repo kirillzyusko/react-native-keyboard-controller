@@ -124,6 +124,7 @@ function render(
       freeze,
       offset: OFFSET,
       blankSpace: sv(0),
+      contentBlankSpace: sv(0),
       extraContentPadding: sv(0),
     });
 

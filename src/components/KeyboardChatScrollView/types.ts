@@ -94,6 +94,24 @@ export type KeyboardChatScrollViewProps = {
    */
   blankSpace?: SharedValue<number>;
   /**
+   * A shared value representing the empty space (in pixels) at the end of the content itself,
+   * for example the space created by `minHeight` in `contentContainerStyle`.
+   *
+   * `ScrollView` includes this space in the content size, so without this prop it's treated as
+   * messages, and the keyboard lifts the content even if there is enough space below the last message.
+   *
+   * When set:
+   * - the visible part of this space absorbs the keyboard and `extraContentPadding`, and the content
+   * moves only by the excess amount;
+   * - the end of the last message (not the end of the content) is used as the "end" for
+   * `keyboardLiftBehavior="whenAtEnd"` and `onEndVisible`.
+   *
+   * Unlike `blankSpace`, it doesn't add any space — it only describes the space that already exists.
+   *
+   * Has no effect when `inverted` is `true`. Default is `undefined` (equivalent to `0`).
+   */
+  contentBlankSpace?: SharedValue<number>;
+  /**
    * Fires whenever the effective content inset changes — the static `contentInset`
    * prop combined with the dynamic keyboard-driven padding.
    *

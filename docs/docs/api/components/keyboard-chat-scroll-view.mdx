@@ -183,6 +183,43 @@ To fix this, you must either:
 Without one of these solutions, users won't be able to scroll or interact with content in the minimum padding area.
 :::
 
+### `contentBlankSpace`
+
+A [Reanimated `SharedValue<number>`](https://docs.swmansion.com/react-native-reanimated/docs/core/useSharedValue/) representing the empty space at the end of the **content itself** — for example, the space created by `minHeight` in `contentContainerStyle`.
+
+`ScrollView` includes this space in the content size, so by default it is treated as messages, and the keyboard lifts the content even if there is enough empty space below the last message. When `contentBlankSpace` is set:
+
+- the **visible** part of this space absorbs the keyboard and `extraContentPadding`, and the content moves only by the **excess amount**;
+- the end of the last message (not the end of the content) is used as the "end" for `keyboardLiftBehavior="whenAtEnd"` and [`onEndVisible`](#onendvisible).
+
+```tsx
+const contentBlankSpace = useSharedValue(0);
+
+<KeyboardChatScrollView
+  contentBlankSpace={contentBlankSpace}
+  contentContainerStyle={{ minHeight }}
+>
+  <View
+    onLayout={(e) => {
+      contentBlankSpace.value = Math.max(
+        0,
+        minHeight - e.nativeEvent.layout.height,
+      );
+    }}
+  >
+    {/* ...messages... */}
+  </View>
+</KeyboardChatScrollView>;
+```
+
+:::tip `blankSpace` or `contentBlankSpace`?
+[`blankSpace`](#blankspace) **creates** empty space below the content (via `contentInset`). `contentBlankSpace` doesn't add any space — it **describes** the space that you've already reserved inside the content. Use it when the space has to be laid out together with the messages.
+:::
+
+:::note
+This prop has no effect when `inverted` is `true`.
+:::
+
 ### `onContentInsetChange`
 
 A callback fired whenever the effective content inset changes — i.e. the static [`contentInset`](https://reactnative.dev/docs/scrollview#contentinset) prop combined with the dynamic keyboard-driven padding (`keyboardPadding + extraContentPadding`, or `blankSpace` when it dominates).

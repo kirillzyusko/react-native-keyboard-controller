@@ -35,9 +35,10 @@ jest.mock("react-native-reanimated", () => ({
 
 type RenderOptions = Omit<
   Parameters<typeof useExtraContentPadding>[0],
-  "scrollViewRef" | "blankSpace" | "freeze"
+  "scrollViewRef" | "blankSpace" | "contentBlankSpace" | "freeze"
 > & {
   blankSpace?: SharedValue<number>;
+  contentBlankSpace?: SharedValue<number>;
   freeze: boolean | SharedValue<boolean>;
 };
 
@@ -50,6 +51,7 @@ export const createRender = () => {
       useExtraContentPadding({
         scrollViewRef: ref,
         blankSpace: options.blankSpace ?? sv(0),
+        contentBlankSpace: options.contentBlankSpace ?? sv(0),
         freeze: typeof freeze === "boolean" ? sv(freeze) : freeze,
         ...rest,
       });

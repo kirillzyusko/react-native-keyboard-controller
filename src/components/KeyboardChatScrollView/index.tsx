@@ -20,6 +20,7 @@ import type { LayoutChangeEvent } from "react-native";
 
 const ZERO_CONTENT_PADDING = makeMutable(0);
 const ZERO_BLANK_SPACE = makeMutable(0);
+const ZERO_CONTENT_BLANK_SPACE = makeMutable(0);
 
 const KeyboardChatScrollView: React.ForwardRefExoticComponent<
   React.PropsWithChildren<KeyboardChatScrollViewProps> &
@@ -35,6 +36,7 @@ const KeyboardChatScrollView: React.ForwardRefExoticComponent<
       offset = 0,
       extraContentPadding = ZERO_CONTENT_PADDING,
       blankSpace = ZERO_BLANK_SPACE,
+      contentBlankSpace = ZERO_CONTENT_BLANK_SPACE,
       applyWorkaroundForContentInsetHitTestBug = false,
       onLayout: onLayoutProp,
       onContentSizeChange: onContentSizeChangeProp,
@@ -63,6 +65,7 @@ const KeyboardChatScrollView: React.ForwardRefExoticComponent<
       freeze: freezeSV,
       offset,
       blankSpace,
+      contentBlankSpace,
       extraContentPadding,
       initialContentOffsetY: rest.contentOffset?.y,
     });
@@ -72,6 +75,7 @@ const KeyboardChatScrollView: React.ForwardRefExoticComponent<
       extraContentPadding,
       keyboardPadding: padding,
       blankSpace,
+      contentBlankSpace,
       scroll,
       layout,
       size,
@@ -91,6 +95,7 @@ const KeyboardChatScrollView: React.ForwardRefExoticComponent<
       scroll,
       layout,
       size,
+      contentBlankSpace,
       inverted,
       onEndVisible,
     });

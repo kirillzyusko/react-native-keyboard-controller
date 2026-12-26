@@ -353,6 +353,10 @@ As the AI response streams in and grows taller, `contentBelowAnchor` increases a
 On **iOS with React Native 0.81+**, the `contentInset` area created by `blankSpace` may not respond to touch/scroll gestures. To fix this, set `applyWorkaroundForContentInsetHitTestBug={true}` on `KeyboardChatScrollView`, or apply the upstream React Native patch. See the [API reference](../api/components/keyboard-chat-scroll-view#blankspace) for details.
 :::
 
+#### Reserving the space with `minHeight`
+
+If you reserve the space inside the content (for example, with `minHeight` in `contentContainerStyle`), use [`contentBlankSpace`](../api/components/keyboard-chat-scroll-view#contentblankspace) instead of `blankSpace`. It tells `KeyboardChatScrollView` which part of the content is empty, so the keyboard can absorb into it in the same way.
+
 ### Disable keyboard transparency
 
 By default the iOS keyboard is translucent — it blurs whatever sits behind it, so messages scrolled underneath stay faintly visible (the **Messages** app style). Many chat apps — Instagram, and other messengers in general — instead give the keyboard a **solid background that matches the conversation**, hiding the content behind the keyboard entirely and making the keys blend into the chat rather than showing the system blur.

@@ -7,9 +7,12 @@ jest.mock("react-native-reanimated", () => ({
 import {
   clampedScrollTarget,
   computeIOSContentOffset,
+  getContentBlankSpace,
   getEffectiveHeight,
   getMinimumPaddingAbsorbed,
   getScrollEffective,
+  getVisibleContentBlankSpace,
+  isLiftObsolete,
   isScrollAtEnd,
   shouldShiftContent,
 } from "../helpers";
@@ -338,5 +341,41 @@ describe("`clampedScrollTarget` with totalPaddingForMaxScroll", () => {
     expect(clampedScrollTarget(100, 300, 1000, 800)).toBe(
       clampedScrollTarget(100, 300, 1000, 800, undefined),
     );
+  });
+});
+
+describe("`getContentBlankSpace` specification", () => {
+  it("should be limited to the content height", () => {
+    expect(getContentBlankSpace(500, 800, false)).toBe(500);
+    expect(getContentBlankSpace(900, 800, false)).toBe(800);
+    expect(getContentBlankSpace(-10, 800, false)).toBe(0);
+  });
+
+  it("should be 0 for inverted lists", () => {
+    expect(getContentBlankSpace(500, 800, true)).toBe(0);
+  });
+});
+
+describe("`getVisibleContentBlankSpace` specification", () => {
+  it("should return only the visible part", () => {
+    expect(getVisibleContentBlankSpace(1200, 800, 2000, 500, 0)).toBe(500);
+    expect(getVisibleContentBlankSpace(800, 800, 2000, 500, 0)).toBe(100);
+    expect(getVisibleContentBlankSpace(500, 800, 2000, 500, 0)).toBe(0);
+  });
+
+  it("should exclude the part covered by `extraContentPadding`", () => {
+    expect(getVisibleContentBlankSpace(800, 800, 2000, 500, 40)).toBe(60);
+  });
+
+  it("should return 0 when there is no blank space", () => {
+    // the viewport is scrolled past the content into contentInset
+    expect(getVisibleContentBlankSpace(1500, 800, 2000, 0, 0)).toBe(0);
+  });
+});
+
+describe("`isLiftObsolete` specification", () => {
+  it("should ignore pixel rounding of the scroll position", () => {
+    expect(isLiftObsolete(500, 300)).toBe(true);
+    expect(isLiftObsolete(300.33, 300)).toBe(false);
   });
 });

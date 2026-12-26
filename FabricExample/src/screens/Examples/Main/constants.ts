@@ -172,6 +172,12 @@ export const examples: Example[] = [
     icons: "🤖 💬",
   },
   {
+    title: "Content blank space chat",
+    testID: "content_blank_space_chat",
+    info: ScreenNames.CONTENT_BLANK_SPACE_CHAT,
+    icons: "🤖 📌",
+  },
+  {
     title: "Keyboard Effects",
     testID: "keyboard_effects",
     info: ScreenNames.KEYBOARD_EFFECTS,
