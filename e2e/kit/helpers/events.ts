@@ -17,6 +17,7 @@ function parseRow(line: string) {
 
   return {
     name,
+    count: Number(line.match(/ \[x(\d+)\]/)?.[1] ?? 1),
     height: Number(height),
     peak: Number(peak),
     target: Number(target),

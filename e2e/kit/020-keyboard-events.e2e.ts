@@ -19,7 +19,7 @@ import {
   openExample,
   takeEvents,
 } from "./helpers/events";
-import { test } from "./helpers/test";
+import { iosVersion, test } from "./helpers/test";
 import parseDeviceName from "./utils/parseDeviceName";
 
 const ios = device.getPlatform() === "ios";
@@ -58,10 +58,10 @@ async function swipeBack(mode: "follow" | "slide") {
   const chat = element(by.id("chat.scroll"));
 
   // Hold past the keyboard animation duration, then release short of halfway.
-  await chat.longPressAndDrag(50, 0, 0.35, chat, 0.22, 0.35, "slow", 750);
+  await chat.longPressAndDrag(50, 0.08, 0.35, chat, 0.3, 0.35, "slow", 750);
   const cancelled = await takeEvents();
 
-  await chat.swipe("right", "slow", 0.9, 0, 0.35);
+  await chat.swipe("right", "slow", 0.82, 0.08, 0.35);
   await waitForElementById("chats.ksu");
   const completed = await takeEvents();
 
@@ -469,12 +469,22 @@ describe("Keyboard events", () => {
     async () => {
       const { opened, cancelled, completed } = await swipeBack("follow");
 
-      expect(cancelled.sequence).toBe("onStart onMove onStart onEnd");
-      expect(cancelled.boundaries.map(({ height }) => height)).toEqual([
-        0,
-        opened.height,
-        opened.height,
-      ]);
+      // Older UIKit can send one final frame as it restores the responder.
+      expect(cancelled.sequence).toMatch(
+        iosVersion < 26
+          ? /^onStart onMove onStart( onMove)? onEnd$/
+          : /^onStart onMove onStart onEnd$/,
+      );
+      expect(cancelled.motion[0].height).toBe(0);
+
+      for (const frame of cancelled.motion.slice(2)) {
+        expect(frame).toMatchObject({
+          count: 1,
+          height: opened.height,
+          peak: 1,
+          target: opened.target,
+        });
+      }
       expect(cancelled.notifications).toBe(
         "keyboardWillHide keyboardWillShow keyboardDidShow",
       );
@@ -482,18 +492,16 @@ describe("Keyboard events", () => {
     },
   );
 
-  test.ios(
+  // #1773: the system content swipe requires iOS 26. On older runtimes
+  // Detox's drag dismisses the keyboard without triggering the edge gesture.
+  test.when(iosVersion >= 26)(
     "keeps the keyboard still until the slide transition finishes",
     async () => {
-      const { opened, cancelled, completed } = await swipeBack("slide");
+      const { cancelled, completed } = await swipeBack("slide");
 
-      // Older versions of UIKit may reattach the accessory on cancellation.
-      expect(["", "onStart onEnd"]).toContain(cancelled.sequence);
-
-      for (const event of cancelled.motion) {
-        expect(event.height).toBe(opened.height);
-      }
+      expect(cancelled.sequence).toBe("");
       expect(completed.sequence).toBe("onStart onEnd");
+      expect(completed.notifications).toBe("keyboardWillHide keyboardDidHide");
     },
   );
 
