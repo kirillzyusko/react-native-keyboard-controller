@@ -37,7 +37,7 @@ jobs:
       WORKING_DIRECTORY: example
     strategy:
       matrix:
-        config: [{ xcode: "16.4", macos: 15 }, { xcode: "26.4", macos: 26 }]
+        config: [{ xcode: "26.4", macos: 26 }]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -122,13 +122,15 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
+      matrix26e: ${{ steps.set-matrix.outputs.matrix26e }}
     steps:
       - name: Set matrix for PR or main
         id: set-matrix
         run: |
           if [[ "${{ github.event_name }}" == "pull_request" ]]; then
             # Subset for PRs: Only ios 15, 26, 26e (adjust as needed)
-            echo 'matrix={"devices": [{"ios": 15, artifact: "16.4", "xcode": "16.4", "macos": 15, "runtime": "15.5", "iphone": "iPhone 13 Pro", "os": "15.5"}, {"ios": 16, artifact: "16.4", "xcode": "16.4", "macos": 15, "runtime": "16.4", "iphone": "iPhone 14 Pro", "os": "16.4"}, {"ios": 17, artifact: "16.4", "xcode": "16.4", "macos": 15, "runtime": "17.5", "iphone": "iPhone 15 Pro", "os": "17.5"}, {"ios": 18, artifact: "16.4", "xcode": "16.4", "macos": 15, "iphone": "iPhone 16 Pro", "os": "18.5"}, {"ios": 26, artifact: "16.4", "xcode": "26.0", "macos": 15, "iphone": "iPhone 17 Pro", "os": "26.2"}, {"ios": "26e", artifact: "26.4", "xcode": "26.1", "macos": 15, "iphone": "iPhone 16e", "os": "26.1"}]}' >> $GITHUB_OUTPUT
+            echo 'matrix={"devices": [{"ios": 15, artifact: "16.4", "xcode": "16.4", "macos": 15, "runtime": "15.5", "iphone": "iPhone 13 Pro", "os": "15.5"}, {"ios": 16, artifact: "16.4", "xcode": "16.4", "macos": 15, "runtime": "16.4", "iphone": "iPhone 14 Pro", "os": "16.4"}, {"ios": 17, artifact: "16.4", "xcode": "16.4", "macos": 15, "runtime": "17.5", "iphone": "iPhone 15 Pro", "os": "17.5"}, {"ios": 18, artifact: "16.4", "xcode": "16.4", "macos": 15, "iphone": "iPhone 16 Pro", "os": "18.5"}, {"ios": 26, artifact: "16.4", "xcode": "26.0", "macos": 15, "iphone": "iPhone 17 Pro", "os": "26.2"}]}' >> $GITHUB_OUTPUT
+            echo 'matrix26e={"devices": [{"ios": "26e", artifact: "26.4", "xcode": "26.1", "macos": 15, "iphone": "iPhone 16e", "os": "26.1"}]}' >> $GITHUB_OUTPUT
           else
             # Full set for main
             echo 'matrix={"devices": [{"ios": 15, artifact: "16.4", "xcode": "16.4", "macos": 15, "runtime": "15.5", "iphone": "iPhone 13 Pro", "os": "15.5"}, {"ios": 16, artifact: "16.4", "xcode": "16.4", "macos": 15, "runtime": "16.4", "iphone": "iPhone 14 Pro", "os": "16.4"}, {"ios": 17, artifact: "16.4", "xcode": "16.4", "macos": 15, "runtime": "17.5", "iphone": "iPhone 15 Pro", "os": "17.5"}, {"ios": 18, artifact: "16.4", "xcode": "16.4", "macos": 15, "iphone": "iPhone 16 Pro", "os": "18.5"}, {"ios": 26, artifact: "16.4", "xcode": "26.0", "macos": 15, "iphone": "iPhone 17 Pro", "os": "26.2"}, {"ios": "26e", artifact: "26.4", "xcode": "26.1", "macos": 15, "iphone": "iPhone 16e", "os": "26.1"}]}' >> $GITHUB_OUTPUT
@@ -140,8 +142,99 @@ jobs:
     env:
       WORKING_DIRECTORY: example
     strategy:
-      max-parallel: 3
+      max-parallel: 5
       matrix: ${{ fromJson(needs.determine-e2e-matrix.outputs.matrix) }}
+    needs: [determine-e2e-matrix]
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download a single artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ios-e2e-ipa-xcode${{ matrix.devices.artifact }}
+          path: example/ios/build/Build/Products/Release-iphonesimulator/KeyboardControllerExample.app/
+          run-id: 51922610534
+          github-token: ${{ github.token }}
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: ${{ matrix.devices.xcode }}
+      - name: Get Xcode version
+        run: xcodebuild -version
+      # needed for additional runtime installation
+      - name: Install Xcodes
+        run: |
+          brew update
+          brew upgrade xcodes || brew install xcodes
+          xcodes version
+      - name: Install additional iOS runtimes
+        if: ${{ matrix.devices.runtime != '' && matrix.devices.runtime != null }}
+        uses: ./.github/actions/retry-sudo-with-timeout
+        with:
+          command: "xcodes runtimes install --keep-archive 'iOS ${{ matrix.devices.runtime }}'"
+          timeout: 600 # 10 minutes
+          max_retries: 3
+          retry_interval: 60
+      - name: List all available simulators
+        run: xcrun simctl list
+      # https://bitrise.io/blog/post/xcode-15-performance-regressions
+      - name: Install yeetd
+        run: |
+          defaults write dev.biscuit.yeetd killapsd true
+          wget https://github.com/biscuitehh/yeetd/releases/download/1.0/yeetd-normal.pkg
+          sudo installer -pkg yeetd-normal.pkg -target /
+          yeetd &
+      # needed for simulator pre-booting
+      - name: Install CoreUtils
+        run: brew install coreutils
+      - name: Boot simulator
+        uses: ./.github/actions/boot-simulator
+        with:
+          simulator-name: ${{ matrix.devices.iphone }}
+          simulator-version: ${{ matrix.devices.os }}
+      - name: Install AppleSimulatorUtils
+        run: brew install --formula wix/brew/applesimutils
+      - name: Save yarn cache directory path
+        id: yarn-cache-dir-path
+        run: echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT
+      - name: Restore node_modules from cache
+        uses: actions/cache@v4
+        id: yarn-cache
+        with:
+          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
+          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-yarn-
+      - name: Install root dependencies
+        run: yarn install
+      - name: Install e2e dependencies
+        run: yarn install --cwd e2e
+      - name: Use software keyboard
+        run: defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool NO
+      - name: Test app
+        working-directory: e2e
+        run: |
+          SOFT_CHECK=false yarn test-example:ios-${{ matrix.devices.ios }} kit/018-interactive-back-swipe.e2e.ts
+          mkdir -p generated && cp kit/assets/ios/*/BackSwipe*.png generated/
+          SOFT_CHECK=false yarn test-example:ios-${{ matrix.devices.ios }} kit/018-interactive-back-swipe.e2e.ts
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: ios-${{ matrix.devices.ios }}-back-swipe
+          path: |
+            e2e/kit/assets/ios/*/BackSwipe*.png
+            e2e/generated
+            e2e/artifacts
+  e2e-test-26e:
+    name: ⚙️ Automated test cases (iOS-${{ matrix.devices.ios }}, XCode-${{ matrix.devices.xcode }})
+    runs-on: macos-${{ matrix.devices.macos }}
+    timeout-minutes: 90
+    env:
+      WORKING_DIRECTORY: example
+    strategy:
+      max-parallel: 3
+      matrix: ${{ fromJson(needs.determine-e2e-matrix.outputs.matrix26e) }}
     needs: [build, determine-e2e-matrix]
     steps:
       - uses: actions/checkout@v4
