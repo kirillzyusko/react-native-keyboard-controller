@@ -139,4 +139,76 @@ async function expectBitmapsToBeEqual(
   verifyBitmapsToBeEqual(tempImagePath, screenName, acceptableDiffPercent);
 }
 
-export { expectBitmapsToBeEqual, expectElementBitmapsToBeEqual };
+/**
+ * Compares a state that exists only while the `action` is running (i. e. a
+ * gesture that is held in the middle). Screenshots are taken all this time, and
+ * the changed state that stays on the screen for the longest time gets compared.
+ */
+async function expectBitmapsToBeEqualDuring(
+  action: () => Promise<void>,
+  screenName: string,
+  acceptableDiffPercent = 0.1,
+): Promise<void> {
+  const imagePaths = [await device.takeScreenshot(screenName)];
+  let isRunning = true;
+
+  const run = async () => {
+    try {
+      await action();
+    } finally {
+      isRunning = false;
+    }
+  };
+  const takeScreenshots = async () => {
+    while (isRunning) {
+      imagePaths.push(await device.takeScreenshot(screenName));
+    }
+  };
+
+  await Promise.all([run(), takeScreenshots()]);
+
+  const images = imagePaths.map((path) => fs.readFileSync(path));
+  // identical files are frequent here, and they don't have to be decoded
+  const isEqual = (first: number, second: number, diffPercent: number) =>
+    images[first].equals(images[second]) ||
+    checkIsScreenShotMatch(images[first], images[second], diffPercent).matched;
+
+  let longest = { index: 0, length: 1 };
+  let length = 1;
+  let isChanged = false;
+
+  for (let index = 2; index < images.length; index++) {
+    if (!isEqual(index - 1, index, acceptableDiffPercent)) {
+      length = 1;
+      continue;
+    }
+
+    length++;
+
+    if (length === 2) {
+      // 2% is more than any noise (blinking cursor, status bar, etc.)
+      isChanged = !isEqual(0, index, 2);
+    }
+    if (isChanged && length > longest.length) {
+      longest = { index, length };
+    }
+  }
+
+  if (longest.length === 1) {
+    throw new Error(
+      `The screen for '${screenName}' didn't change or didn't stop`,
+    );
+  }
+
+  verifyBitmapsToBeEqual(
+    imagePaths[longest.index],
+    screenName,
+    acceptableDiffPercent,
+  );
+}
+
+export {
+  expectBitmapsToBeEqual,
+  expectBitmapsToBeEqualDuring,
+  expectElementBitmapsToBeEqual,
+};
