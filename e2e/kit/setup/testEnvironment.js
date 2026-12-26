@@ -1,4 +1,4 @@
-// cspell:ignore dynamiclib DYLD fobjc mios SIMCTL xcrun
+// cspell:ignore dylib dynamiclib DYLD fobjc mios SIMCTL xcrun
 const { execFileSync } = require("child_process");
 const os = require("os");
 const path = require("path");
