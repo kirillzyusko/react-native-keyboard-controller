@@ -145,7 +145,7 @@ describe("Keyboard events", () => {
     "resizes on rotation and restores the portrait height",
     async () => {
       await openExample("aware_scroll_view");
-      const opened = await focus("TextInput#1");
+      const opened = await focus("TextInput#3");
       const log = await rotate();
 
       expect(log.sequence).toMatch(
@@ -160,11 +160,22 @@ describe("Keyboard events", () => {
       expect(log.end.height).toBe(opened.height);
       expect(log.end.target).toBe(opened.target);
 
-      // #1804: the next focus change must not reuse the landscape height.
-      const switched = await eventsAfter("TextInput#2");
+      // Scroll in the left margin so the gesture can't focus another field.
+      await element(by.id("aware_scroll_view_container")).scrollTo(
+        "top",
+        0.02,
+        0.25,
+      );
+      // #1804: both fields use the same keyboard. Only the target changes.
+      const switched = await eventsAfter("TextInput#1");
 
-      expect(switched.sequence).toMatch(focusChange);
-      expect(switched.motion[0].height).toBe(opened.height);
+      expect(switched.sequence).toBe("onStart onEnd");
+      expect(switched.notifications).toBe("keyboardWillShow keyboardDidShow");
+      expect(switched.motion.map(({ height }) => height)).toEqual([
+        opened.height,
+        opened.height,
+      ]);
+      expect(switched.end.target).toBe(switched.inputs[0].target);
       expect(switched.end.target).not.toBe(opened.target);
     },
   );
