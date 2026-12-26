@@ -158,13 +158,15 @@ public final class KeyboardTrackingView: UIView {
     }
   }
 
-  /// `true` when a gesture moves the keyboard: it pushes the keyboard below the bottom edge of its window.
-  /// A keyboard that only changes its height (i. e. loses its suggestion bar) stays on this edge
+  /// `true` when a gesture moves the keyboard: it pushes a part of the keyboard below the bottom edge of its window.
+  /// A keyboard that only changes its height (i. e. loses its suggestion bar) stays on this edge,
+  /// and a keyboard that UIKit hides is below this edge as a whole
   private var isKeyboardUnderGesture: Bool {
     // if the keyboard can't be found, we don't know: keep the events as they were
     guard let keyboardView = UIWindow.keyboardView, let window = keyboardView.window else { return true }
+    let bottomEdge = round(window.bounds.height)
 
-    return round(keyboardView.frame.maxY) > round(window.bounds.height)
+    return round(keyboardView.frame.minY) < bottomEdge && round(keyboardView.frame.maxY) > bottomEdge
   }
 
   func interactive(point: CGPoint) -> CGFloat {
