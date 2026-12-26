@@ -293,7 +293,7 @@ const CustomButton: KeyboardToolbarProps["button"] = ({
 // ...
 
 <KeyboardToolbar>
-  <KeyboardToolbar.Next button={CustomButton} />
+  <KeyboardToolbar.Done button={CustomButton} />
 </KeyboardToolbar>;
 ```
 
