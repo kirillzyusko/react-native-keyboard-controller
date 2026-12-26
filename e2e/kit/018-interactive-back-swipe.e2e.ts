@@ -18,6 +18,7 @@ import {
   duringBackGesture,
   isPredictiveBackEnabled,
 } from "./helpers/backGesture";
+import { getKeyboardTop } from "./helpers/keyboard";
 
 // in the order in which the config sheet switches them ("slide" is the default)
 const MODES = [
@@ -42,6 +43,15 @@ const itWithPredictiveBack = isPredictiveBackEnabled() ? it : it.skip;
 
 const expectScreen = (name: string) =>
   waitForExpect(() => expectBitmapsToBeEqual(name, ACCEPTABLE_DIFF_PERCENT));
+
+// Detox doesn't wait for the keyboard on Android, and a screenshot that is taken
+// before the keyboard appears would become a baseline.
+const waitForKeyboard = () =>
+  waitForExpect(async () => {
+    if (getKeyboardTop() === undefined) {
+      throw new Error("The keyboard is not shown");
+    }
+  });
 
 /**
  * Swipes back, compares the screen while the finger is held in the middle and
@@ -184,6 +194,7 @@ describe("Interactive back swipe", () => {
         expectScreen("BackSwipePredictiveChatHeld");
 
       await waitAndTap("chat.input");
+      await waitForKeyboard();
       await expectScreen("BackSwipeChat");
 
       // the system draws its arrow in a different place during the first gesture
