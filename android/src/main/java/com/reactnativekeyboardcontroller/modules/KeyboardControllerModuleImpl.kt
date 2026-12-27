@@ -143,7 +143,11 @@ class KeyboardControllerModuleImpl(
   // endregion
 
   // region Module constants
-  fun getConstants(): MutableMap<String, Any> = mutableMapOf("keyboardBorderRadius" to 0)
+  fun getConstants(): MutableMap<String, Any> =
+    mutableMapOf(
+      "keyboardBorderRadius" to 0,
+      "isSupported" to true,
+    )
 
   companion object {
     const val NAME = "KeyboardController"

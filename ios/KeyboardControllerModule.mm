@@ -53,6 +53,7 @@ RCT_EXPORT_MODULE()
 {
   return @{
     @"keyboardBorderRadius" : @([KeyboardExtenderContainerView keyboardBorderRadius]),
+    @"isSupported" : @YES,
   };
 }
 

@@ -129,6 +129,20 @@ type KeyboardEventData = {
 };
 ```
 
+### `isSupported` <Since version="1.26.0" />
+
+```ts
+static isSupported(): boolean;
+```
+
+This method returns `true` if the library can track the keyboard on the current platform. It always returns `true` on iOS and Android, on the [web](../guides/web-support.mdx) the answer depends on the browser, and on other platforms (where the library does nothing) it returns `false`.
+
+```ts
+if (!KeyboardController.isSupported()) {
+  // fallback to a layout that doesn't rely on keyboard tracking
+}
+```
+
 ### `setFocusTo`
 
 ```ts

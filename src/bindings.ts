@@ -30,6 +30,7 @@ export const KeyboardControllerNative: KeyboardControllerNativeModule = {
   removeListeners: NOOP,
   getConstants: () => ({
     keyboardBorderRadius: 0,
+    isSupported: false,
   }),
 };
 /**

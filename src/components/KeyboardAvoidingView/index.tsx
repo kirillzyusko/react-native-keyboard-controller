@@ -1,5 +1,5 @@
 import React, { forwardRef, useCallback, useMemo } from "react";
-import { View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import Reanimated, {
   interpolate,
   runOnUI,
@@ -14,7 +14,7 @@ import useCombinedRef from "../hooks/useCombinedRef";
 
 import { useKeyboardAnimation, useTranslateAnimation } from "./hooks";
 
-import type { LayoutRectangle, ViewProps } from "react-native";
+import type { DimensionValue, LayoutRectangle, ViewProps } from "react-native";
 
 export type KeyboardAvoidingViewBaseProps = {
   /**
@@ -52,6 +52,7 @@ export type KeyboardAvoidingViewProps = KeyboardAvoidingViewBaseProps & {
   contentContainerStyle?: ViewProps["style"];
 };
 
+const OS = Platform.OS;
 const defaultLayout: LayoutRectangle = {
   x: 0,
   y: 0,
@@ -97,6 +98,11 @@ const KeyboardAvoidingView = forwardRef<
     const { translate, padding } = useTranslateAnimation();
     const keyboard = useKeyboardAnimation();
     const { height: screenHeight } = useWindowDimensions();
+    // In a browser `flex: 0` collapses the view (its basis is `0%` there), and a style that an
+    // animated style has set stays after the style stops returning it. So on the web the height
+    // is limited by `maxHeight`, which returns to its own value when the keyboard hides.
+    const maxHeight =
+      StyleSheet.flatten(style)?.maxHeight ?? ("none" as DimensionValue);
 
     const relativeKeyboardHeight = useCallback(() => {
       "worklet";
@@ -177,6 +183,13 @@ const KeyboardAvoidingView = forwardRef<
 
       switch (behavior) {
         case "height":
+          if (OS === "web") {
+            return {
+              maxHeight:
+                !keyboard.isClosed.value && height > 0 ? height : maxHeight,
+            };
+          }
+
           if (!keyboard.isClosed.value && height > 0) {
             return {
               height,
@@ -201,7 +214,7 @@ const KeyboardAvoidingView = forwardRef<
         default:
           return {};
       }
-    }, [behavior, enabled, interpolateToRelativeKeyboardHeight]);
+    }, [behavior, enabled, interpolateToRelativeKeyboardHeight, maxHeight]);
     const combinedRef = useCombinedRef(internalRef, ref);
     const isPositionBehavior = behavior === "position";
     const containerStyle = isPositionBehavior ? contentContainerStyle : style;

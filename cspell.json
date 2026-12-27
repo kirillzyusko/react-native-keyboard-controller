@@ -212,7 +212,10 @@
     "swiftpm",
     "xcframeworks",
     "nums",
-    "ktlint"
+    "ktlint",
+    "contenteditable",
+    "inputmode",
+    "geometrychange"
   ],
   "ignorePaths": [
     "node_modules",

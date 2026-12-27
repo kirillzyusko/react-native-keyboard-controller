@@ -50,6 +50,7 @@ const dismiss = async (options?: Partial<DismissOptions>): Promise<void> => {
 };
 const isVisible = () => !isClosed;
 const state = () => lastState;
+const isSupported = () => KeyboardControllerNative.getConstants().isSupported;
 
 /**
  * KeyboardController module. Helps to perform imperative actions/checks with keyboard.
@@ -63,4 +64,5 @@ export const KeyboardController: KeyboardControllerModule = {
   dismiss,
   isVisible,
   state,
+  isSupported,
 };

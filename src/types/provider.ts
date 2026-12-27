@@ -40,4 +40,13 @@ export type KeyboardProviderProps = {
    * @platform ios
    */
   preload?: boolean;
+  /**
+   * A boolean prop indicating whether the library handles the keyboard in a browser. The support is experimental:
+   * the browser tells where the keyboard is going to be and the library predicts how it moves there.
+   * When it is `false` the browser handles the keyboard itself, and the values of the library never change.
+   * Defaults to `false`.
+   *
+   * @platform web
+   */
+  enableOnWeb?: boolean;
 };

@@ -5,6 +5,7 @@ import type { TurboModule } from "react-native";
 export interface Spec extends TurboModule {
   readonly getConstants: () => {
     keyboardBorderRadius: number;
+    isSupported: boolean;
   };
 
   // methods
