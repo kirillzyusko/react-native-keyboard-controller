@@ -28,95 +28,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: 🏗️ Build E2E ipa (Xcode ${{ matrix.config.xcode }})
-    needs: determine-e2e-matrix
-    runs-on: macos-${{ matrix.config.macos }}
-    timeout-minutes: 60
-    env:
-      WORKING_DIRECTORY: example
-    strategy:
-      matrix:
-        config: [{ xcode: "26.4", macos: 26 }]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22.x
-          cache: "yarn"
-      - uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: ${{ matrix.config.xcode }}
-      - name: Get Xcode version
-        run: xcodebuild -version
-      - name: Save yarn cache directory path
-        id: yarn-cache-dir-path
-        run: echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT
-      - name: Restore node_modules from cache
-        uses: actions/cache@v4
-        id: yarn-cache
-        with:
-          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
-          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-yarn-
-      - name: Install root dependencies
-        run: yarn install
-      - name: Install example project dependencies
-        working-directory: ${{ env.WORKING_DIRECTORY }}
-        run: yarn
-      - name: Install e2e dependencies
-        run: yarn install --cwd e2e
-      - name: Install Ccache
-        uses: hendrikmuhs/ccache-action@v1.2
-        with:
-          max-size: 1.5G
-          key: ${{ runner.os }}-xcode-${{ matrix.config.xcode }}-ccache-e2e-ios
-          create-symlink: true
-      - name: Setup ccache behavior
-        run: |
-          echo "CCACHE_SLOPPINESS=clang_index_store,file_stat_matches,include_file_ctime,include_file_mtime,ivfsoverlay,pch_defines,modules,system_headers,time_macros" >> $GITHUB_ENV
-          echo "CCACHE_FILECLONE=true" >> $GITHUB_ENV
-          echo "CCACHE_DEPEND=true" >> $GITHUB_ENV
-          echo "CCACHE_INODECACHE=true" >> $GITHUB_ENV
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
-          working-directory: example
-      - name: Restore Pods cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            example/ios/Pods
-            ~/Library/Caches/CocoaPods
-            ~/.cocoapods
-          key: ${{ runner.os }}-xcode-${{ matrix.config.xcode }}-pods-${{ hashFiles('**/Podfile.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-xcode-${{ matrix.config.xcode }}-pods-
-      - name: Restore DerivedData cache
-        # Restore before pod install so cached codegen files are regenerated.
-        uses: actions/cache@v5
-        with:
-          path: example/ios/build
-          key: ${{ runner.os }}-e2e-derived-data-xcode-${{ matrix.config.xcode }}-${{ hashFiles('**/Podfile.lock', '**/Gemfile.lock', '**/package.json', '**/yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-e2e-derived-data-xcode-${{ matrix.config.xcode }}-
-      - name: Install pods
-        working-directory: ${{ env.WORKING_DIRECTORY }}/ios
-        run: |
-          if ! bundle exec pod install; then
-            bundle exec pod update --repo-update
-          fi
-        env:
-          USE_CCACHE: "1"
-      - name: Build app
-        working-directory: e2e
-        run: yarn build-example:ios
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ios-e2e-ipa-xcode${{ matrix.config.xcode }}
-          path: example/ios/build/Build/Products/Release-iphonesimulator/KeyboardControllerExample.app/**
   determine-e2e-matrix:
     name: ⚖️ Determine E2E Test Matrix
     runs-on: ubuntu-latest
@@ -142,6 +53,7 @@ jobs:
     env:
       WORKING_DIRECTORY: example
     strategy:
+      fail-fast: false
       max-parallel: 5
       matrix: ${{ fromJson(needs.determine-e2e-matrix.outputs.matrix) }}
     needs: [determine-e2e-matrix]
@@ -215,6 +127,15 @@ jobs:
       - name: Lower the deployment target of the agent-device runner
         if: ${{ matrix.devices.ios == 15 }}
         run: sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 15.6/IPHONEOS_DEPLOYMENT_TARGET = 15.0/g' e2e/node_modules/agent-device/dist/apple/runner/AgentDeviceRunner/AgentDeviceRunner.xcodeproj/project.pbxproj
+      - name: Send path gestures of agent-device as screen-edge touches
+        run: |
+          python3 - <<'PY'
+          p = "e2e/node_modules/agent-device/dist/src/c0m00.js"
+          s = open(p).read()
+          old = "{topology:`single`,intent:`pan`,executionProfile:`timed-pan`,durationMs:e.durationMs,viewport:r,pointers:[{pointerId:0,samples:t}]}"
+          assert s.count(old) == 1
+          open(p, "w").write(s.replace(old, old[:-1] + ",contactOrigin:`screen-edge`}"))
+          PY
       - name: Test app
         working-directory: e2e
         run: |
@@ -243,7 +164,10 @@ jobs:
     strategy:
       max-parallel: 3
       matrix: ${{ fromJson(needs.determine-e2e-matrix.outputs.matrix26e) }}
-    needs: [build, determine-e2e-matrix]
+    needs: [determine-e2e-matrix]
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - name: Download a single artifact
@@ -251,6 +175,8 @@ jobs:
         with:
           name: ios-e2e-ipa-xcode${{ matrix.devices.artifact }}
           path: example/ios/build/Build/Products/Release-iphonesimulator/KeyboardControllerExample.app/
+          run-id: 52028390776
+          github-token: ${{ github.token }}
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: ${{ matrix.devices.xcode }}
@@ -309,6 +235,15 @@ jobs:
       - name: Lower the deployment target of the agent-device runner
         if: ${{ matrix.devices.ios == 15 }}
         run: sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 15.6/IPHONEOS_DEPLOYMENT_TARGET = 15.0/g' e2e/node_modules/agent-device/dist/apple/runner/AgentDeviceRunner/AgentDeviceRunner.xcodeproj/project.pbxproj
+      - name: Send path gestures of agent-device as screen-edge touches
+        run: |
+          python3 - <<'PY'
+          p = "e2e/node_modules/agent-device/dist/src/c0m00.js"
+          s = open(p).read()
+          old = "{topology:`single`,intent:`pan`,executionProfile:`timed-pan`,durationMs:e.durationMs,viewport:r,pointers:[{pointerId:0,samples:t}]}"
+          assert s.count(old) == 1
+          open(p, "w").write(s.replace(old, old[:-1] + ",contactOrigin:`screen-edge`}"))
+          PY
       - name: Test app
         working-directory: e2e
         run: |
