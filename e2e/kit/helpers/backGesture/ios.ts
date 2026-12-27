@@ -6,6 +6,7 @@ import { promisify } from "util";
 import { config } from "detox/internals";
 
 import { delay } from "../actions";
+import { waitForCompletion } from "../awaitable";
 
 // Detox creates touches inside of the app, and the system "swipe back" gesture
 // doesn't react to them. `agent-device` sends touches through the system.
@@ -83,7 +84,10 @@ const getAppId = () => {
  */
 export const prepareBackSwipe = async (): Promise<void> => {
   await agentDevice("open", getAppId());
-  await agentDevice("prepare", "ios-runner");
+  // the first start on a fresh simulator may be interrupted
+  await waitForCompletion(async () => {
+    await agentDevice("prepare", "ios-runner");
+  });
 };
 
 export const releaseBackSwipe = async (): Promise<void> => {
