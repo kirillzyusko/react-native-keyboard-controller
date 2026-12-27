@@ -1,11 +1,12 @@
 ---
 sidebar_position: 3.5
-description: A guide that explains what happens to the keyboard when a screen is swiped back on iOS and how to choose the behavior that fits your app
+description: A guide that explains what happens to the keyboard when a screen is swiped back on iOS and Android and how to choose the behavior that fits your app
 keywords:
   [
     react-native-keyboard-controller,
     interactive back swipe,
     swipe back,
+    predictive back,
     native stack,
     react-native-screens,
     keyboard,
@@ -19,6 +20,8 @@ sidebar_custom_props:
 On iOS a screen can be swiped back while the keyboard is open. The keyboard is a part of this transition, so it's the transition that decides what happens to the keyboard - and the library keeps your layout in sync with it.
 
 There is no API to learn: you pick the behavior with the options of the screen, and all hooks and components of this library follow the keyboard.
+
+On Android a back gesture closes the keyboard first, see [Android](#android).
 
 import Video from "@site/src/components/Video";
 
@@ -101,6 +104,29 @@ In **Follow** the keyboard is hidden by a regular animation, and the only unusua
 It looks like an [interactive dismissal](./interactive-keyboard.mdx), but it works in a different way. In an interactive dismissal the finger moves the keyboard itself: there is no animation, and nobody knows where the keyboard stops until the finger is lifted. Here the animation with a known destination exists from the very beginning, and the gesture only controls its progress. Both cases are compared in the [order of events](../api/hooks/keyboard/use-keyboard-handler/index.mdx#order-of-events).
 :::
 
+## Android
+
+On Android a back gesture never moves the keyboard together with the screen. While the keyboard is open, the system gives the gesture to the keyboard: the keyboard closes and the screen stays where it is. Only the next back gesture goes to the previous screen. The options of the screen don't change it, so there is nothing to choose.
+
+<Video
+  src="/video/interactive-back-swipe/android.mp4"
+  style={{ height: "40vh" }}
+/>
+
+How the keyboard closes depends on the [predictive back gesture](https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture), which is enabled by default for apps that target Android 16 when they run on Android 16 or newer:
+
+- with predictive back the keyboard goes down a little while you drag, comes back if you cancel the gesture and closes when you lift the finger (as in the video above);
+- without predictive back nothing happens while you drag, and the keyboard closes with a regular animation once the gesture is finished.
+
+This is what your [handler](../api/hooks/keyboard/use-keyboard-handler/index.mdx) receives:
+
+|                             | Gesture starts          | Finger moves                        | Gesture is finished                  | Gesture is cancelled                       |
+| --------------------------- | ----------------------- | ----------------------------------- | ------------------------------------ | ------------------------------------------ |
+| **Predictive back**         | `onStart` (`height: 0`) | `onMove` with the keyboard position | `onMove`, then `onEnd` (`height: 0`) | `onMove`, then `onEnd` (keyboard `height`) |
+| **Without predictive back** | -                       | -                                   | regular events of a closing keyboard | -                                          |
+
+As in **Follow**, predictive back hides the keyboard with a regular animation whose time is set by your finger, so you get `onMove` and not `onInteractive`. If the gesture gets cancelled, there is no second `onStart`: the keyboard comes back with `onMove`, and `onEnd` reports its `height`.
+
 ## Good to know
 
 - The values are shared between screens, and in **Slide** they describe the screen that owns the keyboard until the swipe is over. If the screen that gets revealed has content that depends on the keyboard, disable it while this screen is not focused (i. e. `enabled={isFocused}` for `KeyboardAvoidingView` or `KeyboardStickyView`), otherwise this content stays lifted during the swipe.
@@ -109,7 +135,6 @@ It looks like an [interactive dismissal](./interactive-keyboard.mdx), but it wor
 - Before iOS 26 `fullScreenGestureEnabled: true` turns the default `animation` into a custom transition, so you'll get **Follow** instead of **Slide**.
 - Before iOS 26 the [`offset`](../api/views/keyboard-gesture-area.mdx#offset) of `KeyboardGestureArea` is an invisible view attached to the keyboard, and in **Follow** the transition moves the keyboard together with it. The keyboard travels a longer way than your content, so in the middle of the swipe there is a gap between them (a part of `offset`).
 - [JS stack](https://reactnavigation.org/docs/stack-navigator#keyboardhandlingenabled) closes the keyboard when the gesture starts and restores it if the gesture gets cancelled, so you get **Dismiss** there.
-- On Android a back gesture closes the keyboard first, and only the next one goes to the previous screen.
 
 ## Example
 
