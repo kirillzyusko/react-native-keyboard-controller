@@ -1,5 +1,6 @@
 import React, { forwardRef, useCallback, useState } from "react";
 import {
+  type Animated,
   type LayoutChangeEvent,
   type ScrollViewProps,
   StyleSheet,
@@ -20,10 +21,9 @@ import {
 } from "./styles";
 
 import type { RefCallback } from "react";
-import type { SharedValue } from "react-native-reanimated";
 
 type VirtualizedListScrollViewProps = ScrollViewProps & {
-  extraContentPadding?: SharedValue<number>;
+  extraContentPadding?: Animated.Value;
   chatScrollViewRef?: { current: KeyboardChatScrollViewRef | null };
 };
 
@@ -66,7 +66,7 @@ const VirtualizedListScrollView = forwardRef<
     const { bottom } = useSafeAreaInsets();
     const chatKitOffset = bottom - MARGIN;
 
-    const { inverted, freeze, mode, keyboardLiftBehavior } =
+    const { inverted, freeze, mode, keyboardLiftBehavior, blankSpace } =
       useChatConfigStore();
 
     // only FlatList and FlashList supports `inverted` prop
@@ -85,6 +85,7 @@ const VirtualizedListScrollView = forwardRef<
         <KeyboardChatScrollView
           ref={combinedRef}
           automaticallyAdjustContentInsets={false}
+          blankSpace={blankSpace}
           contentContainerStyle={
             isInvertedSupported
               ? invertedContentContainerStyle

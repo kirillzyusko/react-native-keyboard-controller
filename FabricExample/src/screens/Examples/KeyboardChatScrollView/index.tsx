@@ -1,4 +1,3 @@
-import { LegendList } from "@legendapp/list/react-native";
 import { FlashList } from "@shopify/flash-list";
 import React, {
   useCallback,
@@ -15,6 +14,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  useAnimatedValue,
 } from "react-native";
 import {
   type KeyboardChatScrollViewRef,
@@ -22,7 +22,6 @@ import {
   KeyboardGestureArea,
   KeyboardStickyView,
 } from "react-native-keyboard-controller";
-import { useSharedValue } from "react-native-reanimated";
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -48,7 +47,7 @@ function KeyboardChatScrollViewPlayground() {
   const scrollRef = useRef<KeyboardChatScrollViewRef>(null);
   const [text, setText] = useState("");
   const [inputHeight, setInputHeight] = useState(TEXT_INPUT_HEIGHT);
-  const extraContentPadding = useSharedValue(0);
+  const extraContentPadding = useAnimatedValue(0);
   const {
     inverted,
     messages,
@@ -68,8 +67,7 @@ function KeyboardChatScrollViewPlayground() {
     (e: LayoutChangeEvent) => {
       const height = e.nativeEvent.layout.height;
 
-      // eslint-disable-next-line react-compiler/react-compiler
-      extraContentPadding.value = Math.max(height - TEXT_INPUT_HEIGHT, 0);
+      extraContentPadding.setValue(Math.max(height - TEXT_INPUT_HEIGHT, 0));
       setInputHeight(height);
     },
     [extraContentPadding],
@@ -117,17 +115,6 @@ function KeyboardChatScrollViewPlayground() {
           style={styles.container}
           textInputNativeID="chat-input"
         >
-          {mode === "legend" && (
-            <LegendList
-              alignItemsAtEnd={inverted}
-              contentContainerStyle={contentContainerStyle}
-              data={messages}
-              initialScrollAtEnd={inverted}
-              keyExtractor={(item) => item.text}
-              renderItem={({ item }) => <Message {...item} />}
-              renderScrollComponent={memoList}
-            />
-          )}
           {mode === "flash" && (
             <FlashList
               contentContainerStyle={

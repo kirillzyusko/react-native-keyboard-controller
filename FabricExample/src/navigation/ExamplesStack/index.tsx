@@ -1,10 +1,10 @@
 import React from "react";
 
 import { ScreenNames } from "../../constants/screenNames";
-import AIKeyboard from "../../screens/Examples/AIKeyboard";
-import AILegendListChat from "../../screens/Examples/AILegendListChat";
+import AnimatedChat from "../../screens/Examples/AnimatedChat";
 import AwareScrollView from "../../screens/Examples/AwareScrollView";
 import AwareScrollViewStickyFooter from "../../screens/Examples/AwareScrollViewStickyFooter";
+import ChatFlatList from "../../screens/Examples/ChatFlatList";
 import CloseScreen from "../../screens/Examples/Close";
 import EnabledDisabled from "../../screens/Examples/EnabledDisabled";
 import Events from "../../screens/Examples/Events";
@@ -22,13 +22,10 @@ import KeyboardEffectsExample from "../../screens/Examples/KeyboardEffects";
 import KeyboardExtender from "../../screens/Examples/KeyboardExtender";
 import KeyboardSharedTransitionExample from "../../screens/Examples/KeyboardSharedTransitions";
 import UseKeyboardState from "../../screens/Examples/KeyboardStateHook";
-import LiquidKeyboardExample from "../../screens/Examples/LiquidKeyboard";
 import LottieAnimation from "../../screens/Examples/Lottie";
 import ModalExample from "../../screens/Examples/Modal";
 import NonUIProps from "../../screens/Examples/NonUIProps";
 import OverKeyboardView from "../../screens/Examples/OverKeyboardView";
-import ReanimatedChat from "../../screens/Examples/ReanimatedChat";
-import ReanimatedChatFlatList from "../../screens/Examples/ReanimatedChatFlatList";
 import StatusBar from "../../screens/Examples/StatusBar";
 import ToolbarExample from "../../screens/Examples/Toolbar";
 import BottomTabBar from "../BottomTabBar";
@@ -39,8 +36,8 @@ import { options } from "./options";
 
 export type ExamplesStackParamList = {
   [ScreenNames.ANIMATED_EXAMPLE]: undefined;
-  [ScreenNames.REANIMATED_CHAT]: undefined;
-  [ScreenNames.REANIMATED_CHAT_FLAT_LIST]: undefined;
+  [ScreenNames.ANIMATED_CHAT]: undefined;
+  [ScreenNames.CHAT_FLAT_LIST]: undefined;
   [ScreenNames.EVENTS]: undefined;
   [ScreenNames.AWARE_SCROLL_VIEW]: undefined;
   [ScreenNames.AWARE_SCROLL_VIEW_STICKY_FOOTER]: undefined;
@@ -61,15 +58,12 @@ export type ExamplesStackParamList = {
   [ScreenNames.OVER_KEYBOARD_VIEW]: undefined;
   [ScreenNames.IMAGE_GALLERY]: undefined;
   [ScreenNames.USE_KEYBOARD_STATE]: undefined;
-  [ScreenNames.LIQUID_KEYBOARD]: undefined;
   [ScreenNames.KEYBOARD_SHARED_TRANSITIONS]: undefined;
   [ScreenNames.KEYBOARD_EXTENDER]: undefined;
   [ScreenNames.CHATS_LIST]: undefined;
   [ScreenNames.CHAT_KIT]: undefined;
   [ScreenNames.CHAT_KIT_PROFILE]: undefined;
-  [ScreenNames.AI_LEGEND_LIST_CHAT]: undefined;
   [ScreenNames.KEYBOARD_EFFECTS]: undefined;
-  [ScreenNames.AI_KEYBOARD]: undefined;
 };
 
 const ExamplesStack = (
@@ -80,14 +74,14 @@ const ExamplesStack = (
       options={options[ScreenNames.ANIMATED_EXAMPLE]}
     />
     <Stack.Screen
-      component={ReanimatedChat}
-      name={ScreenNames.REANIMATED_CHAT}
-      options={options[ScreenNames.REANIMATED_CHAT]}
+      component={AnimatedChat}
+      name={ScreenNames.ANIMATED_CHAT}
+      options={options[ScreenNames.ANIMATED_CHAT]}
     />
     <Stack.Screen
-      component={ReanimatedChatFlatList}
-      name={ScreenNames.REANIMATED_CHAT_FLAT_LIST}
-      options={options[ScreenNames.REANIMATED_CHAT_FLAT_LIST]}
+      component={ChatFlatList}
+      name={ScreenNames.CHAT_FLAT_LIST}
+      options={options[ScreenNames.CHAT_FLAT_LIST]}
     />
     <Stack.Screen
       component={Events}
@@ -190,11 +184,6 @@ const ExamplesStack = (
       options={options[ScreenNames.USE_KEYBOARD_STATE]}
     />
     <Stack.Screen
-      component={LiquidKeyboardExample}
-      name={ScreenNames.LIQUID_KEYBOARD}
-      options={options[ScreenNames.LIQUID_KEYBOARD]}
-    />
-    <Stack.Screen
       component={KeyboardSharedTransitionExample}
       name={ScreenNames.KEYBOARD_SHARED_TRANSITIONS}
       options={options[ScreenNames.KEYBOARD_SHARED_TRANSITIONS]}
@@ -220,19 +209,9 @@ const ExamplesStack = (
       options={options[ScreenNames.CHAT_KIT_PROFILE]}
     />
     <Stack.Screen
-      component={AILegendListChat}
-      name={ScreenNames.AI_LEGEND_LIST_CHAT}
-      options={options[ScreenNames.AI_LEGEND_LIST_CHAT]}
-    />
-    <Stack.Screen
       component={KeyboardEffectsExample}
       name={ScreenNames.KEYBOARD_EFFECTS}
       options={options[ScreenNames.KEYBOARD_EFFECTS]}
-    />
-    <Stack.Screen
-      component={AIKeyboard}
-      name={ScreenNames.AI_KEYBOARD}
-      options={options[ScreenNames.AI_KEYBOARD]}
     />
   </Stack.Group>
 );

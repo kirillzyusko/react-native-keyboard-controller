@@ -54,7 +54,7 @@ RCT_NOT_IMPLEMENTED(-(instancetype)init)
     @"progress" : _progress,
     @"height" : _height,
     @"duration" : _duration,
-    @"target" : _target,
+    @"inputTarget" : _target,
   };
 
   return body;

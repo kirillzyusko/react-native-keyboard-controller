@@ -1,11 +1,11 @@
 package com.reactnativekeyboardcontroller.managers
 
 import com.facebook.react.bridge.Arguments
-import com.facebook.react.common.MapBuilder
 import com.facebook.react.uimanager.ThemedReactContext
 import com.reactnativekeyboardcontroller.events.FocusedInputLayoutChangedEvent
 import com.reactnativekeyboardcontroller.events.FocusedInputSelectionChangedEvent
 import com.reactnativekeyboardcontroller.events.FocusedInputTextChangedEvent
+import com.reactnativekeyboardcontroller.events.KeyboardAvoidingMoveEvent
 import com.reactnativekeyboardcontroller.events.KeyboardTransitionEvent
 import com.reactnativekeyboardcontroller.extensions.emitEvent
 import com.reactnativekeyboardcontroller.listeners.WindowDimensionListener
@@ -68,27 +68,17 @@ class KeyboardControllerViewManagerImpl {
     view.setEdgeToEdge()
   }
 
-  fun getExportedCustomDirectEventTypeConstants(): MutableMap<String, Any> {
-    val map: MutableMap<String, Any> =
-      MapBuilder.of(
-        KeyboardTransitionEvent.Move.value,
-        MapBuilder.of("registrationName", "onKeyboardMove"),
-        KeyboardTransitionEvent.Start.value,
-        MapBuilder.of("registrationName", "onKeyboardMoveStart"),
-        KeyboardTransitionEvent.End.value,
-        MapBuilder.of("registrationName", "onKeyboardMoveEnd"),
-        KeyboardTransitionEvent.Interactive.value,
-        MapBuilder.of("registrationName", "onKeyboardMoveInteractive"),
-        FocusedInputLayoutChangedEvent.EVENT_NAME,
-        MapBuilder.of("registrationName", "onFocusedInputLayoutChanged"),
-        FocusedInputTextChangedEvent.EVENT_NAME,
-        MapBuilder.of("registrationName", "onFocusedInputTextChanged"),
-        FocusedInputSelectionChangedEvent.EVENT_NAME,
-        MapBuilder.of("registrationName", "onFocusedInputSelectionChanged"),
-      )
-
-    return map
-  }
+  fun getExportedCustomDirectEventTypeConstants(): MutableMap<String, Any> =
+    mutableMapOf(
+      KeyboardTransitionEvent.Move.value to mapOf("registrationName" to "onKeyboardMove"),
+      KeyboardTransitionEvent.Start.value to mapOf("registrationName" to "onKeyboardMoveStart"),
+      KeyboardTransitionEvent.End.value to mapOf("registrationName" to "onKeyboardMoveEnd"),
+      KeyboardTransitionEvent.Interactive.value to mapOf("registrationName" to "onKeyboardMoveInteractive"),
+      KeyboardAvoidingMoveEvent.EVENT_NAME to mapOf("registrationName" to "onKeyboardAvoidingMove"),
+      FocusedInputLayoutChangedEvent.EVENT_NAME to mapOf("registrationName" to "onFocusedInputLayoutChanged"),
+      FocusedInputTextChangedEvent.EVENT_NAME to mapOf("registrationName" to "onFocusedInputTextChanged"),
+      FocusedInputSelectionChangedEvent.EVENT_NAME to mapOf("registrationName" to "onFocusedInputSelectionChanged"),
+    )
 
   companion object {
     const val NAME = "KeyboardControllerView"

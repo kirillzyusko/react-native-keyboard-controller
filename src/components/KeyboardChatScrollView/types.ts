@@ -1,17 +1,25 @@
-import type {
-  AnimatedScrollViewComponent,
-  ScrollViewContentInsets,
-} from "../ScrollViewWithBottomPadding";
-import type { KeyboardLiftBehavior } from "./useChatKeyboard/types";
+import type { ScrollViewComponentType } from "../types";
 import type { ComponentRef } from "react";
-import type { ScrollView, ScrollViewProps } from "react-native";
-import type { SharedValue } from "react-native-reanimated";
+import type { Animated, ScrollView, ScrollViewProps } from "react-native";
+
+export type KeyboardLiftBehavior =
+  | "always"
+  | "whenAtEnd"
+  | "persistent"
+  | "never";
+
+export type ScrollViewContentInsets = {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+};
 
 export type KeyboardChatScrollViewRef = ComponentRef<typeof ScrollView>;
 
 export type KeyboardChatScrollViewProps = {
   /** Custom component for `ScrollView`. Default is `ScrollView`. */
-  ScrollViewComponent?: AnimatedScrollViewComponent;
+  ScrollViewComponent?: ScrollViewComponentType;
   /** Whether list are using `inverted` prop. Default is `false`. */
   inverted?: boolean;
   /**
@@ -52,18 +60,23 @@ export type KeyboardChatScrollViewProps = {
    *
    * Default is `false`.
    */
-  freeze?: boolean | SharedValue<boolean>;
+  freeze?: boolean;
   /**
-   * A shared value representing additional padding from external elements
+   * Additional padding from external elements
    * (e.g., a growing multiline `TextInput` in a `KeyboardStickyView`).
+   *
+   * It can be either a number or an animated value (driven by a native driver).
    *
    * When this value changes:
    * - The scrollable range is always extended/contracted (via `contentInset`).
    * - The scroll position is conditionally adjusted based on `keyboardLiftBehavior`.
    *
-   * Default is `undefined` (no extra padding).
+   * Default is `0` (no extra padding).
    */
-  extraContentPadding?: SharedValue<number>;
+  extraContentPadding?:
+    | number
+    | Animated.Value
+    | Animated.AnimatedInterpolation<number>;
   /**
    * When `true`, applies a runtime workaround for a React Native 0.81+ bug
    * where the ScrollView's `contentInset` area does not respond to touch/scroll
@@ -77,7 +90,7 @@ export type KeyboardChatScrollViewProps = {
    */
   applyWorkaroundForContentInsetHitTestBug?: boolean;
   /**
-   * A shared value representing a minimum inset floor (in pixels).
+   * A minimum inset floor (in pixels).
    *
    * When set, the total bottom padding is computed as:
    * `max(blankSpace, keyboardPadding + extraContentPadding)`
@@ -90,9 +103,9 @@ export type KeyboardChatScrollViewProps = {
    * of the viewport) while the AI response streams in, without that space causing extra movement
    * when the keyboard opens.
    *
-   * Default is `undefined` (equivalent to `0` — no minimum floor).
+   * Default is `0` (no minimum floor).
    */
-  blankSpace?: SharedValue<number>;
+  blankSpace?: number | Animated.Value | Animated.AnimatedInterpolation<number>;
   /**
    * Fires whenever the effective content inset changes — the static `contentInset`
    * prop combined with the dynamic keyboard-driven padding.
@@ -109,10 +122,6 @@ export type KeyboardChatScrollViewProps = {
    * For non-inverted lists, the "end" is the bottom of the content. For inverted lists
    * (`inverted={true}`), the "end" is the top of the scroll view, where the latest messages
    * are rendered. The same internal detection drives `keyboardLiftBehavior="whenAtEnd"`.
-   *
-   * The callback can be either a plain JS function or a Reanimated worklet — the type is
-   * detected automatically. Worklets run on the UI thread; plain functions are dispatched
-   * via `runOnJS`.
    *
    * Fires once on mount with the initial state (after the scroll view has been measured).
    */

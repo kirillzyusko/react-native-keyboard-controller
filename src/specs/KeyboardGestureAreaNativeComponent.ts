@@ -1,17 +1,12 @@
-import codegenNativeComponent from "react-native/Libraries/Utilities/codegenNativeComponent";
+import { codegenNativeComponent } from "react-native";
 
-import type { HostComponent } from "react-native";
-import type { ViewProps } from "react-native/Libraries/Components/View/ViewPropTypes";
-import type {
-  Double,
-  WithDefault,
-} from "react-native/Libraries/Types/CodegenTypes";
+import type { CodegenTypes, HostComponent, ViewProps } from "react-native";
 
 export interface NativeProps extends ViewProps {
-  interpolator?: WithDefault<"linear" | "ios", "linear">;
+  interpolator?: CodegenTypes.WithDefault<"linear" | "ios", "linear">;
   showOnSwipeUp?: boolean;
   enableSwipeToDismiss?: boolean;
-  offset?: Double;
+  offset?: CodegenTypes.Double;
   textInputNativeID?: string;
 }
 

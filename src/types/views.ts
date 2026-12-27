@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from "react";
-import type { ViewProps } from "react-native";
+import type { NativeSyntheticEvent, ViewProps } from "react-native";
 
 export type KeyboardGestureAreaProps = {
   /**
@@ -59,5 +59,37 @@ export type ClippingScrollViewProps = PropsWithChildren<
     /** An additional space that gets applied to the top of the `ScrollView` (inside a scrollable content). Default is `0`. */
     contentInsetTop?: number;
     applyWorkaroundForContentInsetHitTestBug?: boolean;
+  }
+>;
+export type KeyboardAwareScrollViewDecoratorProps = PropsWithChildren<
+  ViewProps & {
+    ref?: React.Ref<React.Component<KeyboardAwareScrollViewDecoratorProps>>;
+    bottomOffset?: number;
+    disableScrollOnKeyboardHide?: boolean;
+    enabled?: boolean;
+    extraKeyboardSpace?: number;
+    mode?: "insets" | "layout";
+    snapToOffsets?: readonly number[];
+  }
+>;
+export type KeyboardInsetChangeEvent = {
+  /** Space that was added to the end of the list. */
+  inset: number;
+};
+export type EndVisibleEvent = {
+  visible: boolean;
+};
+export type KeyboardChatScrollViewDecoratorProps = PropsWithChildren<
+  ViewProps & {
+    inverted?: boolean;
+    keyboardLiftBehavior?: "always" | "whenAtEnd" | "persistent" | "never";
+    freeze?: boolean;
+    offset?: number;
+    extraContentPadding?: number;
+    blankSpace?: number;
+    onKeyboardInsetChange?: (
+      e: NativeSyntheticEvent<KeyboardInsetChangeEvent>,
+    ) => void;
+    onEndVisible?: (e: NativeSyntheticEvent<EndVisibleEvent>) => void;
   }
 >;

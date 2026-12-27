@@ -11,7 +11,6 @@ import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.UiThreadUtil
 import com.facebook.react.uimanager.IllegalViewOperationException
-import com.reactnativekeyboardcontroller.BuildConfig
 import com.reactnativekeyboardcontroller.extensions.dp
 import com.reactnativekeyboardcontroller.extensions.screenLocation
 import com.reactnativekeyboardcontroller.extensions.uiManager
@@ -122,12 +121,8 @@ class KeyboardControllerModuleImpl(
         promise.resolve(map)
       }
     UiThreadUtil.runOnUiThread {
-      if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) {
-        // Fabric mounts during frame callbacks; read the attached view after those callbacks finish.
-        Choreographer.getInstance().postFrameCallback { UiThreadUtil.runOnUiThread(measure) }
-      } else {
-        measure.run()
-      }
+      // Fabric mounts during frame callbacks; read the attached view after those callbacks finish.
+      Choreographer.getInstance().postFrameCallback { UiThreadUtil.runOnUiThread(measure) }
     }
   }
   // endregion

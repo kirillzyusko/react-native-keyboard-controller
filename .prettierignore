@@ -8,10 +8,6 @@ vendor/
 
 *.lottie.json
 
-example/android/build/
-example/android/app/build/
-example/ios/build/
-example/src/**/Lottie/*.json
 
 FabricExample/android/build/
 FabricExample/android/app/

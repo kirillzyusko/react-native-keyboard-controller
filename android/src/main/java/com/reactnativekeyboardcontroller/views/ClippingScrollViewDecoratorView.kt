@@ -3,6 +3,7 @@ package com.reactnativekeyboardcontroller.views
 import android.annotation.SuppressLint
 import android.view.MotionEvent
 import android.view.View
+import android.view.View.OnLayoutChangeListener
 import android.view.ViewGroup
 import android.widget.ScrollView
 import androidx.core.widget.NestedScrollView
@@ -11,9 +12,11 @@ import com.facebook.react.views.view.ReactViewGroup
 import com.reactnativekeyboardcontroller.extensions.px
 import com.reactnativekeyboardcontroller.extensions.syncContentInsetState
 import kotlin.math.max
+import kotlin.math.roundToInt
 
+@Suppress("detekt:TooManyFunctions")
 @SuppressLint("ViewConstructor")
-class ClippingScrollViewDecoratorView(
+open class ClippingScrollViewDecoratorView(
   val reactContext: ThemedReactContext,
 ) : ReactViewGroup(reactContext) {
   private var insetBottom = 0.0
@@ -23,11 +26,38 @@ class ClippingScrollViewDecoratorView(
   private var expandedContentView: View? = null
   private var contentBottomBeforeExpansion = 0
   private var expansionTouchAction = MotionEvent.ACTION_CANCEL
+  private var observedScrollView: ViewGroup? = null
+  private var observedContentView: View? = null
+  private val sizeListener =
+    OnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+      if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
+        onScrollViewResized()
+      }
+    }
+
+  protected val scrollView: ViewGroup?
+    get() = findScrollView(this)
 
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
 
-    decorateScrollView()
+    observeScrollView()
+    onScrollViewResized()
+  }
+
+  override fun onDetachedFromWindow() {
+    super.onDetachedFromWindow()
+
+    observe(null)
+  }
+
+  override fun onViewAdded(child: View) {
+    super.onViewAdded(child)
+
+    if (isAttachedToWindow) {
+      observeScrollView()
+      onScrollViewResized()
+    }
   }
 
   override fun dispatchTouchEvent(event: MotionEvent): Boolean {
@@ -85,13 +115,11 @@ class ClippingScrollViewDecoratorView(
   }
 
   fun setContentInsetBottom(value: Double) {
-    insetBottom = value
-    decorateScrollView()
+    setContentInset(top = insetTop, bottom = value)
   }
 
   fun setContentInsetTop(value: Double) {
-    insetTop = value
-    decorateScrollView()
+    setContentInset(top = value, bottom = insetBottom)
   }
 
   @Suppress("detekt:UnusedParameter")
@@ -99,12 +127,32 @@ class ClippingScrollViewDecoratorView(
     // iOS-only workaround; no-op on Android
   }
 
-  private fun decorateScrollView() {
-    val scrollView = findScrollView(this) ?: return
+  /**
+   * Called when a scroll view gets available and every time when it or its content changes the size.
+   */
+  protected open fun onScrollViewResized() {
+    decorateScrollView()
+  }
+
+  /**
+   * @param scrollY position to scroll to. By default the content is kept visually in place.
+   */
+  protected fun setContentInset(
+    top: Double,
+    bottom: Double,
+    scrollY: Int? = null,
+  ) {
+    insetTop = top
+    insetBottom = bottom
+    decorateScrollView(scrollY)
+  }
+
+  private fun decorateScrollView(scrollY: Int? = null) {
+    val scrollView = scrollView ?: return
 
     scrollView.clipToPadding = false
 
-    val newTopInsetPx = insetTop.toFloat().px.toInt()
+    val newTopInsetPx = insetTop.toFloat().px.roundToInt()
 
     // Translate the content view as a whole — this keeps FlatList's
     // virtualizer calculations correct (it reads layout positions,
@@ -112,24 +160,44 @@ class ClippingScrollViewDecoratorView(
     val contentView = scrollView.getChildAt(0) as? ViewGroup ?: return
     contentView.translationY = newTopInsetPx.toFloat()
 
-    scrollView.setPadding(
-      scrollView.paddingLeft,
-      scrollView.paddingTop,
-      scrollView.paddingRight,
-      // pass accumulated value — visually both top and bottom insets
-      // extend the scroll range via bottom padding
-      (insetBottom + insetTop).toFloat().px.toInt(),
-    )
-
-    // scroll by the delta to keep content visually in place
-    val delta = newTopInsetPx - appliedTopInsetPx
-    if (delta != 0) {
-      scrollView.scrollBy(0, delta)
+    // visually both top and bottom insets extend the scroll range via bottom padding
+    val paddingBottom = (insetBottom + insetTop).toFloat().px.roundToInt()
+    if (scrollView.paddingBottom != paddingBottom) {
+      scrollView.setPadding(
+        scrollView.paddingLeft,
+        scrollView.paddingTop,
+        scrollView.paddingRight,
+        paddingBottom,
+      )
     }
 
+    // scroll by the delta to keep content visually in place
+    val newScrollY = scrollY ?: (scrollView.scrollY + newTopInsetPx - appliedTopInsetPx)
     appliedTopInsetPx = newTopInsetPx
+    if (newScrollY != scrollView.scrollY) {
+      scrollView.scrollTo(scrollView.scrollX, newScrollY)
+    }
 
     scrollView.syncContentInsetState(newTopInsetPx)
+  }
+
+  private fun observeScrollView() {
+    observe(scrollView)
+  }
+
+  private fun observe(scrollView: ViewGroup?) {
+    val contentView = scrollView?.getChildAt(0)
+
+    if (scrollView !== observedScrollView) {
+      observedScrollView?.removeOnLayoutChangeListener(sizeListener)
+      scrollView?.addOnLayoutChangeListener(sizeListener)
+      observedScrollView = scrollView
+    }
+    if (contentView !== observedContentView) {
+      observedContentView?.removeOnLayoutChangeListener(sizeListener)
+      contentView?.addOnLayoutChangeListener(sizeListener)
+      observedContentView = contentView
+    }
   }
 
   private fun shouldUsePaddingScrollWorkaround(

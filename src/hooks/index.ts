@@ -1,23 +1,17 @@
-import { useEffect, useLayoutEffect } from "react";
-import { runOnUI, useEvent, useSharedValue } from "react-native-reanimated";
+import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 
 import { AndroidSoftInputModes } from "../constants";
 import { useKeyboardContext } from "../context";
 import { KeyboardController } from "../module";
-import { useHandler } from "../reanimated";
 
-import type { AnimatedContext, ReanimatedContext } from "../context";
-import type {
-  FocusedInputHandler,
-  FocusedInputSelectionChangedEvent,
-  FocusedInputTextChangedEvent,
-  KeyboardHandler,
-  NativeEvent,
-} from "../types";
+import type { AnimatedContext } from "../context";
+import type { FocusedInputHandler, KeyboardHandler } from "../types";
+
+let resizeModeUsages = 0;
 
 /**
  * Hook that sets the Android soft input mode to adjust resize on mount and
- * restores default mode on unmount. This ensures the keyboard behavior is consistent
+ * restores default mode when the last component that uses this hook gets unmounted. This ensures the keyboard behavior is consistent
  * on all Android versions.
  *
  * @see {@link https://kirillzyusko.github.io/react-native-keyboard-controller/docs/api/keyboard-controller#setinputmode-|Documentation} page for more details.
@@ -31,11 +25,18 @@ import type {
  */
 export const useResizeMode = () => {
   useEffect(() => {
+    resizeModeUsages++;
     KeyboardController.setInputMode(
       AndroidSoftInputModes.SOFT_INPUT_ADJUST_RESIZE,
     );
 
-    return () => KeyboardController.setDefaultMode();
+    return () => {
+      resizeModeUsages--;
+
+      if (resizeModeUsages === 0) {
+        KeyboardController.setDefaultMode();
+      }
+    };
   }, []);
 };
 
@@ -61,27 +62,6 @@ export const useKeyboardAnimation = (): AnimatedContext => {
 };
 
 /**
- * Hook that provides reanimated (`height`/`progress`) values for tracking keyboard movement.
- * Automatically sets the resize mode for Android.
- *
- * @returns Object {@link ReanimatedContext|containing} reanimated values for keyboard movement.
- * @see {@link https://kirillzyusko.github.io/react-native-keyboard-controller/docs/api/hooks/keyboard/use-reanimated-keyboard-animation|Documentation} page for more details.
- * @example
- * ```tsx
- * function MyComponent() {
- *   const { height, progress } = useReanimatedKeyboardAnimation();
- *   return <Reanimated.View style={{ transform: [{ translateY: height }] }} />;
- * }
- * ```
- */
-export const useReanimatedKeyboardAnimation = (): ReanimatedContext => {
-  useResizeMode();
-  const context = useKeyboardContext();
-
-  return context.reanimated;
-};
-
-/**
  * An alternative to {@link useKeyboardHandler} that doesn't set resize mode on mount. If your
  * app already uses `adjustResize`, then you can use this hook instead of `useKeyboardHandler`.
  *
@@ -90,25 +70,15 @@ export const useReanimatedKeyboardAnimation = (): ReanimatedContext => {
  * @example
  * ```tsx
  * function MyComponent() {
- *   const height = useSharedValue(0);
- *   const progress = useSharedValue(0);
+ *   const [isOpened, setOpened] = useState(false);
  *
  *   useGenericKeyboardHandler({
- *     onMove: (e) => {
- *       "worklet";
- *
- *       height.value = e.height;
- *       progress.value = e.progress;
- *     },
- *     onEnd: (e) => {
- *       "worklet";
- *
- *       height.value = e.height;
- *       progress.value = e.progress;
+ *     onStart: (e) => {
+ *       setOpened(e.height > 0);
  *     },
  *   }, []);
  *
- *   return <Reanimated.View style={{ height: height }] }} />;
+ *   return <Text>{isOpened ? "Opened" : "Closed"}</Text>;
  * }
  * ```
  */
@@ -118,68 +88,19 @@ export function useGenericKeyboardHandler(
 ) {
   const context = useKeyboardContext();
 
-  const { doDependenciesDiffer } = useHandler(handler, deps);
-
-  const eventHandler = useEvent<NativeEvent>(
-    (event) => {
-      "worklet";
-
-      if (event.eventName.endsWith("onKeyboardMoveStart")) {
-        handler.onStart?.(event);
-      }
-
-      if (event.eventName.endsWith("onKeyboardMove")) {
-        handler.onMove?.(event);
-      }
-
-      if (event.eventName.endsWith("onKeyboardMoveEnd")) {
-        handler.onEnd?.(event);
-      }
-
-      if (event.eventName.endsWith("onKeyboardMoveInteractive")) {
-        handler.onInteractive?.(event);
-      }
-    },
-    [
-      "onKeyboardMoveStart",
-      "onKeyboardMove",
-      "onKeyboardMoveEnd",
-      "onKeyboardMoveInteractive",
-    ],
-    doDependenciesDiffer,
-  );
-
-  useLayoutEffect(() => {
-    const cleanup = context.setKeyboardHandlers(eventHandler);
-
-    return () => cleanup();
-  }, deps);
+  useLayoutEffect(() => context.events.addKeyboardHandler(handler), deps);
 
   // events dispatched while the handler was not attached (before the mount or while the screen
   // was frozen) are not delivered to it, so the state that the keyboard has now is reported
   // separately. Changed `deps` don't make the handler miss events, hence a separate effect
   useLayoutEffect(() => {
-    const { onSync } = handler;
-    const { layout } = context;
-    const { height, progress } = context.reanimated;
-
-    if (onSync) {
-      runOnUI(() => {
-        "worklet";
-
-        onSync({
-          height: Math.abs(height.value),
-          progress: progress.value,
-          duration: 0,
-          target: layout.value?.target ?? -1,
-        });
-      })();
-    }
+    handler.onSync?.(context.events.getKeyboard());
   }, []);
 }
 
 /**
- * Hook that gives an access to each aspect of keyboard movement with workletized `onStart`/`onMove`/`onInteractive`/`onEnd` handlers.
+ * Hook that gives an access to each aspect of keyboard movement with `onStart`/`onMove`/`onInteractive`/`onEnd` handlers.
+ * Handlers are called on JS thread, so use {@link useKeyboardAnimation} for animations.
  *
  * @param handler - Object containing keyboard event handlers.
  * @param [deps] - Dependencies array for the effect.
@@ -187,25 +108,15 @@ export function useGenericKeyboardHandler(
  * @example
  * ```tsx
  * function MyComponent() {
- *   const height = useSharedValue(0);
- *   const progress = useSharedValue(0);
+ *   const [isOpened, setOpened] = useState(false);
  *
  *   useKeyboardHandler({
- *     onMove: (e) => {
- *       "worklet";
- *
- *       height.value = e.height;
- *       progress.value = e.progress;
- *     },
- *     onEnd: (e) => {
- *       "worklet";
- *
- *       height.value = e.height;
- *       progress.value = e.progress;
+ *     onStart: (e) => {
+ *       setOpened(e.height > 0);
  *     },
  *   }, []);
  *
- *   return <Reanimated.View style={{ height: height }] }} />;
+ *   return <Text>{isOpened ? "Opened" : "Closed"}</Text>;
  * }
  * ```
  */
@@ -244,25 +155,28 @@ export function useKeyboardController() {
 }
 
 /**
- * Hook that provides access to the layout of the currently focused input.
+ * Hook that provides access to the layout of the currently focused input. The component is
+ * re-rendered every time when the layout is changed.
  *
- * @returns Object containing reanimated values for focused input.
- * @see {@link https://kirillzyusko.github.io/react-native-keyboard-controller/docs/api/hooks/input/use-reanimated-focused-input|Documentation} page for more details.
+ * @returns Object containing the layout of the focused input and a function that updates it.
+ * @see {@link https://kirillzyusko.github.io/react-native-keyboard-controller/docs/api/hooks/input/use-focused-input|Documentation} page for more details.
  * @example
  * ```tsx
  * function MyComponent() {
- *   const { input } = useReanimatedFocusedInput();
- *   return <Reanimated.View style={{ height: input.value?.layout.height }} />;
+ *   const { input } = useFocusedInput();
+ *   return <View style={{ height: input?.layout.height }} />;
  * }
  * ```
  */
-export function useReanimatedFocusedInput() {
-  const context = useKeyboardContext();
+export function useFocusedInput() {
+  const { events, update } = useKeyboardContext();
+  const input = useSyncExternalStore(
+    events.addLayoutListener,
+    events.getLayout,
+    events.getLayout,
+  );
 
-  return {
-    input: context.layout,
-    update: context.update,
-  };
+  return { input, update };
 }
 
 /**
@@ -287,55 +201,17 @@ export function useFocusedInputHandler(
   deps?: unknown[],
 ) {
   const context = useKeyboardContext();
-  const isSelectionReceived = useSharedValue(false);
 
-  const { doDependenciesDiffer } = useHandler<never, never>(handler, deps);
-
-  const eventHandler = useEvent<
-    FocusedInputSelectionChangedEvent | FocusedInputTextChangedEvent
-  >(
-    (event) => {
-      "worklet";
-
-      if (event.eventName.endsWith("onFocusedInputTextChanged")) {
-        handler.onChangeText?.(event as FocusedInputTextChangedEvent);
-      }
-
-      if (event.eventName.endsWith("onFocusedInputSelectionChanged")) {
-        // eslint-disable-next-line react-compiler/react-compiler
-        isSelectionReceived.value = true;
-        handler.onSelectionChange?.(event as FocusedInputSelectionChangedEvent);
-      }
-    },
-    ["onFocusedInputTextChanged", "onFocusedInputSelectionChanged"],
-    doDependenciesDiffer,
-  );
-
-  useLayoutEffect(() => {
-    const cleanup = context.setInputHandlers(eventHandler);
-
-    return () => cleanup();
-  }, deps);
+  useLayoutEffect(() => context.events.addInputHandler(handler), deps);
 
   // a selection event dispatched before the handler was attached is not delivered to it,
   // so the selection that the focused input has now is reported separately
   useLayoutEffect(() => {
-    const { onSelectionChange } = handler;
-    const { selection } = context;
+    const selection = context.events.getSelection();
 
-    if (onSelectionChange) {
-      runOnUI(() => {
-        "worklet";
-
-        if (selection.value && !isSelectionReceived.value) {
-          onSelectionChange(selection.value);
-        }
-      })();
+    if (selection) {
+      handler.onSelectionChange?.(selection);
     }
-
-    return () => {
-      isSelectionReceived.value = false;
-    };
   }, []);
 }
 

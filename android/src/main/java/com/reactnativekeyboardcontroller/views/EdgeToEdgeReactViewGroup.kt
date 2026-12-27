@@ -11,8 +11,11 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 import com.facebook.react.uimanager.ThemedReactContext
+import com.facebook.react.uimanager.UIManagerHelper
 import com.facebook.react.views.view.ReactViewGroup
+import com.reactnativekeyboardcontroller.events.KeyboardAvoidingMoveEvent
 import com.reactnativekeyboardcontroller.extensions.content
+import com.reactnativekeyboardcontroller.extensions.dispatchEvent
 import com.reactnativekeyboardcontroller.extensions.isAdjustResize
 import com.reactnativekeyboardcontroller.extensions.removeSelf
 import com.reactnativekeyboardcontroller.extensions.requestApplyInsetsWhenAttached
@@ -22,6 +25,8 @@ import com.reactnativekeyboardcontroller.listeners.KeyboardAnimationCallback
 import com.reactnativekeyboardcontroller.listeners.KeyboardAnimationCallbackConfig
 import com.reactnativekeyboardcontroller.log.Logger
 import com.reactnativekeyboardcontroller.modal.ModalAttachedWatcher
+import com.reactnativekeyboardcontroller.observers.KeyboardAvoidingObserver
+import com.reactnativekeyboardcontroller.observers.KeyboardObservers
 import java.lang.ref.WeakReference
 import kotlin.math.max
 
@@ -57,6 +62,11 @@ class EdgeToEdgeReactViewGroup(
     }
 
   // internal class members
+  internal val observers = KeyboardObservers()
+  private val avoidingObserver =
+    KeyboardAvoidingObserver {
+      reactContext.dispatchEvent(id, KeyboardAvoidingMoveEvent(UIManagerHelper.getSurfaceId(this), id, it))
+    }
   private var eventView: ReactViewGroup? = null
   private var wasMounted = false
   internal var callback: KeyboardAnimationCallback? = null
@@ -73,6 +83,7 @@ class EdgeToEdgeReactViewGroup(
 
   init {
     EdgeToEdgeViewRegistry.register(this)
+    observers.add(avoidingObserver)
   }
 
   // region View life cycles
@@ -214,6 +225,7 @@ class EdgeToEdgeReactViewGroup(
   }
 
   private fun deactivate() {
+    avoidingObserver.destroy()
     this.removeKeyboardCallbacks()
     modalAttachedWatcher.disable()
   }

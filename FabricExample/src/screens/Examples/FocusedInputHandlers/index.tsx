@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import {
   StyleSheet,
   Text,
@@ -9,17 +9,11 @@ import {
 } from "react-native";
 import { MaskedTextInput } from "react-native-advanced-input-mask";
 import { useFocusedInputHandler } from "react-native-keyboard-controller";
-import Reanimated, {
-  runOnJS,
-  useAnimatedStyle,
-  useSharedValue,
-} from "react-native-reanimated";
 
 import type {
   TextInputProps,
   TextInputSelectionChangeEvent,
 } from "react-native";
-import type { MaskedTextInputProps } from "react-native-advanced-input-mask";
 
 type MaskedInputState = {
   formatted: string; // +1 (123) 456-78-90
@@ -28,100 +22,32 @@ type MaskedInputState = {
 
 const TextInputWithMicSelection = (props: TextInputProps) => {
   const ref = useRef<TextInputInstance>(null);
-  const tag = useSharedValue(-1);
-  const position0 = useSharedValue({ x: 0, y: 0 });
-  const position = useSharedValue({ x: 0, y: 0 });
-
-  useEffect(() => {
-    // eslint-disable-next-line react-compiler/react-compiler
-    tag.value = findNodeHandle(ref.current) ?? -1;
-  }, []);
+  const [selection, setSelection] = useState({
+    start: { x: 0, y: 0 },
+    end: { x: 0, y: 0 },
+  });
 
   useFocusedInputHandler(
     {
       onSelectionChange: (event) => {
-        "worklet";
-
-        if (event.target === tag.value) {
-          position0.value = {
-            x: event.selection.start.x,
-            y: event.selection.start.y,
-          };
-          position.value = {
-            x: event.selection.end.x,
-            y: event.selection.end.y,
-          };
+        if (event.target === findNodeHandle(ref.current)) {
+          setSelection(event.selection);
         }
       },
     },
     [],
   );
 
-  const style0 = useAnimatedStyle(
-    () => ({
-      position: "absolute",
-      width: 100,
-      height: 1,
-      backgroundColor: "red",
-      left: 0,
-      top: 0,
-      transform: [
-        {
-          translateX: position0.value.x,
-        },
-        {
-          translateY: position0.value.y,
-        },
-      ],
-    }),
-    [],
-  );
-
-  const style1 = useAnimatedStyle(
-    () => ({
-      position: "absolute",
-      width: 100,
-      height: 1,
-      backgroundColor: "blue",
-      left: 0,
-      top: 0,
-      transform: [
-        {
-          translateX: position.value.x,
-        },
-        {
-          translateY: position.value.y,
-        },
-      ],
-    }),
-    [],
-  );
-
-  const style = useAnimatedStyle(
-    () => ({
-      position: "absolute",
-      width: 20,
-      height: 20,
-      backgroundColor: "blue",
-      left: 10,
-      transform: [
-        {
-          translateX: position.value.x,
-        },
-        {
-          translateY: position.value.y,
-        },
-      ],
-    }),
-    [],
-  );
+  const translate = ({ x, y }: { x: number; y: number }) => ({
+    transform: [{ translateX: x }, { translateY: y }],
+  });
 
   return (
     <View>
       <TextInput ref={ref} {...props} />
-      <Reanimated.View style={style0} />
-      <Reanimated.View style={style1} />
-      <Reanimated.View style={style} />
+      <View style={[style.startLine, translate(selection.start)]} />
+      <View style={[style.endLine, translate(selection.end)]} />
+      <View style={[style.mic, translate(selection.end)]} />
     </View>
   );
 };
@@ -131,8 +57,8 @@ export default function TextInputMaskExample() {
     formatted: "",
     extracted: "",
   });
-  const [worklet, setWorkletData] = useState("");
-  const [workletSelection, setWorkletSelection] = useState({
+  const [text, setText] = useState("");
+  const [selection, setSelection] = useState({
     target: -1,
     selection: {
       start: {
@@ -154,22 +80,16 @@ export default function TextInputMaskExample() {
   useFocusedInputHandler(
     {
       onChangeText: ({ text }) => {
-        "worklet";
-
-        runOnJS(setWorkletData)(text);
+        setText(text);
       },
       onSelectionChange: (event) => {
-        "worklet";
-
-        runOnJS(setWorkletSelection)(event);
+        setSelection(event);
       },
     },
     [],
   );
 
-  const onChangeText = useCallback<
-    NonNullable<MaskedTextInputProps["onChangeText"]>
-  >((formatted, extracted) => {
+  const onChangeText = useCallback((formatted: string, extracted?: string) => {
     setData({ formatted, extracted });
   }, []);
 
@@ -202,26 +122,26 @@ export default function TextInputMaskExample() {
       <Text style={style.text} testID="extracted_text">
         Extracted: {data.extracted}
       </Text>
-      <Text style={style.text} testID="worklet_text">
-        Worklet: {worklet}
+      <Text style={style.text} testID="handler_text">
+        Handler: {text}
       </Text>
       <Text style={[style.text, style.bold]} testID="selection_text">
         Keyboard controller Selection:
       </Text>
       <Text style={style.text} testID="selection_text_start_end">
-        start: {workletSelection.selection.start.position}, end:{" "}
-        {workletSelection.selection.end.position}
+        start: {selection.selection.start.position}, end:{" "}
+        {selection.selection.end.position}
       </Text>
       <Text style={style.text} testID="selection_text_target">
-        target: {workletSelection.target}
+        target: {selection.target}
       </Text>
       <Text style={style.text} testID="selection_text_coordinates_start">
-        startX: {Math.round(workletSelection.selection.start.x)}, startY:{" "}
-        {Math.round(workletSelection.selection.start.y)}
+        startX: {Math.round(selection.selection.start.x)}, startY:{" "}
+        {Math.round(selection.selection.start.y)}
       </Text>
       <Text style={style.text} testID="selection_text_coordinates_end">
-        endX: {Math.round(workletSelection.selection.end.x)}, endY:{" "}
-        {Math.round(workletSelection.selection.end.y)}
+        endX: {Math.round(selection.selection.end.x)}, endY:{" "}
+        {Math.round(selection.selection.end.y)}
       </Text>
       <Text style={[style.text, style.bold]} testID="original_selection_text">
         Original selection:
@@ -238,6 +158,29 @@ export default function TextInputMaskExample() {
 }
 
 const style = StyleSheet.create({
+  startLine: {
+    position: "absolute",
+    width: 100,
+    height: 1,
+    backgroundColor: "red",
+    left: 0,
+    top: 0,
+  },
+  endLine: {
+    position: "absolute",
+    width: 100,
+    height: 1,
+    backgroundColor: "blue",
+    left: 0,
+    top: 0,
+  },
+  mic: {
+    position: "absolute",
+    width: 20,
+    height: 20,
+    backgroundColor: "blue",
+    left: 10,
+  },
   container: {
     marginHorizontal: 12,
   },

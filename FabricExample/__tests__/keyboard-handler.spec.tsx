@@ -1,17 +1,7 @@
-jest.unmock("react-native-reanimated");
-jest.useFakeTimers();
-
-global.ReanimatedDataMock = {
-  now: () => 0,
-};
-
-import { render } from "@testing-library/react-native";
-import React from "react";
+import { act, render } from "@testing-library/react-native";
+import React, { useState } from "react";
+import { View } from "react-native";
 import { useKeyboardHandler } from "react-native-keyboard-controller";
-import Reanimated, {
-  useAnimatedStyle,
-  useSharedValue,
-} from "react-native-reanimated";
 
 import type {
   KeyboardHandler,
@@ -19,41 +9,22 @@ import type {
 } from "react-native-keyboard-controller";
 
 function TestComponent() {
-  const height = useSharedValue(0);
+  const [height, setHeight] = useState(0);
 
   useKeyboardHandler(
     {
-      onStart: (e) => {
-        "worklet";
-        // eslint-disable-next-line react-compiler/react-compiler
-        height.value = e.height;
-      },
-      onMove: (e) => {
-        "worklet";
-        height.value = e.height;
-      },
-      onEnd: (e) => {
-        "worklet";
-        height.value = e.height;
-      },
+      onStart: (e) => setHeight(e.height),
+      onMove: (e) => setHeight(e.height),
+      onEnd: (e) => setHeight(e.height),
     },
     [],
   );
-  const style = useAnimatedStyle(
-    () => ({
-      width: 20,
-      height: 20,
-      backgroundColor: "red",
-      transform: [{ translateY: height.value }],
-    }),
-    [],
-  );
 
-  return <Reanimated.View style={style} testID="view" />;
+  return <View style={{ transform: [{ translateY: height }] }} testID="view" />;
 }
 
 describe("keyboard handler specification", () => {
-  it("should execute all handlers and change corresponding style properties", () => {
+  it("should execute all handlers and change corresponding style properties", async () => {
     let handlers: KeyboardHandler = {};
 
     (useKeyboardHandler as jest.Mock).mockImplementation(
@@ -63,30 +34,33 @@ describe("keyboard handler specification", () => {
     const onStart = (e: NativeEvent) => handlers.onStart?.(e);
     const onMove = (e: NativeEvent) => handlers.onMove?.(e);
     const onEnd = (e: NativeEvent) => handlers.onEnd?.(e);
-    const { getByTestId } = render(<TestComponent />);
+    const { getByTestId } = await render(<TestComponent />);
 
-    expect(getByTestId("view")).toHaveAnimatedStyle({
+    expect(getByTestId("view")).toHaveStyle({
       transform: [{ translateY: 0 }],
     });
 
-    onStart({ height: 100, progress: 1, duration: 250, target: 123 });
-    jest.advanceTimersByTime(100);
+    await act(() =>
+      onStart({ height: 100, progress: 1, duration: 250, target: 123 }),
+    );
 
-    expect(getByTestId("view")).toHaveAnimatedStyle({
+    expect(getByTestId("view")).toHaveStyle({
       transform: [{ translateY: 100 }],
     });
 
-    onMove({ height: 20, progress: 0.2, duration: 250, target: 123 });
-    jest.advanceTimersByTime(100);
+    await act(() =>
+      onMove({ height: 20, progress: 0.2, duration: 250, target: 123 }),
+    );
 
-    expect(getByTestId("view")).toHaveAnimatedStyle({
+    expect(getByTestId("view")).toHaveStyle({
       transform: [{ translateY: 20 }],
     });
 
-    onEnd({ height: 100, progress: 1, duration: 250, target: 123 });
-    jest.advanceTimersByTime(100);
+    await act(() =>
+      onEnd({ height: 100, progress: 1, duration: 250, target: 123 }),
+    );
 
-    expect(getByTestId("view")).toHaveAnimatedStyle({
+    expect(getByTestId("view")).toHaveStyle({
       transform: [{ translateY: 100 }],
     });
   });

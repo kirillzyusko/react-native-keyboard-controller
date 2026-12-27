@@ -24,25 +24,8 @@ def resolveReactNativeDirectory() {
   )
 }
 
-// https://github.com/software-mansion/react-native-reanimated/blob/cda4627c3337c33674f05f755b7485165c6caca9/android/build.gradle#L199#L205
-def reactNativeRootDir = resolveReactNativeDirectory()
-
-def reactProperties = new Properties()
-file("$reactNativeRootDir/ReactAndroid/gradle.properties").withInputStream { reactProperties.load(it) }
-
-def REACT_NATIVE_VERSION = reactProperties.getProperty("VERSION_NAME")
-def REACT_NATIVE_MINOR_VERSION = REACT_NATIVE_VERSION.startsWith("0.0.0-") ? 1000 : REACT_NATIVE_VERSION.split("\\.")[1].toInteger()
-
 project.ext.resolveReactNativeDirectory = { ->
   return resolveReactNativeDirectory()
-}
-
-project.ext.shouldConsumeReactNativeFromMavenCentral = { ->
-  return REACT_NATIVE_MINOR_VERSION >= 71
-}
-
-project.ext.shouldUseBaseReactPackage = { ->
-  return REACT_NATIVE_MINOR_VERSION >= 74
 }
 
 // AGP 9 ships built-in Kotlin support, which is on by default but can be disabled

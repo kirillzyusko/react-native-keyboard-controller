@@ -84,7 +84,7 @@ using namespace facebook::react;
                 ->onFocusedInputLayoutChanged(
                     facebook::react::KeyboardControllerViewEventEmitter::
                         OnFocusedInputLayoutChanged{
-                            .target = target,
+                            .inputTarget = target,
                             .parentScrollViewTarget = parentScrollViewTarget,
                             .layout = facebook::react::KeyboardControllerViewEventEmitter::
                                 OnFocusedInputLayoutChangedLayout{
@@ -130,7 +130,7 @@ using namespace facebook::react;
                 ->onFocusedInputSelectionChanged(
                     facebook::react::KeyboardControllerViewEventEmitter::
                         OnFocusedInputSelectionChanged{
-                            .target = target,
+                            .inputTarget = target,
                             .selection = facebook::react::KeyboardControllerViewEventEmitter::
                                 OnFocusedInputSelectionChangedSelection{
                                     .start =
@@ -167,7 +167,7 @@ using namespace facebook::react;
                           .height = [height doubleValue],
                           .progress = [progress doubleValue],
                           .duration = [duration intValue],
-                          .target = [target intValue]});
+                          .inputTarget = [target intValue]});
             }
             if ([event isEqualToString:@"onKeyboardMove"]) {
               std::dynamic_pointer_cast<const facebook::react::KeyboardControllerViewEventEmitter>(
@@ -177,7 +177,7 @@ using namespace facebook::react;
                           .height = [height doubleValue],
                           .progress = [progress doubleValue],
                           .duration = [duration intValue],
-                          .target = [target intValue]});
+                          .inputTarget = [target intValue]});
             }
             if ([event isEqualToString:@"onKeyboardMoveEnd"]) {
               std::dynamic_pointer_cast<const facebook::react::KeyboardControllerViewEventEmitter>(
@@ -187,7 +187,7 @@ using namespace facebook::react;
                           .height = [height doubleValue],
                           .progress = [progress doubleValue],
                           .duration = [duration intValue],
-                          .target = [target intValue]});
+                          .inputTarget = [target intValue]});
               [KeyboardController.shared keepShadowNodesInSync:@(self.tag)];
             }
             if ([event isEqualToString:@"onKeyboardMoveInteractive"]) {
@@ -198,7 +198,7 @@ using namespace facebook::react;
                                                       .height = [height doubleValue],
                                                       .progress = [progress doubleValue],
                                                       .duration = [duration intValue],
-                                                      .target = [target intValue]});
+                                                      .inputTarget = [target intValue]});
             }
           }
 

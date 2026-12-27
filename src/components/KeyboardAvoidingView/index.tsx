@@ -1,19 +1,25 @@
-import React, { forwardRef, useCallback, useMemo } from "react";
-import { View } from "react-native";
-import Reanimated, {
-  interpolate,
-  runOnUI,
-  useSharedValue,
-} from "react-native-reanimated";
+import React, {
+  forwardRef,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from "react";
+import { Animated, StyleSheet, View } from "react-native";
 
 import { KeyboardControllerNative } from "../../bindings";
-import { useWindowDimensions } from "../../hooks";
-import { useAnimatedStyle, useDerivedValue } from "../../reanimated";
+import { useKeyboardContext } from "../../context";
+import {
+  useGenericKeyboardHandler,
+  useResizeMode,
+  useWindowDimensions,
+} from "../../hooks";
+import { useAnimatedValue } from "../../internal";
 import { findNodeHandle } from "../../utils/findNodeHandle";
+import { useNotImplementedWarning } from "../../utils/useNotImplementedWarning";
 import useCombinedRef from "../hooks/useCombinedRef";
 
-import { useKeyboardAnimation, useTranslateAnimation } from "./hooks";
-
+import type { ComponentRef } from "react";
 import type { LayoutRectangle, ViewProps } from "react-native";
 
 export type KeyboardAvoidingViewBaseProps = {
@@ -52,12 +58,22 @@ export type KeyboardAvoidingViewProps = KeyboardAvoidingViewBaseProps & {
   contentContainerStyle?: ViewProps["style"];
 };
 
-const defaultLayout: LayoutRectangle = {
-  x: 0,
-  y: 0,
-  width: 0,
-  height: 0,
+type Frame = {
+  y: number;
+  height: number;
+  /** Height of the screen at the moment when the view was measured. */
+  screenHeight: number;
 };
+
+// `Animated` doesn't support `undefined`, so it is used when the height shouldn't be limited
+const UNLIMITED_HEIGHT = 100_000;
+
+const atLeastZero = (value: Animated.AnimatedAddition) =>
+  value.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, 1],
+    extrapolateLeft: "clamp",
+  });
 
 /**
  * A View component that automatically adjusts its height, position, or bottom padding
@@ -73,7 +89,7 @@ const defaultLayout: LayoutRectangle = {
  * ```
  */
 const KeyboardAvoidingView = forwardRef<
-  View,
+  ComponentRef<typeof View>,
   React.PropsWithChildren<KeyboardAvoidingViewProps>
 >(
   (
@@ -90,101 +106,124 @@ const KeyboardAvoidingView = forwardRef<
     },
     ref,
   ) => {
-    const initialFrame = useSharedValue<LayoutRectangle | null>(null);
-    const internalRef = React.useRef<View | null>(null);
-    const frame = useDerivedValue(() => initialFrame.value || defaultLayout);
+    useNotImplementedWarning("KeyboardAvoidingView");
+    useResizeMode();
 
-    const { translate, padding } = useTranslateAnimation();
-    const keyboard = useKeyboardAnimation();
+    const { avoiding } = useKeyboardContext();
     const { height: screenHeight } = useWindowDimensions();
+    const internalRef = useRef<ComponentRef<typeof View>>(null);
+    const combinedRef = useCombinedRef(internalRef, ref);
 
-    const relativeKeyboardHeight = useCallback(() => {
-      "worklet";
+    const isClosed = useRef(true);
+    const frame = useRef<Frame | null>(null);
+    // the distance between bottom edges of the view and the screen
+    const bottomInset = useAnimatedValue(-screenHeight);
+    const frameHeight = useAnimatedValue(UNLIMITED_HEIGHT);
 
-      const keyboardY =
-        screenHeight - keyboard.heightWhenOpened.value - keyboardVerticalOffset;
-
-      return Math.max(frame.value.y + frame.value.height - keyboardY, 0);
-    }, [screenHeight, keyboardVerticalOffset]);
-    const interpolateToRelativeKeyboardHeight = useCallback(
-      (value: number) => {
-        "worklet";
-
-        return interpolate(value, [0, 1], [0, relativeKeyboardHeight()]);
+    useGenericKeyboardHandler(
+      {
+        onSync: (e) => {
+          isClosed.current = e.height === 0;
+        },
+        onStart: (e) => {
+          if (e.height > 0) {
+            isClosed.current = false;
+          }
+        },
+        onEnd: (e) => {
+          isClosed.current = e.height === 0;
+        },
       },
-      [relativeKeyboardHeight],
+      [],
     );
 
-    const onLayoutWorklet = useCallback(
-      (layout: LayoutRectangle) => {
-        "worklet";
+    const syncFrame = useCallback(() => {
+      const { y, height } = frame.current ?? { y: 0, height: 0 };
 
-        if (
-          keyboard.isClosed.value ||
-          initialFrame.value === null ||
-          behavior !== "height"
-        ) {
-          // eslint-disable-next-line react-compiler/react-compiler
-          initialFrame.value = layout;
+      bottomInset.setValue(y + height - screenHeight + keyboardVerticalOffset);
+      frameHeight.setValue(height || UNLIMITED_HEIGHT);
+    }, [screenHeight, keyboardVerticalOffset]);
+
+    useLayoutEffect(syncFrame, [syncFrame]);
+
+    const onFrameChange = useCallback(
+      (layout: LayoutRectangle) => {
+        const previous = frame.current;
+        // When the keyboard is shown the view may be resized by its own style. Such frame must not be used,
+        // because the style depends on it and the view would keep changing its size. With `padding` the view
+        // can only become bigger, so if it got smaller, then something else has changed.
+        const isResizedByKeyboard =
+          !isClosed.current &&
+          previous !== null &&
+          previous.screenHeight === screenHeight &&
+          behavior !== "position" &&
+          (behavior === "height" || layout.height > previous.height);
+
+        if (!isResizedByKeyboard) {
+          frame.current = { y: layout.y, height: layout.height, screenHeight };
+          syncFrame();
         }
       },
-      [behavior],
+      [behavior, screenHeight, syncFrame],
     );
     const onLayout = useCallback<NonNullable<ViewProps["onLayout"]>>(
       (e) => {
         onLayoutProps?.(e);
 
         const layout = e.nativeEvent.layout;
+        const tag = automaticOffset
+          ? findNodeHandle(internalRef.current)
+          : null;
 
-        if (automaticOffset) {
-          const tag = findNodeHandle(internalRef.current);
+        if (!tag) {
+          onFrameChange(layout);
 
-          if (tag !== null) {
-            // Use native `viewPositionInWindow` to get true screen-absolute coordinates.
-            // This fixes current RN bugs:
-            // - https://github.com/facebook/react-native/pull/56062
-            // - https://github.com/facebook/react-native/pull/56056
-            return KeyboardControllerNative.viewPositionInWindow(tag)
-              .then((position) => {
-                runOnUI(onLayoutWorklet)({
-                  ...layout,
-                  x: position.x,
-                  y: position.y,
-                });
-              })
-              .catch(() => {
-                runOnUI(onLayoutWorklet)(layout);
-              });
-          }
+          return;
         }
 
-        return runOnUI(onLayoutWorklet)(layout);
+        // Use native `viewPositionInWindow` to get true screen-absolute coordinates.
+        // This fixes current RN bugs:
+        // - https://github.com/facebook/react-native/pull/56062
+        // - https://github.com/facebook/react-native/pull/56056
+        KeyboardControllerNative.viewPositionInWindow(tag)
+          .then(({ y }) => onFrameChange({ ...layout, y }))
+          .catch(() => onFrameChange(layout));
       },
-      [onLayoutProps, automaticOffset],
+      [onLayoutProps, automaticOffset, onFrameChange],
     );
 
-    const animatedStyle = useAnimatedStyle(() => {
+    const isPositionBehavior = behavior === "position";
+    const containerStyle = isPositionBehavior ? contentContainerStyle : style;
+    const animatedStyle = useMemo(() => {
       if (!enabled) {
-        return {};
+        return null;
       }
 
-      const bottom = interpolateToRelativeKeyboardHeight(
-        keyboard.progress.value,
+      const bottom = atLeastZero(
+        Animated.add(
+          Animated.multiply(avoiding.progress, bottomInset),
+          avoiding.height,
+        ),
       );
-      const translateY = interpolateToRelativeKeyboardHeight(translate.value);
-      const paddingBottom = interpolateToRelativeKeyboardHeight(padding.value);
-      const height = frame.value.height - bottom;
 
       switch (behavior) {
-        case "height":
-          if (!keyboard.isClosed.value && height > 0) {
-            return {
-              height,
-              flex: 0,
-            };
-          }
+        case "height": {
+          const { maxHeight } = StyleSheet.flatten(containerStyle) ?? {};
+          const limit =
+            typeof maxHeight === "number" ? maxHeight : UNLIMITED_HEIGHT;
+          const height = Animated.add(
+            Animated.subtract(frameHeight, bottom),
+            Animated.multiply(avoiding.closed, UNLIMITED_HEIGHT),
+          );
 
-          return {};
+          return {
+            maxHeight: height.interpolate({
+              inputRange: [0, limit],
+              outputRange: [0, limit],
+              extrapolate: "clamp",
+            }),
+          };
+        }
 
         case "position":
           return { bottom };
@@ -194,17 +233,19 @@ const KeyboardAvoidingView = forwardRef<
 
         case "translate-with-padding":
           return {
-            paddingTop: paddingBottom,
-            transform: [{ translateY: -translateY }],
+            paddingTop: atLeastZero(
+              Animated.add(
+                Animated.multiply(avoiding.settledProgress, bottomInset),
+                avoiding.settledHeight,
+              ),
+            ),
+            transform: [{ translateY: Animated.multiply(bottom, -1) }],
           };
 
         default:
-          return {};
+          return null;
       }
-    }, [behavior, enabled, interpolateToRelativeKeyboardHeight]);
-    const combinedRef = useCombinedRef(internalRef, ref);
-    const isPositionBehavior = behavior === "position";
-    const containerStyle = isPositionBehavior ? contentContainerStyle : style;
+    }, [behavior, enabled, containerStyle, avoiding]);
     const combinedStyles = useMemo(
       () => [containerStyle, animatedStyle],
       [containerStyle, animatedStyle],
@@ -213,20 +254,20 @@ const KeyboardAvoidingView = forwardRef<
     if (isPositionBehavior) {
       return (
         <View ref={combinedRef} style={style} onLayout={onLayout} {...props}>
-          <Reanimated.View style={combinedStyles}>{children}</Reanimated.View>
+          <Animated.View style={combinedStyles}>{children}</Animated.View>
         </View>
       );
     }
 
     return (
-      <Reanimated.View
+      <Animated.View
         ref={combinedRef}
         style={combinedStyles}
         onLayout={onLayout}
         {...props}
       >
         {children}
-      </Reanimated.View>
+      </Animated.View>
     );
   },
 );

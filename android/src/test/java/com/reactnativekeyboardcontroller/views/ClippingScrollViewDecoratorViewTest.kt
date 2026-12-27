@@ -12,9 +12,11 @@ import androidx.core.widget.NestedScrollView
 import androidx.test.core.app.ApplicationProvider
 import com.facebook.react.bridge.BridgeReactContext
 import com.facebook.react.uimanager.ThemedReactContext
+import com.reactnativekeyboardcontroller.utils.ReactNativeFeatureFlagsRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -23,6 +25,9 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], manifest = Config.NONE)
 class ClippingScrollViewDecoratorViewTest {
+  @get:Rule
+  val featureFlags = ReactNativeFeatureFlagsRule()
+
   @Test
   fun `first drag on short clickable content scrolls without exceeding the padded range`() {
     val (decorator, scrollView) = createScrollView(contentHeight = 600, paddingBottom = 400)

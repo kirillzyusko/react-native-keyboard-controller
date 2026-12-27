@@ -1,26 +1,17 @@
 import { render } from "@testing-library/react-native";
 import React from "react";
-import { useReanimatedFocusedInput } from "react-native-keyboard-controller";
-import Reanimated, { useAnimatedStyle } from "react-native-reanimated";
+import { View } from "react-native";
+import { useFocusedInput } from "react-native-keyboard-controller";
 
 function RectangleWithFocusedInputLayout() {
-  const { input } = useReanimatedFocusedInput();
-  const style = useAnimatedStyle(() => {
-    const layout = input.value?.layout;
+  const { input } = useFocusedInput();
+  const { x, y, width, height } = input?.layout ?? {};
 
-    return {
-      top: layout?.y,
-      left: layout?.x,
-      height: layout?.height,
-      width: layout?.width,
-    };
-  }, []);
-
-  return <Reanimated.View style={style} testID="view" />;
+  return <View style={{ left: x, top: y, width, height }} testID="view" />;
 }
 
-describe("`useReanimatedFocusedInput` mocking", () => {
-  it("should have different styles depends on `useReanimatedFocusedInput`", async () => {
+describe("`useFocusedInput` mocking", () => {
+  it("should have different styles depends on `useFocusedInput`", async () => {
     const { getByTestId, rerender } = await render(
       <RectangleWithFocusedInputLayout />,
     );
@@ -32,19 +23,17 @@ describe("`useReanimatedFocusedInput` mocking", () => {
       height: 40,
     });
 
-    (useReanimatedFocusedInput as jest.Mock).mockReturnValue({
+    (useFocusedInput as jest.Mock).mockReturnValue({
       input: {
-        value: {
-          target: 2,
-          parentScrollViewTarget: -1,
-          layout: {
-            x: 10,
-            y: 100,
-            width: 190,
-            height: 80,
-            absoluteX: 100,
-            absoluteY: 200,
-          },
+        target: 2,
+        parentScrollViewTarget: -1,
+        layout: {
+          x: 10,
+          y: 100,
+          width: 190,
+          height: 80,
+          absoluteX: 100,
+          absoluteY: 200,
         },
       },
     });

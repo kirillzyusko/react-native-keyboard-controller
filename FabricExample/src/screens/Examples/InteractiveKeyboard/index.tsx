@@ -1,13 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { Text, TextInput, View } from "react-native";
+import { Animated, Text, TextInput, View } from "react-native";
 import {
   KeyboardGestureArea,
-  useKeyboardHandler,
+  useKeyboardAnimation,
 } from "react-native-keyboard-controller";
-import Reanimated, {
-  useAnimatedStyle,
-  useSharedValue,
-} from "react-native-reanimated";
 
 import Message from "../../../components/Message";
 import { history } from "../../../components/Message/data";
@@ -17,39 +13,7 @@ import styles from "./styles";
 import type { ExamplesStackParamList } from "../../../navigation/ExamplesStack";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
-const AnimatedTextInput = Reanimated.createAnimatedComponent(TextInput);
-
-const useKeyboardAnimation = () => {
-  const progress = useSharedValue(0);
-  const height = useSharedValue(0);
-
-  useKeyboardHandler(
-    {
-      onMove: (e) => {
-        "worklet";
-
-        // eslint-disable-next-line react-compiler/react-compiler
-        progress.value = e.progress;
-        height.value = e.height;
-      },
-      onInteractive: (e) => {
-        "worklet";
-
-        progress.value = e.progress;
-        height.value = e.height;
-      },
-      onEnd: (e) => {
-        "worklet";
-
-        progress.value = e.progress;
-        height.value = e.height;
-      },
-    },
-    [],
-  );
-
-  return { height, progress };
-};
+const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
 type Props = NativeStackScreenProps<ExamplesStackParamList>;
 
@@ -72,27 +36,16 @@ function InteractiveKeyboard({ navigation }: Props) {
     });
   }, [interpolator]);
 
-  const scrollViewStyle = useAnimatedStyle(
-    () => ({
-      transform: [{ translateY: -height.value }, ...styles.inverted.transform],
-    }),
-    [],
-  );
-  const textInputStyle = useAnimatedStyle(
-    () => ({
-      height: 50,
-      width: "100%",
-      backgroundColor: "#BCBCBC",
-      transform: [{ translateY: -height.value }],
-    }),
-    [],
-  );
-  const fakeView = useAnimatedStyle(
-    () => ({
-      height: height.value,
-    }),
-    [],
-  );
+  const scrollViewStyle = {
+    transform: [{ translateY: height }, ...styles.inverted.transform],
+  };
+  const textInputStyle = {
+    height: 50,
+    width: "100%",
+    backgroundColor: "#BCBCBC",
+    transform: [{ translateY: height }],
+  } as const;
+  const fakeView = { height: Animated.multiply(height, -1) };
 
   return (
     <View style={styles.container}>
@@ -103,18 +56,18 @@ function InteractiveKeyboard({ navigation }: Props) {
         style={styles.content}
         testID="chat.gesture"
       >
-        <Reanimated.ScrollView
+        <Animated.ScrollView
           showsVerticalScrollIndicator={false}
           style={scrollViewStyle}
           testID="chat.scroll"
         >
           <View style={styles.inverted}>
-            <Reanimated.View style={fakeView} />
+            <Animated.View style={fakeView} />
             {history.map((message, index) => (
               <Message key={index} {...message} />
             ))}
           </View>
-        </Reanimated.ScrollView>
+        </Animated.ScrollView>
       </KeyboardGestureArea>
       <AnimatedTextInput style={textInputStyle} testID="chat.input" />
     </View>

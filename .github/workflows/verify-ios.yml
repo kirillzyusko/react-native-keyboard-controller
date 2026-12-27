@@ -7,14 +7,14 @@ on:
     paths:
       - ".github/workflows/verify-ios.yml"
       - "ios/**"
-      - "example/.ruby-version"
+      - "FabricExample/.ruby-version"
   pull_request:
     branches:
       - main
     paths:
       - ".github/workflows/verify-ios.yml"
       - "ios/**"
-      - "example/.ruby-version"
+      - "FabricExample/.ruby-version"
 
 concurrency:
   group: verify-ios-${{ github.event.pull_request.number || github.run_id }}
@@ -86,7 +86,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          working-directory: example
+          working-directory: FabricExample
 
       - name: Install xcpretty
         run: gem install xcpretty

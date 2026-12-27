@@ -1,8 +1,11 @@
 import { NativeEventEmitter, Platform } from "react-native";
 
 import type {
+  ClippingScrollViewProps,
   FocusedInputEventsModule,
+  KeyboardAwareScrollViewDecoratorProps,
   KeyboardBackgroundViewProps,
+  KeyboardChatScrollViewDecoratorProps,
   KeyboardControllerNativeModule,
   KeyboardControllerProps,
   KeyboardEventsModule,
@@ -19,6 +22,7 @@ const LINKING_ERROR =
   "- You rebuilt the app after installing the package\n" +
   "- You are not using Expo Go\n";
 
+const KeyboardAwareScrollViewDecoratorNativeComponentModule = require("./specs/KeyboardAwareScrollViewDecoratorViewNativeComponent");
 const KeyboardControllerViewNativeComponentModule = require("./specs/KeyboardControllerViewNativeComponent");
 const RCTKeyboardController =
   require("./specs/NativeKeyboardController").default;
@@ -38,10 +42,14 @@ export const KeyboardControllerNative = (
 
 const KEYBOARD_CONTROLLER_NAMESPACE = "KeyboardController::";
 const eventEmitter = new NativeEventEmitter(KeyboardControllerNative);
+const addListener = <T>(name: string, cb: (e: T) => void) =>
+  eventEmitter.addListener(
+    KEYBOARD_CONTROLLER_NAMESPACE + name,
+    cb as (...args: readonly object[]) => void,
+  );
 
 export const KeyboardEvents: KeyboardEventsModule = {
-  addListener: (name, cb) =>
-    eventEmitter.addListener(KEYBOARD_CONTROLLER_NAMESPACE + name, cb),
+  addListener,
 };
 
 /**
@@ -49,12 +57,10 @@ export const KeyboardEvents: KeyboardEventsModule = {
  * Use it with cautious.
  */
 export const FocusedInputEvents: FocusedInputEventsModule = {
-  addListener: (name, cb) =>
-    eventEmitter.addListener(KEYBOARD_CONTROLLER_NAMESPACE + name, cb),
+  addListener,
 };
 export const WindowDimensionsEvents: WindowDimensionsEventsModule = {
-  addListener: (name, cb) =>
-    eventEmitter.addListener(KEYBOARD_CONTROLLER_NAMESPACE + name, cb),
+  addListener,
 };
 export const KeyboardControllerView: React.FC<KeyboardControllerProps> =
   KeyboardControllerViewNativeComponentModule.default;
@@ -72,7 +78,13 @@ export const RCTKeyboardExtender: React.FC<KeyboardExtenderProps> =
   Platform.OS === "ios"
     ? require("./specs/KeyboardExtenderNativeComponent").default
     : ({ children }: KeyboardExtenderProps) => children;
-export const ClippingScrollView: React.FC<KeyboardBackgroundViewProps> =
+export const ClippingScrollView: React.FC<ClippingScrollViewProps> =
   require("./specs/ClippingScrollViewDecoratorViewNativeComponent").default;
 export const RCTKeyboardToolbarGroupView: React.FC<KeyboardToolbarGroupViewProps> =
   require("./specs/KeyboardToolbarGroupViewNativeComponent").default;
+export const KeyboardAwareScrollViewDecorator: React.FC<KeyboardAwareScrollViewDecoratorProps> =
+  KeyboardAwareScrollViewDecoratorNativeComponentModule.default;
+export const KeyboardAwareScrollViewDecoratorCommands =
+  KeyboardAwareScrollViewDecoratorNativeComponentModule.Commands;
+export const KeyboardChatScrollViewDecorator: React.FC<KeyboardChatScrollViewDecoratorProps> =
+  require("./specs/KeyboardChatScrollViewDecoratorViewNativeComponent").default;

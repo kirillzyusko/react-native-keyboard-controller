@@ -1,6 +1,6 @@
 {
   "name": "react-native-keyboard-controller",
-  "version": "1.25.1",
+  "version": "2.0.0-alpha.0",
   "description": "Keyboard manager which works in identical way on both iOS and Android",
   "main": "lib/commonjs/index",
   "module": "lib/module/index",
@@ -19,7 +19,6 @@
     "react-native.config.js",
     "jest",
     "AGENTS.MD",
-    "!lib/typescript/example",
     "!android/detekt.yml",
     "!android/build",
     "!android/src/test",
@@ -47,8 +46,8 @@
     "lint-clang": "find ios/ -iname *.h -o -iname *.m -o -iname *.mm | grep -v -e Pods -e build | xargs clang-format -i -n --Werror",
     "prepare": "bob build",
     "release": "release-it",
-    "example": "yarn --cwd example",
-    "pods": "yarn --cwd example bundle-install && yarn --cwd example pods",
+    "example": "yarn --cwd FabricExample",
+    "pods": "yarn --cwd FabricExample bundle-install && yarn --cwd FabricExample pods",
     "bootstrap": "yarn example && yarn && yarn pods"
   },
   "keywords": [
@@ -92,8 +91,9 @@
   },
   "devDependencies": {
     "@commitlint/config-conventional": "^11.0.0",
-    "@react-native/babel-preset": "0.81.4",
-    "@react-native/eslint-config": "0.81.4",
+    "@react-native/babel-preset": "0.89.1",
+    "@react-native/eslint-config": "0.89.1",
+    "@react-native/jest-preset": "0.89.1",
     "@release-it/conventional-changelog": "^2.0.0",
     "@testing-library/react-hooks": "^8.0.1",
     "@testing-library/react-native": "^13.3.3",
@@ -119,29 +119,26 @@
     "jest": "^29.6.3",
     "prettier": "^2.8.8",
     "react": "19.3.0",
-    "react-native": "0.81.4",
+    "react-native": "0.89.1",
     "react-native-builder-bob": "^0.18.0",
-    "react-native-reanimated": "3.19.2",
     "react-test-renderer": "19.3.0",
     "release-it": "^14.2.2",
     "typescript": "5.8.3"
   },
   "peerDependencies": {
     "react": "*",
-    "react-native": "*",
-    "react-native-reanimated": ">=3.0.0"
+    "react-native": ">=0.89.0"
   },
   "jest": {
-    "preset": "react-native",
+    "preset": "@react-native/jest-preset",
     "modulePathIgnorePatterns": [
-      "<rootDir>/example/node_modules",
+      "<rootDir>/FabricExample/",
+      "<rootDir>/docs/",
+      "<rootDir>/e2e/",
       "<rootDir>/lib/"
     ],
     "transformIgnorePatterns": [
-      "node_modules/(?!((jest-)?react-native|@react-native(-community)?|react-native-reanimated)/)"
-    ],
-    "setupFiles": [
-      "./jestSetup.js"
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)/)"
     ]
   },
   "commitlint": {
@@ -202,7 +199,9 @@
         "KeyboardBackgroundView": "KeyboardBackgroundView",
         "KeyboardExtender": "KeyboardExtender",
         "ClippingScrollViewDecoratorView": "ClippingScrollViewDecoratorView",
-        "KeyboardToolbarGroupView": "KeyboardToolbarGroupView"
+        "KeyboardToolbarGroupView": "KeyboardToolbarGroupView",
+        "KeyboardAwareScrollViewDecoratorView": "KeyboardAwareScrollViewDecoratorView",
+        "KeyboardChatScrollViewDecoratorView": "KeyboardChatScrollViewDecoratorView"
       }
     }
   },

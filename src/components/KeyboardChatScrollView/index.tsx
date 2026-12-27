@@ -1,181 +1,109 @@
-import React, { forwardRef, useCallback, useMemo } from "react";
-import { StyleSheet } from "react-native";
-import { makeMutable, useAnimatedRef } from "react-native-reanimated";
-import Reanimated from "react-native-reanimated";
+import React, { forwardRef, useCallback, useEffect, useRef } from "react";
+import { Animated, ScrollView } from "react-native";
 
-import { useAnimatedStyle, useDerivedValue } from "../../reanimated";
-import useCombinedRef from "../hooks/useCombinedRef";
-import ScrollViewWithBottomPadding from "../ScrollViewWithBottomPadding";
-
-import { useChatKeyboard } from "./useChatKeyboard";
-import { useEndVisible } from "./useEndVisible";
-import { useExtraContentPadding } from "./useExtraContentPadding";
-import { useFrozenPadding } from "./useFrozenPadding";
+import { KeyboardChatScrollViewDecorator } from "../../bindings";
+import { useResizeMode } from "../../hooks";
+import { useNotImplementedWarning } from "../../utils/useNotImplementedWarning";
+import styles from "../styles";
 
 import type {
   KeyboardChatScrollViewProps,
   KeyboardChatScrollViewRef,
 } from "./types";
-import type { LayoutChangeEvent } from "react-native";
+import type { EndVisibleEvent, KeyboardInsetChangeEvent } from "../../types";
+import type { NativeSyntheticEvent } from "react-native";
 
-const ZERO_CONTENT_PADDING = makeMutable(0);
-const ZERO_BLANK_SPACE = makeMutable(0);
+const AnimatedDecorator = Animated.createAnimatedComponent(
+  KeyboardChatScrollViewDecorator,
+);
 
-const KeyboardChatScrollView: React.ForwardRefExoticComponent<
-  React.PropsWithChildren<KeyboardChatScrollViewProps> &
-    React.RefAttributes<KeyboardChatScrollViewRef>
-> = forwardRef<KeyboardChatScrollViewRef, KeyboardChatScrollViewProps>(
+/**
+ * A ScrollView component for chats: it keeps messages visible when the keyboard appears.
+ *
+ * @returns A ScrollView component that can be used on its own or as a base of a virtualized list.
+ * @see {@link https://kirillzyusko.github.io/react-native-keyboard-controller/docs/api/components/keyboard-chat-scroll-view|Documentation} page for more details.
+ * @example
+ * ```tsx
+ * <KeyboardChatScrollView keyboardLiftBehavior="whenAtEnd">
+ *   {messages.map((message) => <Message key={message.id} {...message} />)}
+ * </KeyboardChatScrollView>
+ * ```
+ */
+const KeyboardChatScrollView = forwardRef<
+  KeyboardChatScrollViewRef,
+  React.PropsWithChildren<KeyboardChatScrollViewProps>
+>(
   (
     {
       children,
-      ScrollViewComponent = Reanimated.ScrollView,
+      ScrollViewComponent = ScrollView,
       inverted = false,
       keyboardLiftBehavior = "always",
       freeze = false,
       offset = 0,
-      extraContentPadding = ZERO_CONTENT_PADDING,
-      blankSpace = ZERO_BLANK_SPACE,
-      applyWorkaroundForContentInsetHitTestBug = false,
-      onLayout: onLayoutProp,
-      onContentSizeChange: onContentSizeChangeProp,
+      extraContentPadding = 0,
+      blankSpace = 0,
+      applyWorkaroundForContentInsetHitTestBug: _,
+      onContentInsetChange,
       onEndVisible,
       ...rest
     },
     ref,
   ) => {
-    const scrollViewRef = useAnimatedRef<Reanimated.ScrollView>();
-    const onRef = useCombinedRef(ref, scrollViewRef);
-    const freezeSV = useDerivedValue(() =>
-      typeof freeze === "boolean" ? freeze : freeze.value,
-    );
+    useNotImplementedWarning("KeyboardChatScrollView");
+    useResizeMode();
+
+    const inset = useRef(0);
     const {
-      padding,
-      currentHeight,
-      contentOffsetY,
-      scroll,
-      layout,
-      size,
-      onLayout: onLayoutInternal,
-      onContentSizeChange: onContentSizeChangeInternal,
-    } = useChatKeyboard(scrollViewRef, {
-      inverted,
-      keyboardLiftBehavior,
-      freeze: freezeSV,
-      offset,
-      blankSpace,
-      extraContentPadding,
-      initialContentOffsetY: rest.contentOffset?.y,
-    });
+      top = 0,
+      bottom = 0,
+      left = 0,
+      right = 0,
+    } = rest.contentInset ?? {};
 
-    useExtraContentPadding({
-      scrollViewRef,
-      extraContentPadding,
-      keyboardPadding: padding,
-      blankSpace,
-      scroll,
-      layout,
-      size,
-      contentOffsetY,
-      inverted,
-      keyboardLiftBehavior,
-      freeze: freezeSV,
-    });
+    const notifyInset = useCallback(() => {
+      onContentInsetChange?.({
+        top: top + (inverted ? inset.current : 0),
+        bottom: bottom + (inverted ? 0 : inset.current),
+        left,
+        right,
+      });
+    }, [onContentInsetChange, inverted, top, bottom, left, right]);
 
-    useFrozenPadding({
-      freeze: freezeSV,
-      offset,
-      padding,
-    });
+    useEffect(notifyInset, [notifyInset]);
 
-    useEndVisible({
-      scroll,
-      layout,
-      size,
-      inverted,
-      onEndVisible,
-    });
-
-    // intentionally clamp `blankSpace` at one ScrollView viewport. The Android
-    // `ClippingScrollView` workaround temporarily substitutes padding/range
-    // during touch handling, and oversized blank ranges can de-sync during fast
-    // momentum gestures. One viewport is enough for the short-content case;
-    // larger values only allow scrolling to a fully blank screen which is not
-    // the use case for this library. If you found this comment and it causes
-    // a bug for you, please open an issue.
-    const totalPadding = useDerivedValue(() =>
-      Math.min(
-        layout.value.height,
-        Math.max(blankSpace.value, padding.value + extraContentPadding.value),
-      ),
-    );
-
-    // Scroll indicator inset = keyboard + extraContentPadding (excludes blankSpace).
-    // Apps that render into the unsafe area can supply a negative
-    // scrollIndicatorInsets adjustment at the application layer.
-    const indicatorPadding = useDerivedValue(
-      () => padding.value + extraContentPadding.value,
-    );
-
-    const onLayout = useCallback(
-      (e: LayoutChangeEvent) => {
-        onLayoutInternal(e);
-        onLayoutProp?.(e);
+    const onKeyboardInsetChange = useCallback(
+      (e: NativeSyntheticEvent<KeyboardInsetChangeEvent>) => {
+        inset.current = e.nativeEvent.inset;
+        notifyInset();
       },
-      [onLayoutInternal, onLayoutProp],
+      [notifyInset],
     );
-
-    const onContentSizeChange = useCallback(
-      (w: number, h: number) => {
-        onContentSizeChangeInternal(w, h);
-        onContentSizeChangeProp?.(w, h);
+    const onEndVisibleChange = useCallback(
+      (e: NativeSyntheticEvent<EndVisibleEvent>) => {
+        onEndVisible?.(e.nativeEvent.visible);
       },
-      [onContentSizeChangeInternal, onContentSizeChangeProp],
-    );
-
-    // Invisible view whose animated style changes every frame during keyboard
-    // animation. On Fabric, this forces Reanimated to schedule a commit,
-    // which flushes the scrollTo call in the same frame (fixing de-synchronization).
-    // see https://github.com/software-mansion/react-native-reanimated/issues/9000
-    const commitStyle = useAnimatedStyle(
-      () => ({
-        transform: [{ translateY: -currentHeight.value }],
-      }),
-      [],
-    );
-    const commit = useMemo(
-      () => [styles.commitView, commitStyle],
-      [commitStyle],
+      [onEndVisible],
     );
 
     return (
-      <>
-        <ScrollViewWithBottomPadding
-          ref={onRef}
-          {...rest}
-          applyWorkaroundForContentInsetHitTestBug={
-            applyWorkaroundForContentInsetHitTestBug
-          }
-          bottomPadding={totalPadding}
-          contentOffsetY={contentOffsetY}
-          inverted={inverted}
-          scrollIndicatorPadding={indicatorPadding}
-          ScrollViewComponent={ScrollViewComponent}
-          onContentSizeChange={onContentSizeChange}
-          onLayout={onLayout}
-        >
+      <AnimatedDecorator
+        blankSpace={blankSpace}
+        extraContentPadding={extraContentPadding}
+        freeze={freeze}
+        inverted={inverted}
+        keyboardLiftBehavior={keyboardLiftBehavior}
+        offset={offset}
+        style={styles.container}
+        onEndVisible={onEndVisibleChange}
+        onKeyboardInsetChange={onKeyboardInsetChange}
+      >
+        <ScrollViewComponent ref={ref} {...rest}>
           {children}
-        </ScrollViewWithBottomPadding>
-        <Reanimated.View style={commit} />
-      </>
+        </ScrollViewComponent>
+      </AnimatedDecorator>
     );
   },
 );
-
-const styles = StyleSheet.create({
-  commitView: {
-    display: "none",
-    position: "absolute",
-  },
-});
 
 export default KeyboardChatScrollView;

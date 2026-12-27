@@ -24,7 +24,7 @@ import { useKeyboardAnimation } from "react-native-keyboard-controller";
 const { height, progress } = useKeyboardAnimation();
 ```
 
-Also have a look on [example](https://github.com/kirillzyusko/react-native-keyboard-controller/tree/main/example) app for more comprehensive usage.
+Also have a look on [example](https://github.com/kirillzyusko/react-native-keyboard-controller/tree/main/FabricExample) app for more comprehensive usage.
 
 ## Using with class component
 

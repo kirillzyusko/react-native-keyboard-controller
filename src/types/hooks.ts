@@ -69,9 +69,25 @@ export type FocusedInputSelectionChangedEvent = {
     };
   };
 };
-export type EventWithName<T> = {
-  eventName: string;
-} & T;
+export type KeyboardAvoidingEvent = {
+  progress: number;
+  height: number;
+  settledProgress: number;
+  settledHeight: number;
+  closed: number;
+};
+
+/**
+ * Payload of an event in the form it is dispatched by the native view: React Native overrides `target`
+ * with a tag of the view that has dispatched the event, so the tag of the input has its own field.
+ */
+export type WithInputTarget<T extends { target: number }> = Omit<
+  T,
+  "target"
+> & {
+  /** Tag of the focused `TextInput`. */
+  inputTarget: number;
+};
 
 // native View/Module declarations
 export type KeyboardControllerProps = {
@@ -79,38 +95,28 @@ export type KeyboardControllerProps = {
   ref?: React.Ref<React.Component<KeyboardControllerProps>>;
   // callback props
   onKeyboardMoveStart?: (
-    e: NativeSyntheticEvent<EventWithName<NativeEvent>>,
+    e: NativeSyntheticEvent<WithInputTarget<NativeEvent>>,
   ) => void;
   onKeyboardMove?: (
-    e: NativeSyntheticEvent<EventWithName<NativeEvent>>,
+    e: NativeSyntheticEvent<WithInputTarget<NativeEvent>>,
   ) => void;
   onKeyboardMoveEnd?: (
-    e: NativeSyntheticEvent<EventWithName<NativeEvent>>,
+    e: NativeSyntheticEvent<WithInputTarget<NativeEvent>>,
   ) => void;
   onKeyboardMoveInteractive?: (
-    e: NativeSyntheticEvent<EventWithName<NativeEvent>>,
+    e: NativeSyntheticEvent<WithInputTarget<NativeEvent>>,
+  ) => void;
+  onKeyboardAvoidingMove?: (
+    e: NativeSyntheticEvent<KeyboardAvoidingEvent>,
   ) => void;
   onFocusedInputLayoutChanged?: (
-    e: NativeSyntheticEvent<EventWithName<FocusedInputLayoutChangedEvent>>,
+    e: NativeSyntheticEvent<WithInputTarget<FocusedInputLayoutChangedEvent>>,
   ) => void;
   onFocusedInputTextChanged?: (
-    e: NativeSyntheticEvent<EventWithName<FocusedInputTextChangedEvent>>,
+    e: NativeSyntheticEvent<FocusedInputTextChangedEvent>,
   ) => void;
   onFocusedInputSelectionChanged?: (
-    e: NativeSyntheticEvent<EventWithName<FocusedInputSelectionChangedEvent>>,
-  ) => void;
-  // fake props used to activate reanimated bindings
-  onKeyboardMoveReanimated?: (
-    e: NativeSyntheticEvent<EventWithName<NativeEvent>>,
-  ) => void;
-  onFocusedInputLayoutChangedReanimated?: (
-    e: NativeSyntheticEvent<EventWithName<FocusedInputLayoutChangedEvent>>,
-  ) => void;
-  onFocusedInputTextChangedReanimated?: (
-    e: NativeSyntheticEvent<EventWithName<FocusedInputTextChangedEvent>>,
-  ) => void;
-  onFocusedInputSelectionChangedReanimated?: (
-    e: NativeSyntheticEvent<EventWithName<FocusedInputSelectionChangedEvent>>,
+    e: NativeSyntheticEvent<WithInputTarget<FocusedInputSelectionChangedEvent>>,
   ) => void;
   // props
   statusBarTranslucent?: boolean;
@@ -119,46 +125,7 @@ export type KeyboardControllerProps = {
   enabled?: boolean;
 } & ViewProps;
 
-// reanimated hook declaration
-export type KeyboardHandlerHook<TContext, Event> = (
-  handlers: {
-    onKeyboardMoveStart?: (e: NativeEvent, context: TContext) => void;
-    onKeyboardMove?: (e: NativeEvent, context: TContext) => void;
-    onKeyboardMoveEnd?: (e: NativeEvent, context: TContext) => void;
-    onKeyboardMoveInteractive?: (e: NativeEvent, context: TContext) => void;
-  },
-  dependencies?: unknown[],
-) => (e: NativeSyntheticEvent<Event>) => void;
-export type FocusedInputLayoutHandlerHook<TContext, Event> = (
-  handlers: {
-    onFocusedInputLayoutChanged?: (
-      e: FocusedInputLayoutChangedEvent,
-      context: TContext,
-    ) => void;
-  },
-  dependencies?: unknown[],
-) => (e: NativeSyntheticEvent<Event>) => void;
-export type FocusedInputTextHandlerHook<TContext, Event> = (
-  handlers: {
-    onFocusedInputTextChanged?: (
-      e: FocusedInputTextChangedEvent,
-      context: TContext,
-    ) => void;
-  },
-  dependencies?: unknown[],
-) => (e: NativeSyntheticEvent<Event>) => void;
-export type FocusedInputSelectionHandlerHook<TContext, Event> = (
-  handlers: {
-    onFocusedInputSelectionChanged?: (
-      e: FocusedInputSelectionChangedEvent,
-      context: TContext,
-    ) => void;
-  },
-  dependencies?: unknown[],
-) => (e: NativeSyntheticEvent<Event>) => void;
-
 // package types
-export type Handlers<T> = Record<string, T | undefined>;
 export type KeyboardHandler = Partial<{
   /**
    * A callback that gets invoked after the handler is attached: when a component is mounted
@@ -170,8 +137,6 @@ export type KeyboardHandler = Partial<{
    * @example
    * ```ts
    * onSync: (e) => {
-   *   "worklet";
-   *
    *   const isKeyboardShown = e.progress === 1;
    * }
    * ```
@@ -184,8 +149,6 @@ export type KeyboardHandler = Partial<{
    * @example
    * ```ts
    * onStart: (e) => {
-   *   "worklet";
-   *
    *   const willKeyboardAppear = e.progress === 1;
    * }
    * ```
@@ -197,8 +160,6 @@ export type KeyboardHandler = Partial<{
    * @example
    * ```ts
    * onMove: (e) => {
-   *   "worklet";
-   *
    *   const keyboardHeight = e.height;
    * }
    */
@@ -209,8 +170,6 @@ export type KeyboardHandler = Partial<{
    * @example
    * ```ts
    * onEnd: (e) => {
-   *   "worklet";
-   *
    *   const isKeyboardShown = e.progress === 1;
    * }
    * ```
@@ -222,14 +181,11 @@ export type KeyboardHandler = Partial<{
    * @example
    * ```ts
    * onInteractive: (e) => {
-   *   "worklet";
-   *
    *   const keyboardHeight = e.height;
    * }
    */
   onInteractive: (e: NativeEvent) => void;
 }>;
-export type KeyboardHandlers = Handlers<KeyboardHandler>;
 export type FocusedInputHandler = Partial<{
   /** A callback that gets invoked every time when the text changes in focused input. */
   onChangeText: (e: FocusedInputTextChangedEvent) => void;
@@ -239,4 +195,3 @@ export type FocusedInputHandler = Partial<{
    */
   onSelectionChange: (e: FocusedInputSelectionChangedEvent) => void;
 }>;
-export type FocusedInputHandlers = Handlers<FocusedInputHandler>;

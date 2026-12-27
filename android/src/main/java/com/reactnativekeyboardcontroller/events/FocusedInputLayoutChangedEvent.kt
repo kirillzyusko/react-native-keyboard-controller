@@ -29,7 +29,7 @@ class FocusedInputLayoutChangedEvent(
 
   override fun getEventData(): WritableMap? =
     Arguments.createMap().apply {
-      putInt("target", event.target)
+      putInt("inputTarget", event.target)
       putInt("parentScrollViewTarget", event.parentScrollViewTarget)
       putMap(
         "layout",

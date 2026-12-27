@@ -11,7 +11,6 @@ import {
   controlEdgeToEdgeValues,
   isEdgeToEdge,
 } from "react-native-is-edge-to-edge";
-import Reanimated, { useSharedValue } from "react-native-reanimated";
 
 import {
   FocusedInputEvents,
@@ -19,28 +18,26 @@ import {
   KeyboardControllerViewCommands,
 } from "./bindings";
 import { KeyboardContext } from "./context";
-import { useAnimatedValue, useEventHandlerRegistration } from "./internal";
+import { USE_NATIVE_DRIVER, useAnimatedValue } from "./internal";
 import { KeyboardController } from "./module";
-import {
-  useAnimatedKeyboardHandler,
-  useFocusedInputLayoutHandler,
-  useFocusedInputSelectionHandler,
-} from "./reanimated";
+import { EventsRegistry } from "./registry";
 
 import type { KeyboardAnimationContext } from "./context";
 import type {
   FocusedInputLayoutChangedEvent,
   FocusedInputSelectionChangedEvent,
+  FocusedInputTextChangedEvent,
   KeyboardControllerProps,
   KeyboardProviderProps,
   NativeEvent,
+  WithInputTarget,
 } from "./types";
-import type { ViewStyle } from "react-native";
+import type { NativeSyntheticEvent, ViewStyle } from "react-native";
 
 const IS_EDGE_TO_EDGE = isEdgeToEdge();
 
-const KeyboardControllerViewAnimated = Reanimated.createAnimatedComponent(
-  Animated.createAnimatedComponent(KeyboardControllerView),
+const KeyboardControllerViewAnimated = Animated.createAnimatedComponent(
+  KeyboardControllerView,
 );
 
 type Styles = {
@@ -58,13 +55,11 @@ const styles = StyleSheet.create<Styles>({
   },
 });
 
-// capture `Platform.OS` in separate variable to avoid deep workletization of entire RN package
-// see https://github.com/kirillzyusko/react-native-keyboard-controller/issues/393 and https://github.com/kirillzyusko/react-native-keyboard-controller/issues/294 for more details
 const OS = Platform.OS;
 
 /**
  * A component that wrap your app. Under the hood it works with {@link https://kirillzyusko.github.io/react-native-keyboard-controller/docs/api/keyboard-controller-view|KeyboardControllerView} to receive events during keyboard movements,
- * maps these events to `Animated`/`Reanimated` values and store them in context.
+ * maps these events to `Animated` values and store them in context.
  *
  * @param props - Provider props, such as `statusBarTranslucent`, `navigationBarTranslucent`, etc.
  * @returns A component that should be mounted in root of your App layout.
@@ -92,15 +87,14 @@ export const KeyboardProvider = (props: KeyboardProviderProps) => {
   // animated values
   const progress = useAnimatedValue(0);
   const height = useAnimatedValue(0);
-  // shared values
-  const progressSV = useSharedValue(0);
-  const heightSV = useSharedValue(0);
-  const layout = useSharedValue<FocusedInputLayoutChangedEvent | null>(null);
-  const selection = useSharedValue<FocusedInputSelectionChangedEvent | null>(
-    null,
-  );
-  const setKeyboardHandlers = useEventHandlerRegistration(viewRef);
-  const setInputHandlers = useEventHandlerRegistration(viewRef);
+  const avoiding = {
+    progress: useAnimatedValue(0),
+    height: useAnimatedValue(0),
+    settledProgress: useAnimatedValue(0),
+    settledHeight: useAnimatedValue(0),
+    closed: useAnimatedValue(1),
+  };
+  const [events] = useState(() => new EventsRegistry());
   const update = useCallback(async () => {
     KeyboardControllerViewCommands.synchronizeFocusedInputLayout(
       viewRef.current,
@@ -121,12 +115,9 @@ export const KeyboardProvider = (props: KeyboardProviderProps) => {
     () => ({
       enabled,
       animated: { progress: progress, height: Animated.multiply(height, -1) },
-      reanimated: { progress: progressSV, height: heightSV },
-      layout,
-      selection,
+      avoiding,
+      events,
       update,
-      setKeyboardHandlers,
-      setInputHandlers,
       setEnabled,
     }),
     [enabled],
@@ -134,86 +125,73 @@ export const KeyboardProvider = (props: KeyboardProviderProps) => {
   const style = useMemo(
     () => [
       styles.hidden,
-      { transform: [{ translateX: height }, { translateY: progress }] },
+      {
+        transform: [
+          { translateX: height },
+          { translateY: progress },
+          ...Object.values(avoiding).map((value) => ({ translateX: value })),
+        ],
+      },
     ],
     [],
   );
-  const onKeyboardMove = useMemo(
-    () =>
-      Animated.event(
-        [
-          {
-            nativeEvent: {
-              progress,
-              height,
-            },
-          },
-        ],
-        // Setting useNativeDriver to true on web triggers a warning due to the absence of a native driver for web. Therefore, it is set to false.
-        { useNativeDriver: Platform.OS !== "web" },
-      ),
-    [],
-  );
   // handlers
-  const updateSharedValues = (event: NativeEvent, platforms: string[]) => {
-    "worklet";
+  const handlers = useMemo(() => {
+    const listen =
+      <T,>(callback: (event: T) => void) =>
+      (e: NativeSyntheticEvent<T>) =>
+        callback(e.nativeEvent);
+    const listenInput = <T extends { target: number }>(
+      callback: (event: T) => void,
+    ) =>
+      listen<WithInputTarget<T>>(({ inputTarget, ...event }) =>
+        callback({ ...event, target: inputTarget } as unknown as T),
+      );
+    // updates animated values on UI thread and notifies JS handlers
+    const animate = (
+      listener: (e: NativeSyntheticEvent<WithInputTarget<NativeEvent>>) => void,
+    ) =>
+      Animated.event<WithInputTarget<NativeEvent>>(
+        [{ nativeEvent: { progress, height } }],
+        {
+          useNativeDriver: USE_NATIVE_DRIVER,
+          listener,
+        },
+      );
 
-    if (platforms.includes(OS)) {
-      // eslint-disable-next-line react-compiler/react-compiler
-      progressSV.value = event.progress;
-      heightSV.value = -event.height;
-    }
-  };
-  const keyboardHandler = useAnimatedKeyboardHandler(
-    {
-      onKeyboardMoveStart: (event: NativeEvent) => {
-        "worklet";
+    const onStart = listenInput<NativeEvent>((e) =>
+      events.onKeyboardEvent("onStart", e),
+    );
+    const onMove = listenInput<NativeEvent>((e) =>
+      events.onKeyboardEvent("onMove", e),
+    );
+    const onEnd = listenInput<NativeEvent>((e) =>
+      events.onKeyboardEvent("onEnd", e),
+    );
+    const onInteractive = listenInput<NativeEvent>((e) =>
+      events.onKeyboardEvent("onInteractive", e),
+    );
 
-        updateSharedValues(event, ["ios"]);
-      },
-      onKeyboardMove: (event: NativeEvent) => {
-        "worklet";
-
-        updateSharedValues(event, ["android"]);
-      },
-      onKeyboardMoveInteractive: (event: NativeEvent) => {
-        "worklet";
-
-        updateSharedValues(event, ["android", "ios"]);
-      },
-      onKeyboardMoveEnd: (event: NativeEvent) => {
-        "worklet";
-
-        updateSharedValues(event, ["android"]);
-      },
-    },
-    [],
-  );
-  const inputLayoutHandler = useFocusedInputLayoutHandler(
-    {
-      onFocusedInputLayoutChanged: (e) => {
-        "worklet";
-
-        if (e.target !== -1) {
-          layout.value = e;
-        } else {
-          layout.value = null;
-          selection.value = null;
-        }
-      },
-    },
-    [],
-  );
-  const inputSelectionHandler = useFocusedInputSelectionHandler(
-    {
-      onFocusedInputSelectionChanged: (e) => {
-        "worklet";
-
-        selection.value = e;
-      },
-    },
-    [],
-  );
+    return {
+      onKeyboardMoveStart: OS === "ios" ? animate(onStart) : onStart,
+      onKeyboardMove: OS === "android" ? animate(onMove) : onMove,
+      onKeyboardMoveInteractive: animate(onInteractive),
+      onKeyboardMoveEnd: OS === "android" ? animate(onEnd) : onEnd,
+      onKeyboardAvoidingMove: Animated.event([{ nativeEvent: avoiding }], {
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
+      onFocusedInputLayoutChanged: listenInput<FocusedInputLayoutChangedEvent>(
+        events.onLayoutChange,
+      ),
+      onFocusedInputTextChanged: listen<FocusedInputTextChangedEvent>(
+        events.onTextChange,
+      ),
+      onFocusedInputSelectionChanged:
+        listenInput<FocusedInputSelectionChangedEvent>(
+          events.onSelectionChange,
+        ),
+    };
+  }, []);
 
   useEffect(() => {
     if (preload) {
@@ -238,14 +216,7 @@ export const KeyboardProvider = (props: KeyboardProviderProps) => {
         statusBarTranslucent={IS_EDGE_TO_EDGE || statusBarTranslucent}
         preserveEdgeToEdge={IS_EDGE_TO_EDGE || preserveEdgeToEdge}
         style={styles.container}
-        // on*Reanimated prop must precede animated handlers to work correctly
-        onKeyboardMoveReanimated={keyboardHandler}
-        onKeyboardMoveStart={OS === "ios" ? onKeyboardMove : undefined}
-        onKeyboardMove={OS === "android" ? onKeyboardMove : undefined}
-        onKeyboardMoveInteractive={onKeyboardMove}
-        onKeyboardMoveEnd={OS === "android" ? onKeyboardMove : undefined}
-        onFocusedInputLayoutChangedReanimated={inputLayoutHandler}
-        onFocusedInputSelectionChangedReanimated={inputSelectionHandler}
+        {...handlers}
       >
         {children}
       </KeyboardControllerViewAnimated>

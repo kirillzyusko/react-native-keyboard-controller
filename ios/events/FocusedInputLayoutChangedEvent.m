@@ -47,7 +47,7 @@ RCT_NOT_IMPLEMENTED(-(instancetype)init)
 - (NSDictionary *)body
 {
   NSDictionary *body = @{
-    @"target" : _target,
+    @"inputTarget" : _target,
     @"parentScrollViewTarget" : _parentScrollViewTarget,
     @"layout" : _layout,
   };

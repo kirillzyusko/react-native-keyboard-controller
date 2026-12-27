@@ -12,7 +12,6 @@ import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.WritableMap
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.uimanager.UIManagerHelper
-import com.facebook.react.views.view.ReactViewGroup
 import com.reactnativekeyboardcontroller.constants.Keyboard
 import com.reactnativekeyboardcontroller.constants.UIThread
 import com.reactnativekeyboardcontroller.events.KeyboardTransitionEvent
@@ -26,7 +25,9 @@ import com.reactnativekeyboardcontroller.extensions.keyboardType
 import com.reactnativekeyboardcontroller.extensions.progress
 import com.reactnativekeyboardcontroller.interactive.InteractiveKeyboardProvider
 import com.reactnativekeyboardcontroller.log.Logger
+import com.reactnativekeyboardcontroller.observers.KeyboardTransition
 import com.reactnativekeyboardcontroller.traversal.FocusedInputHolder
+import com.reactnativekeyboardcontroller.views.EdgeToEdgeReactViewGroup
 import kotlin.math.abs
 
 private val TAG = KeyboardAnimationCallback::class.qualifiedName
@@ -55,7 +56,7 @@ interface Suspendable {
 }
 
 class KeyboardAnimationCallback(
-  val eventPropagationView: ReactViewGroup,
+  val eventPropagationView: EdgeToEdgeReactViewGroup,
   val view: View,
   val context: ThemedReactContext?,
   private val config: KeyboardAnimationCallbackConfig,
@@ -73,6 +74,7 @@ class KeyboardAnimationCallback(
   private var viewTagFocused = -1
   private var pendingStartEvent: PendingKeyboardStartEvent? = null
   private var animationsToSkip = hashSetOf<WindowInsetsAnimationCompat>()
+  private var runningAnimation: WindowInsetsAnimationCompat? = null
   private val isKeyboardInteractive: Boolean
     get() = duration == -1
   override var isSuspended: Boolean = false
@@ -90,29 +92,19 @@ class KeyboardAnimationCallback(
           // 2. event should be send only when keyboard is visible, since this event arrives earlier -> `tag` will be
           // 100% included in onStart/onMove/onEnd life cycles, but triggering onStart/onEnd several time
           // can bring breaking changes
-          context.dispatchEvent(
-            eventPropagationView.id,
-            KeyboardTransitionEvent(
-              surfaceId,
-              eventPropagationView.id,
-              KeyboardTransitionEvent.Start,
-              this.persistentKeyboardHeight,
-              this.persistentKeyboardHeight.progress,
-              0,
-              viewTagFocused,
-            ),
+          dispatchTransition(
+            KeyboardTransitionEvent.Start,
+            this.persistentKeyboardHeight,
+            this.persistentKeyboardHeight.progress,
+            0,
+            viewTagFocused,
           )
-          context.dispatchEvent(
-            eventPropagationView.id,
-            KeyboardTransitionEvent(
-              surfaceId,
-              eventPropagationView.id,
-              KeyboardTransitionEvent.End,
-              this.persistentKeyboardHeight,
-              this.persistentKeyboardHeight.progress,
-              0,
-              viewTagFocused,
-            ),
+          dispatchTransition(
+            KeyboardTransitionEvent.End,
+            this.persistentKeyboardHeight,
+            this.persistentKeyboardHeight.progress,
+            0,
+            viewTagFocused,
           )
           context.emitEvent("KeyboardController::keyboardWillShow", getEventParams(this.persistentKeyboardHeight))
           context.emitEvent("KeyboardController::keyboardDidShow", getEventParams(this.persistentKeyboardHeight))
@@ -209,6 +201,9 @@ class KeyboardAnimationCallback(
       return bounds
     }
 
+    // an interrupted animation may end after a new one was prepared
+    isTransitioning = true
+    runningAnimation = animation
     pendingStartEvent = null
     isKeyboardVisible = isKeyboardVisible()
     duration = animation.durationMillis.toInt()
@@ -237,7 +232,7 @@ class KeyboardAnimationCallback(
 
     Logger.i(TAG, "HEIGHT:: $keyboardHeight TAG:: $viewTagFocused")
     // AOSP calls app onStart before its internal listener.onReady. Dispatching
-    // a RN event here lets Reanimated synchronously mutate Fabric and can
+    // a RN event here lets it synchronously mutate Fabric views and can
     // cancel the pending IME controller before Android starts its animator.
     pendingStartEvent =
       PendingKeyboardStartEvent(
@@ -302,18 +297,7 @@ class KeyboardAnimationCallback(
         } else {
           KeyboardTransitionEvent.Move
         }
-      context.dispatchEvent(
-        eventPropagationView.id,
-        KeyboardTransitionEvent(
-          surfaceId,
-          eventPropagationView.id,
-          event,
-          height,
-          progress,
-          duration,
-          viewTagFocused,
-        ),
-      )
+      dispatchTransition(event, height, progress, duration, viewTagFocused)
     }
 
     return insets
@@ -322,7 +306,7 @@ class KeyboardAnimationCallback(
   override fun onEnd(animation: WindowInsetsAnimationCompat) {
     super.onEnd(animation)
 
-    if (!animation.isKeyboardAnimation || isSuspended) {
+    if (!animation.isKeyboardAnimation || isSuspended || isInterrupted(animation)) {
       return
     }
 
@@ -331,7 +315,15 @@ class KeyboardAnimationCallback(
 
     val runnable =
       Runnable {
+        if (isInterrupted(animation)) {
+          return@Runnable
+        }
+
         val keyboardHeight = getCurrentKeyboardHeight()
+
+        if (runningAnimation === animation) {
+          runningAnimation = null
+        }
 
         isKeyboardVisible = isKeyboardVisible()
         prevKeyboardHeight = keyboardHeight
@@ -349,17 +341,12 @@ class KeyboardAnimationCallback(
           "KeyboardController::" + if (!isKeyboardVisible) "keyboardDidHide" else "keyboardDidShow",
           getEventParams(keyboardHeight),
         )
-        context.dispatchEvent(
-          eventPropagationView.id,
-          KeyboardTransitionEvent(
-            surfaceId,
-            eventPropagationView.id,
-            KeyboardTransitionEvent.End,
-            keyboardHeight,
-            keyboardHeight.progress,
-            duration,
-            viewTagFocused,
-          ),
+        dispatchTransition(
+          KeyboardTransitionEvent.End,
+          keyboardHeight,
+          keyboardHeight.progress,
+          duration,
+          viewTagFocused,
         )
 
         // reset to initial state
@@ -405,18 +392,7 @@ class KeyboardAnimationCallback(
       KeyboardTransitionEvent.Move,
       KeyboardTransitionEvent.End,
     ).forEach { eventName ->
-      context.dispatchEvent(
-        eventPropagationView.id,
-        KeyboardTransitionEvent(
-          surfaceId,
-          eventPropagationView.id,
-          eventName,
-          keyboardHeight,
-          keyboardHeight.progress,
-          duration,
-          viewTagFocused,
-        ),
-      )
+      dispatchTransition(eventName, keyboardHeight, keyboardHeight.progress, duration, viewTagFocused)
     }
     context.emitEvent(
       "KeyboardController::" + if (!isKeyboardVisible) "keyboardDidHide" else "keyboardDidShow",
@@ -430,6 +406,13 @@ class KeyboardAnimationCallback(
     view.viewTreeObserver.removeOnGlobalFocusChangeListener(focusListener)
     layoutObserver?.destroy()
   }
+
+  /**
+   * A new animation (for example, input gets focused while predictive back hides the keyboard) can
+   * start before the previous one ends. The late end must not finish the transition that runs now.
+   */
+  private fun isInterrupted(animation: WindowInsetsAnimationCompat): Boolean =
+    runningAnimation != null && runningAnimation !== animation && animation !in animationsToSkip
 
   private fun isKeyboardVisible(): Boolean {
     val insets = ViewCompat.getRootWindowInsets(view)
@@ -457,18 +440,27 @@ class KeyboardAnimationCallback(
 
     pendingStartEvent = null
     layoutObserver?.syncUpLayout()
+    dispatchTransition(
+      KeyboardTransitionEvent.Start,
+      event.keyboardHeight,
+      event.progress,
+      event.duration,
+      event.target,
+    )
+  }
+
+  private fun dispatchTransition(
+    type: KeyboardTransitionEvent.Companion.EventName,
+    height: Double,
+    progress: Double,
+    duration: Int,
+    target: Int,
+  ) {
     context.dispatchEvent(
       eventPropagationView.id,
-      KeyboardTransitionEvent(
-        surfaceId,
-        eventPropagationView.id,
-        KeyboardTransitionEvent.Start,
-        event.keyboardHeight,
-        event.progress,
-        event.duration,
-        event.target,
-      ),
+      KeyboardTransitionEvent(surfaceId, eventPropagationView.id, type, height, progress, duration, target),
     )
+    eventPropagationView.observers.notify(KeyboardTransition(type, height, progress, duration, target))
   }
 
   private fun getEventParams(height: Double): WritableMap {

@@ -5,10 +5,6 @@ const values = {
     progress: new Animated.Value(0),
     height: new Animated.Value(0),
   },
-  reanimated: {
-    progress: { value: 0, get: jest.fn().mockReturnValue(0), set: jest.fn() },
-    height: { value: 0, get: jest.fn().mockReturnValue(0), set: jest.fn() },
-  },
 };
 const inputData = {
   target: 1,
@@ -25,11 +21,8 @@ const inputData = {
   },
 };
 const focusedInput = {
-  input: {
-    value: inputData,
-    get: jest.fn().mockReturnValue(inputData),
-    set: jest.fn(),
-  },
+  input: inputData,
+  update: jest.fn().mockReturnValue(Promise.resolve()),
 };
 const lastKeyboardEvent = {
   height: 0,
@@ -63,7 +56,6 @@ const mock = {
   // hooks
   /// keyboard
   useKeyboardAnimation: jest.fn().mockReturnValue(values.animated),
-  useReanimatedKeyboardAnimation: jest.fn().mockReturnValue(values.reanimated),
   useResizeMode: jest.fn(),
   useGenericKeyboardHandler: jest.fn(),
   useKeyboardHandler: jest.fn(),
@@ -72,7 +64,7 @@ const mock = {
     .fn()
     .mockImplementation((selector) => (selector ? selector(state) : state)),
   /// input
-  useReanimatedFocusedInput: jest.fn().mockReturnValue(focusedInput),
+  useFocusedInput: jest.fn().mockReturnValue(focusedInput),
   useFocusedInputHandler: jest.fn(),
   /// module
   useKeyboardController: jest

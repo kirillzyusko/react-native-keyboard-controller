@@ -6,7 +6,7 @@ import type { Chat } from "./data";
 import type { MessageProps } from "../../../components/Message/types";
 import type { KeyboardChatScrollViewProps } from "react-native-keyboard-controller";
 
-type ListMode = "scroll" | "flat" | "flash" | "legend";
+type ListMode = "scroll" | "flat" | "flash";
 
 export type BackSwipeMode = "dismiss" | "slide" | "follow";
 
@@ -26,6 +26,8 @@ interface ChatConfigStore {
   setBeginning: (beginning: boolean) => void;
   freeze: boolean;
   setFreeze: (freeze: boolean) => void;
+  blankSpace: number;
+  setBlankSpace: (blankSpace: number) => void;
   translucent: boolean;
   setTranslucent: (translucent: boolean) => void;
   messages: MessageProps[];
@@ -51,6 +53,8 @@ export const useChatConfigStore = create<ChatConfigStore>((set, get) => ({
   setInverted: (inverted) => set({ inverted }),
   freeze: false,
   setFreeze: (freeze) => set({ freeze }),
+  blankSpace: 0,
+  setBlankSpace: (blankSpace) => set({ blankSpace }),
   translucent: true,
   setTranslucent: (translucent) => set({ translucent }),
   beginning: false,

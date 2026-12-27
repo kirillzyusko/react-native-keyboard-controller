@@ -11,14 +11,14 @@ export const examples: Example[] = [
   },
   {
     title: "Chat",
-    testID: "reanimated_chat",
-    info: ScreenNames.REANIMATED_CHAT,
+    testID: "animated_chat",
+    info: ScreenNames.ANIMATED_CHAT,
     icons: "💬",
   },
   {
     title: "Chat FlatList",
-    testID: "reanimated_chat_flat_list",
-    info: ScreenNames.REANIMATED_CHAT_FLAT_LIST,
+    testID: "animated_chat_flat_list",
+    info: ScreenNames.CHAT_FLAT_LIST,
     icons: "💬",
   },
   {
@@ -142,12 +142,6 @@ export const examples: Example[] = [
     icons: "📝",
   },
   {
-    title: "Liquid keyboard",
-    testID: "liquid_keyboard",
-    info: ScreenNames.LIQUID_KEYBOARD,
-    icons: "💧",
-  },
-  {
     title: "Keyboard shared transitions",
     testID: "keyboard_shared_transitions",
     info: ScreenNames.KEYBOARD_SHARED_TRANSITIONS,
@@ -166,21 +160,9 @@ export const examples: Example[] = [
     icons: "🛠 💬",
   },
   {
-    title: "AI LegendList Chat",
-    testID: "ai_legend_list_chat",
-    info: ScreenNames.AI_LEGEND_LIST_CHAT,
-    icons: "🤖 💬",
-  },
-  {
     title: "Keyboard Effects",
     testID: "keyboard_effects",
     info: ScreenNames.KEYBOARD_EFFECTS,
     icons: "🌈",
-  },
-  {
-    title: "AI Keyboard 🍏",
-    testID: "ai_keyboard",
-    info: ScreenNames.AI_KEYBOARD,
-    icons: "🔮",
   },
 ];

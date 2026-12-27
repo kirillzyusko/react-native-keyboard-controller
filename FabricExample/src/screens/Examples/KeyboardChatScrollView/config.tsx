@@ -1,9 +1,9 @@
-import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
 import { useNavigation } from "@react-navigation/native";
-import React, { useCallback, useEffect, useRef } from "react";
-import { Button, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { useCallback, useEffect, useState } from "react";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { KeyboardController } from "react-native-keyboard-controller";
 
+import Sheet from "../../../components/Sheet";
 import Switch from "../../../components/Switch";
 
 import { backSwipeOptions } from "./options";
@@ -11,12 +11,14 @@ import { useChatConfigStore } from "./store";
 
 function ConfigSheet() {
   const navigation = useNavigation();
-  const bottomSheetModalRef = useRef<BottomSheet>(null);
+  const [isVisible, setVisible] = useState(false);
   const inverted = useChatConfigStore((state) => state.inverted);
   const setInverted = useChatConfigStore((state) => state.setInverted);
   const beginning = useChatConfigStore((state) => state.beginning);
   const setBeginning = useChatConfigStore((state) => state.setBeginning);
   const setFreeze = useChatConfigStore((state) => state.setFreeze);
+  const blankSpace = useChatConfigStore((state) => state.blankSpace);
+  const setBlankSpace = useChatConfigStore((state) => state.setBlankSpace);
   const translucent = useChatConfigStore((state) => state.translucent);
   const setTranslucent = useChatConfigStore((state) => state.setTranslucent);
   const mode = useChatConfigStore((state) => state.mode);
@@ -36,19 +38,15 @@ function ConfigSheet() {
     setFreeze(true);
     requestAnimationFrame(async () => {
       await KeyboardController.dismiss({ keepFocus: true });
-      bottomSheetModalRef.current?.expand();
+      setVisible(true);
     });
   }, [setFreeze]);
 
-  const handleSheetChange = useCallback(
-    (index: number) => {
-      if (index < 0) {
-        setFreeze(false);
-        KeyboardController.setFocusTo("current");
-      }
-    },
-    [setFreeze],
-  );
+  const handleClose = useCallback(() => {
+    setVisible(false);
+    setFreeze(false);
+    KeyboardController.setFocusTo("current");
+  }, [setFreeze]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -71,108 +69,96 @@ function ConfigSheet() {
   }, [navigation, backSwipeMode]);
 
   return (
-    <BottomSheet
-      ref={bottomSheetModalRef}
-      index={-1}
-      snapPoints={["50%"]}
-      onChange={handleSheetChange}
-    >
-      <BottomSheetView style={styles.bottomSheetContent}>
-        <Button
-          testID="bottom_sheet_close_modal"
-          title="Close modal"
-          onPress={() => bottomSheetModalRef.current?.close()}
+    <Sheet visible={isVisible} onClose={handleClose}>
+      <View style={styles.switchContainer}>
+        <Text style={styles.text}>Toggle inverted</Text>
+        <Switch
+          testID="bottom_sheet_toggle_inverted_state"
+          value={inverted}
+          onChange={() => {
+            setInverted(!inverted);
+          }}
         />
-        <View style={styles.switchContainer}>
-          <Text style={styles.text}>Toggle inverted</Text>
-          <Switch
-            testID="bottom_sheet_toggle_inverted_state"
-            value={inverted}
-            onChange={() => {
-              setInverted(!inverted);
-            }}
-          />
-        </View>
-        <View style={styles.switchContainer}>
-          <Text style={styles.text}>Toggle beginning</Text>
-          <Switch
-            testID="bottom_sheet_toggle_beginning_state"
-            value={beginning}
-            onChange={() => {
-              setBeginning(!beginning);
-            }}
-          />
-        </View>
-        <View style={styles.switchContainer}>
-          <Text style={styles.text}>Translucent keyboard</Text>
-          <Switch
-            testID="bottom_sheet_toggle_translucent_state"
-            value={translucent}
-            onChange={() => {
-              setTranslucent(!translucent);
-            }}
-          />
-        </View>
-        <View style={styles.switchContainer}>
-          <Text style={styles.text}>Use Scroll View</Text>
-          <Switch
-            testID="bottom_sheet_toggle_scroll_view_list_state"
-            value={mode === "scroll"}
-            onChange={() => {
-              setMode("scroll");
-            }}
-          />
-        </View>
-        <View style={styles.switchContainer}>
-          <Text style={styles.text}>Use Flat List</Text>
-          <Switch
-            testID="bottom_sheet_toggle_flat_list_state"
-            value={mode === "flat"}
-            onChange={() => {
-              setMode("flat");
-            }}
-          />
-        </View>
-        <View style={styles.switchContainer}>
-          <Text style={styles.text}>Use Flash List</Text>
-          <Switch
-            testID="bottom_sheet_toggle_flash_list_state"
-            value={mode === "flash"}
-            onChange={() => {
-              setMode("flash");
-            }}
-          />
-        </View>
-        <View style={styles.switchContainer}>
-          <Text style={styles.text}>Use Legend List</Text>
-          <Switch
-            testID="bottom_sheet_toggle_legend_list_state"
-            value={mode === "legend"}
-            onChange={() => {
-              setMode("legend");
-            }}
-          />
-        </View>
-        <View style={styles.switchContainer}>
-          <Text style={styles.text}>Lifting mode</Text>
-          <TouchableOpacity
-            testID="bottom_sheet_next_keyboard_lift_behavior"
-            onPress={nextLiftBehavior}
-          >
-            <Text style={styles.text}>{keyboardLiftBehavior}</Text>
-          </TouchableOpacity>
-        </View>
-        <View style={styles.switchContainer}>
-          <Text style={styles.text}>Back swipe</Text>
-          <TouchableOpacity
-            testID="bottom_sheet_next_back_swipe_mode"
-            onPress={nextBackSwipeMode}
-          >
-            <Text style={styles.text}>{backSwipeMode}</Text>
-          </TouchableOpacity>
-        </View>
-      </BottomSheetView>
-    </BottomSheet>
+      </View>
+      <View style={styles.switchContainer}>
+        <Text style={styles.text}>Toggle beginning</Text>
+        <Switch
+          testID="bottom_sheet_toggle_beginning_state"
+          value={beginning}
+          onChange={() => {
+            setBeginning(!beginning);
+          }}
+        />
+      </View>
+      <View style={styles.switchContainer}>
+        <Text style={styles.text}>Blank space</Text>
+        <Switch
+          testID="bottom_sheet_toggle_blank_space_state"
+          value={blankSpace > 0}
+          onChange={() => {
+            setBlankSpace(blankSpace > 0 ? 0 : 200);
+          }}
+        />
+      </View>
+      <View style={styles.switchContainer}>
+        <Text style={styles.text}>Translucent keyboard</Text>
+        <Switch
+          testID="bottom_sheet_toggle_translucent_state"
+          value={translucent}
+          onChange={() => {
+            setTranslucent(!translucent);
+          }}
+        />
+      </View>
+      <View style={styles.switchContainer}>
+        <Text style={styles.text}>Use Scroll View</Text>
+        <Switch
+          testID="bottom_sheet_toggle_scroll_view_list_state"
+          value={mode === "scroll"}
+          onChange={() => {
+            setMode("scroll");
+          }}
+        />
+      </View>
+      <View style={styles.switchContainer}>
+        <Text style={styles.text}>Use Flat List</Text>
+        <Switch
+          testID="bottom_sheet_toggle_flat_list_state"
+          value={mode === "flat"}
+          onChange={() => {
+            setMode("flat");
+          }}
+        />
+      </View>
+      <View style={styles.switchContainer}>
+        <Text style={styles.text}>Use Flash List</Text>
+        <Switch
+          testID="bottom_sheet_toggle_flash_list_state"
+          value={mode === "flash"}
+          onChange={() => {
+            setMode("flash");
+          }}
+        />
+      </View>
+      <View style={styles.switchContainer}>
+        <Text style={styles.text}>Lifting mode</Text>
+        <TouchableOpacity
+          testID="bottom_sheet_next_keyboard_lift_behavior"
+          onPress={nextLiftBehavior}
+        >
+          <Text style={styles.text}>{keyboardLiftBehavior}</Text>
+        </TouchableOpacity>
+      </View>
+      <View style={styles.switchContainer}>
+        <Text style={styles.text}>Back swipe</Text>
+        <TouchableOpacity
+          testID="bottom_sheet_next_back_swipe_mode"
+          onPress={nextBackSwipeMode}
+        >
+          <Text style={styles.text}>{backSwipeMode}</Text>
+        </TouchableOpacity>
+      </View>
+    </Sheet>
   );
 }
 
@@ -180,9 +166,6 @@ const styles = StyleSheet.create({
   header: {
     color: "white",
     paddingHorizontal: 12,
-  },
-  bottomSheetContent: {
-    flex: 1,
   },
   switchContainer: {
     flexDirection: "row",

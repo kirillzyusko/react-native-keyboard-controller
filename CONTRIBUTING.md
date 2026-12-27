@@ -12,7 +12,7 @@ yarn
 
 > While it's possible to use [`npm`](https://github.com/npm/cli), the tooling is built around [`yarn`](https://classic.yarnpkg.com/), so you'll have an easier time if you use `yarn` for development.
 
-While developing, you can run the [example app](/example/) to test your changes. Any changes you make in your library's JavaScript code will be reflected in the example app without a rebuild. If you change any native code, then you'll need to rebuild the example app.
+While developing, you can run the [example app](/FabricExample/) to test your changes. Any changes you make in your library's JavaScript code will be reflected in the example app without a rebuild. If you change any native code, then you'll need to rebuild the example app.
 
 To start the packager:
 
@@ -51,9 +51,9 @@ Remember to add tests for your change if possible. Run the unit tests by:
 yarn test
 ```
 
-To edit the Objective-C files, open `example/ios/KeyboardControllerExample.xcworkspace` in XCode and find the source files at `Pods > Development Pods > react-native-keyboard-controller`.
+To edit the Objective-C files, open `FabricExample/ios/KeyboardControllerFabricExample.xcworkspace` in XCode and find the source files at `Pods > Development Pods > react-native-keyboard-controller`.
 
-To edit the Kotlin files, open `example/android` in Android studio and find the source files at `reactnativekeyboardcontroller` under `Android`.
+To edit the Kotlin files, open `FabricExample/android` in Android studio and find the source files at `reactnativekeyboardcontroller` under `Android`.
 
 ### Commit message convention
 

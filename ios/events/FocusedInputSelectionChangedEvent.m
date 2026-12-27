@@ -46,7 +46,7 @@ RCT_NOT_IMPLEMENTED(-(instancetype)init)
 {
   NSDictionary *body = @{
     @"selection" : _selection,
-    @"target" : _target,
+    @"inputTarget" : _target,
   };
 
   return body;

@@ -22,10 +22,6 @@ def getExtOrIntegerDefault(name) {
   return rootProject.ext.has(name) ? rootProject.ext.get(name) : (project.properties['KeyboardController_' + name]).toInteger()
 }
 
-def isNewArchitectureEnabled() {
-  return project.hasProperty("newArchEnabled") && project.newArchEnabled == "true"
-}
-
 def isEdgeToEdgeEnabled() {
   return project.hasProperty("edgeToEdgeEnabled") && project.edgeToEdgeEnabled == "true"
 }
@@ -43,9 +39,7 @@ if (!project.ext.hasBuiltInKotlinSupport(com.android.Version.ANDROID_GRADLE_PLUG
   apply plugin: 'kotlin-android'
 }
 
-if (isNewArchitectureEnabled()) {
-  apply plugin: 'com.facebook.react'
-}
+apply plugin: 'com.facebook.react'
 
 android {
   def agpVersion = com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION
@@ -62,35 +56,9 @@ android {
     targetSdkVersion getExtOrIntegerDefault('targetSdkVersion')
     versionCode 1
     versionName "1.0"
-    buildConfigField "boolean", "IS_NEW_ARCHITECTURE_ENABLED", isNewArchitectureEnabled().toString()
     buildConfigField "boolean", "IS_EDGE_TO_EDGE_ENABLED", isEdgeToEdgeEnabled().toString()
     ndk {
       abiFilters (*reactNativeArchitectures())
-    }
-  }
-
-  sourceSets {
-    main {
-      // AGP's built-in Kotlin (AGP 9+) only compiles `.kt` files from Kotlin source
-      // directories, so the Kotlin sources have to be registered in `kotlin.srcDirs` too
-      if (isNewArchitectureEnabled()) {
-        java.srcDirs += [
-          'src/fabric',
-          'build/generated/source/codegen/java'
-        ]
-        kotlin.srcDirs += ['src/fabric']
-      } else {
-        java.srcDirs += ['src/paper']
-        kotlin.srcDirs += ['src/paper']
-      }
-
-      if (project.ext.shouldUseBaseReactPackage()) {
-        java.srcDirs += ['src/base']
-        kotlin.srcDirs += ['src/base']
-      } else {
-        java.srcDirs += ['src/turbo']
-        kotlin.srcDirs += ['src/turbo']
-      }
     }
   }
 
@@ -182,13 +150,8 @@ def kotlin_version = getExtOrDefault('kotlinVersion')
 def reactNativeVersion = getExtOrDefault('reactNativeVersion')
 
 dependencies {
-  if (project.ext.shouldConsumeReactNativeFromMavenCentral()) {
-    // noinspection GradleDynamicVersion
-    implementation "com.facebook.react:react-android:$reactNativeVersion"
-  } else {
-    // noinspection GradleDynamicVersion
-    implementation "com.facebook.react:react-native:$reactNativeVersion"
-  }
+  // noinspection GradleDynamicVersion
+  implementation "com.facebook.react:react-android:$reactNativeVersion"
   implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
   implementation 'androidx.core:core-ktx:1.5.0-beta03'
   implementation 'androidx.dynamicanimation:dynamicanimation-ktx:1.0.0-alpha03'

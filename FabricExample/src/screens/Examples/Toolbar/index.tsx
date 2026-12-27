@@ -1,4 +1,3 @@
-import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
 import React, { useCallback, useEffect, useState } from "react";
 import { Modal, Platform, StyleSheet, Text, View } from "react-native";
 import {
@@ -8,6 +7,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import BlurView from "../../../components/BlurView";
+import Sheet from "../../../components/Sheet";
 import TextInput from "../../../components/TextInput";
 import trigger from "../../../modules/haptic";
 
@@ -185,11 +185,19 @@ type Props = NativeStackScreenProps<ExamplesStackParamList>;
 
 export default function ToolbarExample({ navigation }: Props) {
   const [isVisible, setVisible] = useState(false);
+  const [isGroupVisible, setGroupVisible] = useState(false);
 
   useEffect(() => {
     navigation.setOptions({
       headerRight: () => (
         <View style={styles.row}>
+          <Text
+            style={styles.header}
+            testID="toolbar.group"
+            onPress={() => setGroupVisible(true)}
+          >
+            Group
+          </Text>
           <Text
             style={styles.header}
             testID="toolbar.kyc"
@@ -215,24 +223,22 @@ export default function ToolbarExample({ navigation }: Props) {
           <Form />
         </View>
       </Modal>
-      <BottomSheet index={-1}>
-        <BottomSheetView style={styles.bottomSheetContent}>
-          <KeyboardToolbar.Group>
-            <TextInput
-              keyboardType="default"
-              placeholder="Group input 1"
-              testID="TextInput#14"
-              title="Group Input 1"
-            />
-            <TextInput
-              keyboardType="default"
-              placeholder="Group input 2"
-              testID="TextInput#15"
-              title="Group Input 2"
-            />
-          </KeyboardToolbar.Group>
-        </BottomSheetView>
-      </BottomSheet>
+      <Sheet visible={isGroupVisible} onClose={() => setGroupVisible(false)}>
+        <KeyboardToolbar.Group>
+          <TextInput
+            keyboardType="default"
+            placeholder="Group input 1"
+            testID="TextInput#14"
+            title="Group Input 1"
+          />
+          <TextInput
+            keyboardType="default"
+            placeholder="Group input 2"
+            testID="TextInput#15"
+            title="Group Input 2"
+          />
+        </KeyboardToolbar.Group>
+      </Sheet>
     </>
   );
 }
@@ -263,8 +269,5 @@ const styles = StyleSheet.create({
   },
   modal: {
     marginTop: 32,
-  },
-  bottomSheetContent: {
-    flex: 1,
   },
 });

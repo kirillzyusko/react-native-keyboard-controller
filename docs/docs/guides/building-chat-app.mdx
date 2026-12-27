@@ -30,7 +30,7 @@ You might be tempted to reach for `KeyboardAvoidingView` or `KeyboardAwareScroll
 
 Here's what you'll run into:
 
-- **Frame drops with complex layouts** — `KeyboardAvoidingView` with `behavior="padding"` or `behavior="height"` can cause [frame drops](https://github.com/software-mansion/react-native-reanimated/issues/6854), particularly when the layout is complex.
+- **Frame drops with complex layouts** — `KeyboardAvoidingView` with `behavior="padding"` or `behavior="height"` changes the layout on every frame, which can cause frame drops when the layout is complex.
 - **First-message rendering issues** — using `behavior="translate-with-padding"` makes it [impossible](https://github.com/kirillzyusko/react-native-keyboard-controller/issues/951) to render the first message at the top of the screen.
 - **Double scroll on interactive dismissal** — combining `KeyboardAvoidingView` with interactive keyboard dismissal on iOS leads to a [double-scroll problem](https://github.com/kirillzyusko/react-native-keyboard-controller/issues/594#issuecomment-2406860730).
 - **Unnecessary animation** — when you are at the beginning of the list and keyboard closes, `KeyboardAvoidingView` still animates the content even though no scrolling adjustment is needed.
@@ -199,52 +199,35 @@ const onKeyboardPress = () => {
 
 When `freeze` is `true`, all keyboard-driven layout changes (padding, content offset, scroll position) are paused.
 
-:::tip SharedValue support
-`freeze` also accepts a [Reanimated `SharedValue<boolean>`](https://docs.swmansion.com/react-native-reanimated/docs/core/useSharedValue/). This is useful when you need to toggle freezing synchronously from a worklet — for example, inside a gesture handler:
-
-```tsx
-import { useSharedValue } from "react-native-reanimated";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
-
-const freeze = useSharedValue(false);
-
-const gesture = Gesture.Pan().onStart(() => {
-  "worklet";
-  // freeze synchronously on the UI thread before the keyboard starts dismissing
-  freeze.value = true;
-});
-
-<KeyboardChatScrollView freeze={freeze}>
-  {/* ...messages... */}
-</KeyboardChatScrollView>;
-```
-
-:::
-
 ### Handling a growing multiline input
 
 If your composer has a `multiline` `TextInput` that grows as the user types, you need to tell `KeyboardChatScrollView` about the extra space it takes up — otherwise the component doesn't know the scrollable range has changed and the bottom messages can get clipped under the input.
 
-Pass a `SharedValue<number>` via the `extraContentPadding` prop. Update it in the `TextInput`'s `onLayout` callback whenever the height changes:
+Pass an `Animated.Value` via the `extraContentPadding` prop. Animate it in the `TextInput`'s `onLayout` callback whenever the height changes:
 
 ```tsx
 import { useCallback } from "react";
-import { TextInput, type LayoutChangeEvent } from "react-native";
-import { useSharedValue, withTiming } from "react-native-reanimated";
+import {
+  Animated,
+  TextInput,
+  useAnimatedValue,
+  type LayoutChangeEvent,
+} from "react-native";
 
 const MIN_INPUT_HEIGHT = 36;
 
 function ChatScreen() {
-  const extraContentPadding = useSharedValue(0);
+  const extraContentPadding = useAnimatedValue(0);
 
   const onInputLayout = useCallback(
     (e: LayoutChangeEvent) => {
       const height = e.nativeEvent.layout.height;
 
-      extraContentPadding.value = withTiming(
-        Math.max(height - MIN_INPUT_HEIGHT, 0),
-        { duration: 250 },
-      );
+      Animated.timing(extraContentPadding, {
+        toValue: Math.max(height - MIN_INPUT_HEIGHT, 0),
+        duration: 250,
+        useNativeDriver: true,
+      }).start();
     },
     [extraContentPadding],
   );
@@ -268,7 +251,7 @@ The value represents the **delta** above the baseline input height. When the inp
 2. Scroll the list down (based on `keyboardLiftBehavior`) so the bottom messages stay visible.
 
 :::note Using with virtualized lists
-When using `extraContentPadding` with `FlatList`, `FlashList`, or `LegendList`, pass the shared value through your wrapper component — both to `KeyboardChatScrollView` and to `useCallback` dependencies so the reference is stable:
+When using `extraContentPadding` with `FlatList`, `FlashList`, or `LegendList`, pass the animated value through your wrapper component — both to `KeyboardChatScrollView` and to `useCallback` dependencies so the reference is stable:
 
 ```tsx
 const renderScrollComponent = useCallback(
@@ -298,24 +281,24 @@ This means the keyboard **absorbs into** the blank space rather than adding to i
 
 #### Basic usage
 
-Pass a `SharedValue<number>` that you update whenever the conversation state changes:
+Pass a number (or an `Animated.Value`) that you update whenever the conversation state changes:
 
 ```tsx
-import { useSharedValue } from "react-native-reanimated";
+import { useCallback, useState } from "react";
 
 function ChatScreen() {
-  const blankSpace = useSharedValue(0);
+  const [blankSpace, setBlankSpace] = useState(0);
 
   const onSend = useCallback(() => {
     // After sending, reserve space so the sent message
     // is pushed to the top while the AI response streams in
-    blankSpace.value = scrollViewHeight;
+    setBlankSpace(scrollViewHeight);
   }, [scrollViewHeight]);
 
   const onResponseComplete = useCallback(() => {
     // Once the AI response is complete and fills the screen,
     // the blank space is no longer needed
-    blankSpace.value = 0;
+    setBlankSpace(0);
   }, []);
 
   return (
@@ -331,7 +314,7 @@ function ChatScreen() {
 The value of `blankSpace` should be the amount of empty space needed below your content. In practice, this is the difference between the scrollable area and the content that sits below the "anchor" message (the last user message). A typical pattern with a virtualized list may looks like:
 
 ```tsx
-const blankSpace = useSharedValue(0);
+const [blankSpace, setBlankSpace] = useState(0);
 
 // Recalculate whenever content size or the anchor point changes
 const updateBlankSpace = useCallback(() => {
@@ -343,7 +326,7 @@ const updateBlankSpace = useCallback(() => {
   }
 
   // Reserve the remaining space as blank
-  blankSpace.value = Math.max(0, scrollableHeight - contentBelowAnchor);
+  setBlankSpace(Math.max(0, scrollableHeight - contentBelowAnchor));
 }, [anchorIndex, messages.length]);
 ```
 
@@ -518,6 +501,7 @@ Here is a complete chat screen that ties together all the pieces — `KeyboardCh
 ```tsx
 import React, { forwardRef, useCallback, useRef, useState } from "react";
 import {
+  Animated,
   FlatList,
   type LayoutChangeEvent,
   type ScrollViewProps,
@@ -525,6 +509,7 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
+  useAnimatedValue,
   View,
 } from "react-native";
 import {
@@ -534,7 +519,6 @@ import {
   KeyboardGestureArea,
   KeyboardStickyView,
 } from "react-native-keyboard-controller";
-import { useSharedValue, withTiming } from "react-native-reanimated";
 import {
   SafeAreaProvider,
   SafeAreaView,
@@ -579,7 +563,7 @@ function ChatScreen() {
   const textRef = useRef("");
   const [chatMessages, setMessages] = useState(() => [...messages].reverse());
   const { bottom } = useSafeAreaInsets();
-  const extraContentPadding = useSharedValue(0);
+  const extraContentPadding = useAnimatedValue(0);
 
   const renderScrollComponent = useCallback(
     (props: ScrollViewProps) => (
@@ -606,10 +590,11 @@ function ChatScreen() {
 
   const onInputLayout = useCallback(
     (e: LayoutChangeEvent) => {
-      extraContentPadding.value = withTiming(
-        Math.max(e.nativeEvent.layout.height - INPUT_HEIGHT, 0),
-        { duration: 250 },
-      );
+      Animated.timing(extraContentPadding, {
+        toValue: Math.max(e.nativeEvent.layout.height - INPUT_HEIGHT, 0),
+        duration: 250,
+        useNativeDriver: true,
+      }).start();
     },
     [extraContentPadding],
   );

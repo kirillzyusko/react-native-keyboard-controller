@@ -1,9 +1,9 @@
 import React, { forwardRef, useMemo } from "react";
-import Reanimated, { interpolate } from "react-native-reanimated";
+import { Animated } from "react-native";
 
-import { useReanimatedKeyboardAnimation } from "../../hooks";
-import { useAnimatedStyle } from "../../reanimated";
+import { useKeyboardAnimation } from "../../hooks";
 
+import type { ComponentRef } from "react";
 import type { View, ViewProps } from "react-native";
 
 export type KeyboardStickyViewProps = {
@@ -39,7 +39,7 @@ export type KeyboardStickyViewProps = {
  * ```
  */
 const KeyboardStickyView = forwardRef<
-  View,
+  ComponentRef<typeof View>,
   React.PropsWithChildren<KeyboardStickyViewProps>
 >(
   (
@@ -52,25 +52,28 @@ const KeyboardStickyView = forwardRef<
     },
     ref,
   ) => {
-    const { height, progress } = useReanimatedKeyboardAnimation();
+    const { height, progress } = useKeyboardAnimation();
 
-    const stickyViewStyle = useAnimatedStyle(() => {
-      const offset = interpolate(progress.value, [0, 1], [closed, opened]);
+    const styles = useMemo(() => {
+      const offset = progress.interpolate({
+        inputRange: [0, 1],
+        outputRange: [closed, opened],
+      });
 
-      return {
-        transform: [{ translateY: enabled ? height.value + offset : closed }],
-      };
-    }, [closed, opened, enabled]);
-
-    const styles = useMemo(
-      () => [style, stickyViewStyle],
-      [style, stickyViewStyle],
-    );
+      return [
+        style,
+        {
+          transform: [
+            { translateY: enabled ? Animated.add(height, offset) : closed },
+          ],
+        },
+      ];
+    }, [height, progress, closed, opened, enabled, style]);
 
     return (
-      <Reanimated.View ref={ref} style={styles} {...props}>
+      <Animated.View ref={ref} style={styles} {...props}>
         {children}
-      </Reanimated.View>
+      </Animated.View>
     );
   },
 );

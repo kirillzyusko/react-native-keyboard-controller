@@ -7,15 +7,12 @@ import com.facebook.react.bridge.ReactContext
 import com.facebook.react.uimanager.UIManagerHelper
 import com.facebook.react.uimanager.common.UIManagerType
 import com.facebook.react.uimanager.events.EventDispatcher
-import com.reactnativekeyboardcontroller.BuildConfig
-
-private val archType = if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) UIManagerType.FABRIC else UIManagerType.DEFAULT
 
 val ReactContext.uiManager
-  get() = UIManagerHelper.getUIManager(this, archType)
+  get() = UIManagerHelper.getUIManager(this, UIManagerType.FABRIC)
 
 val ReactContext.eventDispatcher: EventDispatcher?
-  get() = UIManagerHelper.getEventDispatcher(this, archType)
+  get() = UIManagerHelper.getEventDispatcher(this, UIManagerType.FABRIC)
 
 val ReactContext.rootView: View?
   get() =

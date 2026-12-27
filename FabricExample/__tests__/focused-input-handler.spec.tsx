@@ -2,7 +2,6 @@ import { act, render } from "@testing-library/react-native";
 import React, { useState } from "react";
 import { Text } from "react-native";
 import { useFocusedInputHandler } from "react-native-keyboard-controller";
-import { runOnJS } from "react-native-reanimated";
 
 import type {
   FocusedInputHandler,
@@ -15,9 +14,7 @@ function WhatUserTyped() {
 
   useFocusedInputHandler({
     onChangeText: (e) => {
-      "worklet";
-
-      runOnJS(setText)(e.text);
+      setText(e.text);
     },
   });
 
@@ -34,9 +31,7 @@ function WhatUserSelected() {
 
   useFocusedInputHandler({
     onSelectionChange: (e) => {
-      "worklet";
-
-      runOnJS(setSelection)(e.selection);
+      setSelection(e.selection);
     },
   });
 

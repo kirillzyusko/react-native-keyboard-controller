@@ -1,33 +1,35 @@
-import codegenNativeCommands from "react-native/Libraries/Utilities/codegenNativeCommands";
-import codegenNativeComponent from "react-native/Libraries/Utilities/codegenNativeComponent";
+import { codegenNativeCommands, codegenNativeComponent } from "react-native";
 
-import type { HostComponent } from "react-native";
-import type { ViewProps } from "react-native/Libraries/Components/View/ViewPropTypes";
-import type {
-  DirectEventHandler,
-  Double,
-  Int32,
-} from "react-native/Libraries/Types/CodegenTypes";
+import type { CodegenTypes, HostComponent, ViewProps } from "react-native";
 
 type KeyboardMoveEvent = Readonly<{
-  height: Double;
-  progress: Double;
-  duration: Int32;
-  target: Int32;
+  height: CodegenTypes.Double;
+  progress: CodegenTypes.Double;
+  duration: CodegenTypes.Int32;
+  // `target` is reserved: it always gets overridden by a tag of the view that has dispatched the event
+  inputTarget: CodegenTypes.Int32;
+}>;
+
+type KeyboardAvoidingMoveEvent = Readonly<{
+  progress: CodegenTypes.Double;
+  height: CodegenTypes.Double;
+  settledProgress: CodegenTypes.Double;
+  settledHeight: CodegenTypes.Double;
+  closed: CodegenTypes.Double;
 }>;
 
 type FocusedInputLayoutChangedEvent = Readonly<{
-  target: Int32;
-  parentScrollViewTarget: Int32;
+  inputTarget: CodegenTypes.Int32;
+  parentScrollViewTarget: CodegenTypes.Int32;
   layout: {
-    x: Double;
-    y: Double;
-    width: Double;
-    height: Double;
-    absoluteX: Double;
-    absoluteY: Double;
-    contentX: Double;
-    contentY: Double;
+    x: CodegenTypes.Double;
+    y: CodegenTypes.Double;
+    width: CodegenTypes.Double;
+    height: CodegenTypes.Double;
+    absoluteX: CodegenTypes.Double;
+    absoluteY: CodegenTypes.Double;
+    contentX: CodegenTypes.Double;
+    contentY: CodegenTypes.Double;
   };
 }>;
 
@@ -36,17 +38,17 @@ type FocusedInputTextChangedEvent = Readonly<{
 }>;
 
 type FocusedInputSelectionChangedEvent = Readonly<{
-  target: Int32;
+  inputTarget: CodegenTypes.Int32;
   selection: {
     start: {
-      x: Double;
-      y: Double;
-      position: Int32;
+      x: CodegenTypes.Double;
+      y: CodegenTypes.Double;
+      position: CodegenTypes.Int32;
     };
     end: {
-      x: Double;
-      y: Double;
-      position: Int32;
+      x: CodegenTypes.Double;
+      y: CodegenTypes.Double;
+      position: CodegenTypes.Int32;
     };
   };
 }>;
@@ -59,14 +61,15 @@ export interface NativeProps extends ViewProps {
   preserveEdgeToEdge?: boolean;
   // callbacks
   /// keyboard
-  onKeyboardMoveStart?: DirectEventHandler<KeyboardMoveEvent>;
-  onKeyboardMove?: DirectEventHandler<KeyboardMoveEvent>;
-  onKeyboardMoveEnd?: DirectEventHandler<KeyboardMoveEvent>;
-  onKeyboardMoveInteractive?: DirectEventHandler<KeyboardMoveEvent>;
+  onKeyboardMoveStart?: CodegenTypes.DirectEventHandler<KeyboardMoveEvent>;
+  onKeyboardMove?: CodegenTypes.DirectEventHandler<KeyboardMoveEvent>;
+  onKeyboardMoveEnd?: CodegenTypes.DirectEventHandler<KeyboardMoveEvent>;
+  onKeyboardMoveInteractive?: CodegenTypes.DirectEventHandler<KeyboardMoveEvent>;
+  onKeyboardAvoidingMove?: CodegenTypes.DirectEventHandler<KeyboardAvoidingMoveEvent>;
   /// focused input
-  onFocusedInputLayoutChanged?: DirectEventHandler<FocusedInputLayoutChangedEvent>;
-  onFocusedInputTextChanged?: DirectEventHandler<FocusedInputTextChangedEvent>;
-  onFocusedInputSelectionChanged?: DirectEventHandler<FocusedInputSelectionChangedEvent>;
+  onFocusedInputLayoutChanged?: CodegenTypes.DirectEventHandler<FocusedInputLayoutChangedEvent>;
+  onFocusedInputTextChanged?: CodegenTypes.DirectEventHandler<FocusedInputTextChangedEvent>;
+  onFocusedInputSelectionChanged?: CodegenTypes.DirectEventHandler<FocusedInputSelectionChangedEvent>;
 }
 
 interface NativeCommands {

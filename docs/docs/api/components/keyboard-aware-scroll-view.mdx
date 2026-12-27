@@ -25,6 +25,10 @@ import lottie from "@site/src/components/HomepageFeatures/text-inputs.lottie.jso
 
 `ScrollView` that effortlessly handles keyboard appearance, automatically scrolls to focused `TextInput` and provides a native-like performance.
 
+:::warning iOS support
+On iOS this component is a stub in the current version: children are rendered, but nothing reacts to the keyboard.
+:::
+
 ## Comparison
 
 Current `react-native` ecosystem has a plenty of solutions that solves the problem of focused inputs being covered by keyboard. Each of them has its own advantages and disadvantages.
@@ -46,9 +50,7 @@ Below is a table with the most important functions and their support in various 
 > <sup>1</sup> <b>only</b> on <b>iOS</b>
 
 <!-- prettier-ignore-start -->
-> <sup>2</sup> <code>KeyboardAwareScrollView</code> is implemented in JS, but some hooks
-> (<code>useKeyboardHandler</code>/<code>useReanimatedFocusedInput</code>/<code>useFocusedInputHandler</code>)
-> exposed from native code
+> <sup>2</sup> <b>only</b> on <b>Android</b>, iOS implementation is a stub in the current version
 <!-- prettier-ignore-end -->
 
 <!-- prettier-ignore-start -->
@@ -238,7 +240,7 @@ import {
   type BottomSheetScrollViewMethods,
 } from "@gorhom/bottom-sheet";
 import type { BottomSheetScrollViewProps } from "@gorhom/bottom-sheet/src/components/bottomSheetScrollable/types";
-import Reanimated from "react-native-reanimated";
+import Reanimated from "react-native-reanimated"; // dependency of `@gorhom/bottom-sheet`
 
 const AnimatedScrollView = Reanimated.createAnimatedComponent(
   KeyboardAwareScrollView,
@@ -346,7 +348,3 @@ const styles = StyleSheet.create({
   },
 });
 ```
-
-## Known issues
-
-- [react-native-reanimated#5567](https://github.com/software-mansion/react-native-reanimated/issues/5567): Resizing content inside `ScrollView` prevents multiline `TextInput` from growing in Fabric

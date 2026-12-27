@@ -5,10 +5,12 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import androidx.test.core.app.ApplicationProvider
 import com.reactnativekeyboardcontroller.extensions.focus
+import com.reactnativekeyboardcontroller.utils.ReactNativeFeatureFlagsRule
 import com.reactnativekeyboardcontroller.views.KeyboardToolbarGroupReactViewGroup
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -16,6 +18,9 @@ import org.robolectric.shadows.ShadowLooper
 
 @RunWith(RobolectricTestRunner::class)
 class ViewHierarchyNavigatorGroupTest {
+  @get:Rule
+  val featureFlags = ReactNativeFeatureFlagsRule()
+
   private lateinit var layout: LinearLayout
   private lateinit var editText1: EditText
   private lateinit var editText2: EditText

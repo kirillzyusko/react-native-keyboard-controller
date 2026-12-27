@@ -1,4 +1,4 @@
-import type { AnimatedScrollViewComponent } from "../ScrollViewWithBottomPadding";
+import type { ScrollViewComponentType } from "../types";
 import type { ComponentRef } from "react";
 import type { ScrollView, ScrollViewProps } from "react-native";
 
@@ -23,7 +23,7 @@ export type KeyboardAwareScrollViewProps = {
    */
   mode?: KeyboardAwareScrollViewMode;
   /** Custom component for `ScrollView`. Default is `ScrollView`. */
-  ScrollViewComponent?: AnimatedScrollViewComponent;
+  ScrollViewComponent?: ScrollViewComponentType;
 } & ScrollViewProps;
 export type KeyboardAwareScrollViewRef = {
   assureFocusedInputVisible: () => void;

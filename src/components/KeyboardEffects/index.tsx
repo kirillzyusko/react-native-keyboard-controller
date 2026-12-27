@@ -9,6 +9,7 @@ import { KeyboardController } from "../../module";
 import KeyboardStickyView from "../KeyboardStickyView";
 
 import type { KeyboardStickyViewProps } from "../KeyboardStickyView";
+import type { ComponentRef } from "react";
 
 type TranslucentStackEntry = { translucent: boolean };
 
@@ -76,7 +77,7 @@ export type KeyboardEffectsProps = {
  * ```
  */
 const KeyboardEffects = forwardRef<
-  View,
+  ComponentRef<typeof View>,
   React.PropsWithChildren<KeyboardEffectsProps>
 >(({ translucent, rounded = true, children, ...props }, ref) => {
   const stackEntry = useRef<TranslucentStackEntry>({

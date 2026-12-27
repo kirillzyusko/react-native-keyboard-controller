@@ -26,7 +26,7 @@ class FocusedInputSelectionChangedEvent(
 
   override fun getEventData(): WritableMap? =
     Arguments.createMap().apply {
-      putInt("target", event.target)
+      putInt("inputTarget", event.target)
       putMap(
         "selection",
         Arguments.createMap().apply {

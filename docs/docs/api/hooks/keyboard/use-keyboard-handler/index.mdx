@@ -8,8 +8,6 @@ keywords:
     onMove,
     onInteractive,
     onEnd,
-    react-native-reanimated,
-    worklet,
     react hook,
   ]
 sidebar_position: 3
@@ -26,31 +24,19 @@ import CodeBlock from "@theme/CodeBlock";
 ```tsx
 useKeyboardHandler(
   {
-    onSync: (e) => {
-      "worklet";
-    },
-    onStart: (e) => {
-      "worklet";
-    },
-    onMove: (e) => {
-      "worklet";
-    },
-    onInteractive: (e) => {
-      "worklet";
-    },
-    onEnd: (e) => {
-      "worklet";
-    },
+    onSync: (e) => {},
+    onStart: (e) => {},
+    onMove: (e) => {},
+    onInteractive: (e) => {},
+    onEnd: (e) => {},
   },
   [],
 );
 ```
 
-:::caution Worklet directives
+:::caution Handlers are called on JS thread
 
-Don't forget to add `worklet` directive to all `onSync`/`onStart`/`onMove`/`onInteractive`/`onEnd` handlers. Otherwise your code will throw exception.
-
-These handlers are not workletized by default, since it's not a part of `reanimated` package.
+Don't use these handlers to animate styles: they are called on JS thread, so your animation can fall behind the keyboard. Use [useKeyboardAnimation](../use-keyboard-animation.md) for animations, it is driven natively.
 
 :::
 
@@ -80,9 +66,7 @@ export const onSyncCode = (
     {`useKeyboardHandler(
   {
     onSync: (e) => {
-      "worklet";
-      progress.value = e.progress;
-      height.value = e.height;
+      console.log(e.progress, e.height);
     },
   },
   [],
@@ -116,7 +100,6 @@ export const onStartCode = (
     {`useKeyboardHandler(
   {
     onStart: (e) => {
-      'worklet';
       const willKeyboardAppear = e.progress === 1;
     }
   },
@@ -150,9 +133,7 @@ export const onMoveCode = (
     {`useKeyboardHandler(
   {
     onMove: (e) => {
-      'worklet';
-      progress.value = e.progress;
-      height.value = e.height;
+      console.log(e.progress, e.height);
     }
   },
   []
@@ -181,9 +162,7 @@ export const onInteractiveCode = (
     {`useKeyboardHandler(
   {
     onInteractive: (e) => {
-      'worklet';
-      progress.value = e.progress;
-      height.value = e.height;
+      console.log(e.progress, e.height);
     }
   },
   []
@@ -223,9 +202,7 @@ export const onEndCode = (
     {`useKeyboardHandler(
   {
     onEnd: (e) => {
-      'worklet';
-      progress.value = e.progress;
-      height.value = e.height;
+      console.log(e.progress, e.height);
     }
   },
   []

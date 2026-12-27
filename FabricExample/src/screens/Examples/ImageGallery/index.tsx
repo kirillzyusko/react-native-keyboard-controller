@@ -1,28 +1,19 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Animated,
   Dimensions,
+  Easing,
   Image,
   type ImageInstance,
+  PanResponder,
   ScrollView,
   StyleSheet,
   TextInput,
   TouchableOpacity,
   View,
+  useAnimatedValue,
 } from "react-native";
-import {
-  Gesture,
-  GestureDetector,
-  GestureHandlerRootView,
-} from "react-native-gesture-handler";
 import { OverKeyboardView } from "react-native-keyboard-controller";
-import Reanimated, {
-  Easing,
-  interpolate,
-  runOnJS,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
 
 const images = [
   [
@@ -42,12 +33,14 @@ const images = [
   ],
 ];
 const IMAGES_PER_ROW = 3;
-const INITIAL_SCALE = 1 / IMAGES_PER_ROW;
 const ANIMATION_DURATION = 350;
-const SPRING_CONFIG = {
-  duration: ANIMATION_DURATION,
-  easing: Easing.inOut(Easing.ease),
-};
+const animate = (value: Animated.Value, toValue: number) =>
+  Animated.timing(value, {
+    toValue,
+    duration: ANIMATION_DURATION,
+    easing: Easing.inOut(Easing.ease),
+    useNativeDriver: true,
+  });
 
 const { width, height } = Dimensions.get("window");
 
@@ -62,103 +55,85 @@ const SharedTransition = ({
   image,
   onClose,
 }: SharedTransitionProps) => {
-  const progress = useSharedValue(INITIAL_SCALE);
-  const opacity = useSharedValue(0);
-  const offset = useSharedValue({ y: 0 });
+  const progress = useAnimatedValue(0);
+  const opacity = useAnimatedValue(0);
+  const offset = useAnimatedValue(0);
 
   useEffect(() => {
-    // eslint-disable-next-line react-compiler/react-compiler
-    progress.value = withTiming(visible ? 1 : INITIAL_SCALE, SPRING_CONFIG);
-    opacity.value = withTiming(visible ? 1 : 0, SPRING_CONFIG);
+    const toValue = visible ? 1 : 0;
+
+    Animated.parallel([
+      animate(progress, toValue),
+      animate(opacity, toValue),
+    ]).start();
   }, [visible]);
 
   const hide = useCallback(() => {
-    progress.value = withTiming(INITIAL_SCALE, SPRING_CONFIG, () => {
-      runOnJS(onClose)();
-    });
-    opacity.value = withTiming(0, SPRING_CONFIG);
+    Animated.parallel([animate(progress, 0), animate(opacity, 0)]).start(
+      onClose,
+    );
   }, [onClose]);
 
-  const gesture = Gesture.Pan()
-    .onUpdate((e) => {
-      const y = e.translationY / IMAGES_PER_ROW;
-
-      offset.value = { y };
-      opacity.value = 1 - Math.abs(e.translationY / (height / 2));
-    })
-    .onEnd(() => {
-      offset.value = {
-        y: withTiming(0, SPRING_CONFIG),
-      };
-      opacity.value = withTiming(1, SPRING_CONFIG);
-    });
-
-  const style = useAnimatedStyle(
-    () => ({
-      position: "absolute",
-      width: image.coordinates.width,
-      height: image.coordinates.height,
-      marginTop: image.coordinates.pageY,
-      marginLeft: image.coordinates.pageX,
-      transform: [
-        {
-          translateX: interpolate(
-            progress.value,
-            [INITIAL_SCALE, 1],
-            [
-              0,
-              width / 2 - image.coordinates.width / 2 - image.coordinates.pageX,
-            ],
-          ),
-        },
-        {
-          translateY: interpolate(
-            progress.value,
-            [INITIAL_SCALE, 1],
-            [
-              0,
-              height / 2 -
-                image.coordinates.height / 2 -
-                image.coordinates.pageY,
-            ],
-          ),
-        },
-        { scale: Math.max(progress.value * IMAGES_PER_ROW, 1) },
-        { translateY: offset.value.y },
-      ],
+  const [gesture] = useState(() =>
+    PanResponder.create({
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderMove: (_, { dy }) => {
+        offset.setValue(dy / IMAGES_PER_ROW);
+        opacity.setValue(1 - Math.abs(dy / (height / 2)));
+      },
+      onPanResponderRelease: () => {
+        Animated.parallel([animate(offset, 0), animate(opacity, 1)]).start();
+      },
     }),
-    [image.coordinates],
   );
-  const background = useAnimatedStyle(
-    () => ({
-      flex: 1,
-      backgroundColor: "black",
-      opacity: opacity.value,
-    }),
-    [],
-  );
+
+  const { coordinates } = image;
+  const interpolate = (from: number, to: number) =>
+    progress.interpolate({ inputRange: [0, 1], outputRange: [from, to] });
+  const style = {
+    position: "absolute",
+    width: coordinates.width,
+    height: coordinates.height,
+    marginTop: coordinates.pageY,
+    marginLeft: coordinates.pageX,
+    transform: [
+      {
+        translateX: interpolate(
+          0,
+          width / 2 - coordinates.width / 2 - coordinates.pageX,
+        ),
+      },
+      {
+        translateY: interpolate(
+          0,
+          height / 2 - coordinates.height / 2 - coordinates.pageY,
+        ),
+      },
+      { scale: interpolate(1, IMAGES_PER_ROW) },
+      { translateY: offset },
+    ],
+  } as const;
 
   return (
     <OverKeyboardView visible={visible}>
-      <GestureHandlerRootView style={styles.container}>
+      <View style={styles.container}>
         <TouchableOpacity
           activeOpacity={1}
           style={styles.container}
           onPress={hide}
         >
-          <Reanimated.View style={background} />
+          <Animated.View style={[styles.background, { opacity }]} />
         </TouchableOpacity>
 
         {!!image.img && (
-          <GestureDetector gesture={gesture}>
-            <Reanimated.Image
-              fadeDuration={0}
-              source={{ uri: image.img }}
-              style={style}
-            />
-          </GestureDetector>
+          <Animated.Image
+            {...gesture.panHandlers}
+            fadeDuration={0}
+            source={{ uri: image.img }}
+            style={style}
+          />
         )}
-      </GestureHandlerRootView>
+      </View>
     </OverKeyboardView>
   );
 };
@@ -275,6 +250,10 @@ const IMAGE_SIZE = width / IMAGES_PER_ROW;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  background: {
+    flex: 1,
+    backgroundColor: "black",
   },
   search: {
     height: 50,

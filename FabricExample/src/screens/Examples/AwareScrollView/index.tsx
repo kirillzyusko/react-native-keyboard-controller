@@ -1,8 +1,8 @@
-import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Button, Platform, Text, View } from "react-native";
+import React, { useEffect, useState } from "react";
+import { Platform, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
+import Sheet from "../../../components/Sheet";
 import Switch from "../../../components/Switch";
 import TextInput from "../../../components/TextInput";
 
@@ -32,16 +32,13 @@ Where does it come from?
 Contrary to popular belief, Lorem Ipsum is not simply random text. It has roots in a piece of classical Latin literature from 45 BC, making it over 2000 years old. Richard, a Latin professor at Hampden-Sydney College in Virginia, looked up one of the more obscure Latin words, consectetur, from a Lorem Ipsum passage, and going through the cites of the word in classical literature, discovered the certain source. Lorem Ipsum comes from sections 1.10.32 and 1.10.33 of The Extremes of Good and Evil by Cicero, written in 45 BC. This book is a treatise on the theory of ethics, very popular during the Renaissance. The first line of Lorem Ipsum, "Lorem ipsum dolor sit..", comes from a line in section 1.10.32.`;
 
 export default function AwareScrollView({ navigation }: Props) {
-  const bottomSheetModalRef = useRef<BottomSheet>(null);
+  const [isConfigVisible, setConfigVisible] = useState(false);
   const [_, setText] = useState("");
-
-  const handlePresentModalPress = useCallback(() => {
-    bottomSheetModalRef.current?.expand();
-  }, []);
 
   const [disableScrollOnKeyboardHide, setDisableScrollOnKeyboardHide] =
     useState(false);
   const [enabled, setEnabled] = useState(true);
+  const [isLayoutMode, setLayoutMode] = useState(false);
   const [snapToOffsetsEnabled, setSnapToOffsetsEnabled] = useState(false);
 
   useEffect(() => {
@@ -50,7 +47,7 @@ export default function AwareScrollView({ navigation }: Props) {
         <Text
           style={styles.header}
           testID="open_bottom_sheet_modal"
-          onPress={handlePresentModalPress}
+          onPress={() => setConfigVisible(true)}
         >
           Open config
         </Text>
@@ -65,6 +62,7 @@ export default function AwareScrollView({ navigation }: Props) {
         contentContainerStyle={styles.content}
         disableScrollOnKeyboardHide={disableScrollOnKeyboardHide}
         enabled={enabled}
+        mode={isLayoutMode ? "layout" : "insets"}
         snapToOffsets={snapToOffsetsEnabled ? snapToOffsets : undefined}
         style={styles.container}
         testID="aware_scroll_view_container"
@@ -106,46 +104,50 @@ export default function AwareScrollView({ navigation }: Props) {
           onChangeText={setText}
         />
       </KeyboardAwareScrollView>
-      <BottomSheet ref={bottomSheetModalRef} index={-1} snapPoints={["40%"]}>
-        <BottomSheetView style={styles.bottomSheetContent}>
-          <Button
-            testID="bottom_sheet_close_modal"
-            title="Close modal"
-            onPress={() => bottomSheetModalRef.current?.close()}
+      <Sheet visible={isConfigVisible} onClose={() => setConfigVisible(false)}>
+        <View style={styles.switchContainer}>
+          <Text>Toggle back scroll</Text>
+          <Switch
+            testID="bottom_sheet_toggle_back_scroll"
+            value={disableScrollOnKeyboardHide}
+            onChange={() => {
+              setDisableScrollOnKeyboardHide(!disableScrollOnKeyboardHide);
+            }}
           />
-          <View style={styles.switchContainer}>
-            <Text>Toggle back scroll</Text>
-            <Switch
-              testID="bottom_sheet_toggle_back_scroll"
-              value={disableScrollOnKeyboardHide}
-              onChange={() => {
-                setDisableScrollOnKeyboardHide(!disableScrollOnKeyboardHide);
-              }}
-            />
-          </View>
-          <View style={styles.switchContainer}>
-            <Text>Toggle enabled</Text>
-            <Switch
-              testID="bottom_sheet_toggle_enabled_state"
-              value={enabled}
-              onChange={() => {
-                setEnabled(!enabled);
-              }}
-            />
-          </View>
+        </View>
+        <View style={styles.switchContainer}>
+          <Text>Toggle enabled</Text>
+          <Switch
+            testID="bottom_sheet_toggle_enabled_state"
+            value={enabled}
+            onChange={() => {
+              setEnabled(!enabled);
+            }}
+          />
+        </View>
 
-          <View style={styles.switchContainer}>
-            <Text>Toggle snapToOffsets</Text>
-            <Switch
-              testID="bottom_sheet_toggle_snap_to_offsets"
-              value={snapToOffsetsEnabled}
-              onChange={() => {
-                setSnapToOffsetsEnabled(!snapToOffsetsEnabled);
-              }}
-            />
-          </View>
-        </BottomSheetView>
-      </BottomSheet>
+        <View style={styles.switchContainer}>
+          <Text>Toggle layout mode</Text>
+          <Switch
+            testID="bottom_sheet_toggle_layout_mode"
+            value={isLayoutMode}
+            onChange={() => {
+              setLayoutMode(!isLayoutMode);
+            }}
+          />
+        </View>
+
+        <View style={styles.switchContainer}>
+          <Text>Toggle snapToOffsets</Text>
+          <Switch
+            testID="bottom_sheet_toggle_snap_to_offsets"
+            value={snapToOffsetsEnabled}
+            onChange={() => {
+              setSnapToOffsetsEnabled(!snapToOffsetsEnabled);
+            }}
+          />
+        </View>
+      </Sheet>
     </>
   );
 }

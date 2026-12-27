@@ -8,8 +8,6 @@ keywords:
     onTextChanged,
     onChangeText,
     input interceptor,
-    react-native-reanimated,
-    worklet,
     react hook,
   ]
 ---
@@ -22,19 +20,15 @@ import HoverableKeyboard from "@site/src/components/HoverableKeyboard";
   <HoverableKeyboard />
 </div>
 
-`useFocusedInputHandler` is a hook that allows to intercept events from a focused `TextInput`.
+`useFocusedInputHandler` is a hook that allows to intercept events from a focused `TextInput`. Handlers are called on JS thread.
 
 ## Example
 
 ```ts
 useFocusedInputHandler(
   {
-    onChangeText: ({ text }) => {
-      "worklet";
-    },
-    onSelectionChange: ({ target, selection }) => {
-      "worklet";
-    },
+    onChangeText: ({ text }) => {},
+    onSelectionChange: ({ target, selection }) => {},
   },
   [],
 );

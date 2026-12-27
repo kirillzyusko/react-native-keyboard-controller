@@ -14,6 +14,10 @@ import Video from "@site/src/components/Video";
   style={{ height: "40vh" }}
 />
 
+:::warning iOS support
+On iOS this component is a stub in the current version: children are rendered, but nothing reacts to the keyboard.
+:::
+
 ## Props
 
 ### [`ScrollView Props`](https://reactnative.dev/docs/scrollview#props)
@@ -38,8 +42,6 @@ import { ScrollView } from "react-native-gesture-handler";
 ### `freeze`
 
 When `true`, freezes all keyboard-driven layout changes. This is useful when dismissing the keyboard to show a custom input view (such as an emoji picker or bottom sheet) — it prevents the chat content from shifting while the transition happens.
-
-Accepts either a plain `boolean` or a [Reanimated `SharedValue<boolean>`](https://docs.swmansion.com/react-native-reanimated/docs/core/useSharedValue/). Using a `SharedValue` allows you to toggle freezing from the UI thread (e.g., inside a worklet or gesture handler) without triggering a React re-render.
 
 Keyboard state continues to be tracked while frozen:
 
@@ -107,7 +109,7 @@ This is useful when the input is not at the very bottom of the screen — for ex
 
 ### `extraContentPadding`
 
-A [Reanimated `SharedValue<number>`](https://docs.swmansion.com/react-native-reanimated/docs/core/useSharedValue/) representing additional padding introduced by an element **outside** the keyboard — for example, a growing multiline `TextInput` inside a `KeyboardStickyView`.
+Additional padding introduced by an element **outside** the keyboard — for example, a growing multiline `TextInput` inside a `KeyboardStickyView`.
 
 When this value changes, `KeyboardChatScrollView` does two things:
 
@@ -119,7 +121,7 @@ Use `extraContentPadding` whenever an element that is **not** the keyboard chang
 :::
 
 :::note
-The value must be a `SharedValue` (from `useSharedValue`) — not a plain number — so that changes are tracked on the UI thread without triggering a React re-render.
+It can be either a number or an `Animated` value. Animated values must use the native driver (`useNativeDriver: true`), then changes are applied without triggering a React re-render.
 :::
 
 ### `applyWorkaroundForContentInsetHitTestBug`
@@ -136,7 +138,7 @@ This prop uses runtime method swizzling, which can be fragile and may conflict w
 
 ### `blankSpace`
 
-A [Reanimated `SharedValue<number>`](https://docs.swmansion.com/react-native-reanimated/docs/core/useSharedValue/) representing a minimum inset floor for the bottom padding.
+A minimum inset floor for the bottom padding.
 
 When set, the total bottom padding is computed as:
 
@@ -169,7 +171,7 @@ Use `blankSpace` in AI chat applications where a sent message needs space below 
 :::
 
 :::note
-The value must be a `SharedValue` (from `useSharedValue`) — not a plain number — so that changes are tracked on the UI thread without triggering a React re-render.
+It can be either a number or an `Animated` value. Animated values must use the native driver (`useNativeDriver: true`), then changes are applied without triggering a React re-render.
 :::
 
 :::warning iOS contentInset hit-test bug
@@ -193,7 +195,7 @@ type Insets = { top: number; bottom: number; left: number; right: number };
 onContentInsetChange?: (insets: Insets) => void;
 ```
 
-The callback is invoked on every animation frame during the keyboard transition (and once for any non-animated change to the static `contentInset` prop).
+The callback is called once on mount and every time when the inset changes. The inset gets its final size when the keyboard starts to appear.
 
 :::tip When to use it?
 On **Android**, the synthetic content inset is _not_ included in the native `onScroll` event payload (because the inset is simulated at the React Native layer rather than reported by the native `ScrollView`). Use `onContentInsetChange` to track the current inset alongside scroll offsets.
@@ -225,15 +227,6 @@ const [showJump, setShowJump] = useState(false);
 </KeyboardChatScrollView>;
 ```
 
-:::
-
-:::note Worklet support
-The callback can be either a plain JS function **or** a Reanimated worklet — the type is detected automatically:
-
-- A **worklet** (a function with the `'worklet'` directive) runs on the UI thread, with no JS thread hop.
-- A **plain JS function** is dispatched via `runOnJS` and runs on the JS thread.
-
-Use a worklet when you want to drive UI animations (e.g. fade a jump-to-latest button) without bouncing through React state.
 :::
 
 ## Usage with virtualized lists
@@ -316,9 +309,7 @@ The key idea behind this component is that the `ScrollView` layout **never** cha
 
 ### Extending scroll range
 
-When the keyboard appears we need to extend the scrollable range. On iOS this is achievable via `contentInset`. On Android it's less straightforward because there is no such property.
-
-To bring support on Android, the `ScrollView` is wrapped with [`ClippingScrollViewDecorator`](https://github.com/kirillzyusko/react-native-keyboard-controller/blob/main/android/src/main/java/com/reactnativekeyboardcontroller/views/ClippingScrollViewDecoratorView.kt) — a custom view built in `react-native-keyboard-controller` that simulates `contentInset` behavior on Android by exposing two additional properties: `contentInsetBottom` and `contentInsetTop`. The usage looks like:
+When the keyboard appears we need to extend the scrollable range. Android doesn't have a property like `contentInset`, so the `ScrollView` is wrapped with [`ClippingScrollViewDecorator`](https://github.com/kirillzyusko/react-native-keyboard-controller/blob/main/android/src/main/java/com/reactnativekeyboardcontroller/views/ClippingScrollViewDecoratorView.kt) — a custom view built in `react-native-keyboard-controller` that simulates `contentInset` behavior on Android by exposing two additional properties: `contentInsetBottom` and `contentInsetTop`. The usage looks like:
 
 ```tsx
 <ClippingScrollViewDecorator contentInsetTop={0} contentInsetBottom={0}>
@@ -330,57 +321,9 @@ The `ClippingScrollViewDecorator` should wrap the `ScrollView`. Whenever you cha
 
 ### Adjusting scroll position
 
-The second step is to adjust the scroll position. This is handled differently on iOS and Android.
-
-#### iOS
-
-On iOS we change the [`contentOffset`](https://reactnative.dev/docs/scrollview#contentoffset) property. It works well and without bugs, unlike on Android, so for Android we use a different approach.
-
-#### Android
-
-On Android we adjust the scroll position inside the [`onMove`](../hooks/keyboard/use-keyboard-handler#onmove) handler via the [`scrollTo`](https://docs.swmansion.com/react-native-reanimated/docs/scroll/scrollTo/) method on the UI thread from a worklet.
+The second step is to adjust the scroll position. Everything happens on the native side. A native view that wraps the `ScrollView` observes the keyboard and scrolls in the same frame in which the keyboard moves, so neither JS thread nor React commits can delay it.
 
 ## Troubleshooting
-
-### De-synchronized Android animation (new arch only)
-
-`KeyboardChatScrollView` relies on a Reanimated commit hook internally. If you're using **Reanimated < 4.3.0**, you need to enable the [`USE_COMMIT_HOOK_ONLY_FOR_REACT_COMMITS`](https://docs.swmansion.com/react-native-reanimated/docs/guides/feature-flags/#use_commit_hook_only_for_react_commits) feature flag in your `package.json`:
-
-```json
-{
-  "reanimated": {
-    "staticFeatureFlags": {
-      "USE_COMMIT_HOOK_ONLY_FOR_REACT_COMMITS": true
-    }
-  }
-}
-```
-
-After adding this, run `pod install` (iOS) and rebuild the app.
-
-:::tip Reanimated 4.3.0+ relevance
-If you're on **Reanimated 4.3.0+**, this flag is enabled by default — no extra configuration needed.
-:::
-
-:::info What it affects?
-If you don't enable this flag you'll see de-synchronized keyboard animation on Android/Fabric architecture.
-:::
-
-### Missing animations on iOS (new arch only)
-
-On iOS (New Architecture only), updating React state right before a keyboard event can cause animations to be skipped entirely. This happens because a React commit can block Reanimated from applying its animated updates in the same frame.
-
-Common triggers include:
-
-- updating state in the `onFocus` callback of a `TextInput`;
-- updating state in response to the `keyboardWillShow` event;
-- using `KeyboardToolbar` or other components that trigger a state update before the keyboard appears.
-
-To fix this, enable the [DISABLE_COMMIT_PAUSING_MECHANISM](https://docs.swmansion.com/react-native-reanimated/docs/guides/feature-flags/#disable_commit_pausing_mechanism) feature flag. See the link for detailed setup instructions.
-
-:::info Do I need to enable this flag?
-This issue can occur even if the state update comes from a different screen (e.g. a parent navigator). To check, open the React Profiler and look for any React commits that happen just before the keyboard event — if you see one, you likely need this flag.
-:::
 
 ### `scrollToEnd` doesn't scroll to the correct position when keyboard is open
 

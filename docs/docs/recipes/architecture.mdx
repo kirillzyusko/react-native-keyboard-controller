@@ -9,7 +9,7 @@ This library requires to wrap an app with `KeyboardProvider` component. It's nee
 
 ## Process overview
 
-Library exposes `KeyboardControllerView` with `onKeyboardMove` method. This method is fired when keyboard frame is changed. `KeyboardProvider` automatically maps these events to `Animated.Value` and `Reanimated.SharedValue` and stores it in `context`.
+Library exposes `KeyboardControllerView` with `onKeyboardMove` method. This method is fired when keyboard frame is changed. `KeyboardProvider` automatically maps these events to `Animated` values and stores them in `context`.
 
 :::info
 Under the hood `KeyboardControllerView` is a simple `View` with one additional `onKeyboardMove` callback method, so it inherits all props from plain `View`, such as `style`, etc.
@@ -27,11 +27,11 @@ Initially I had a choice which approach to use in order to send events about key
 
 - `react-native` core team uses similar approach for `onScroll` event from `ScrollView` component (also I knew, that it's possible to map events from such callbacks to `Animated.Value` and thus reduce bridge usage);
 - to track keyboard frames on Android we need to enter to [edge-to-edge](https://developer.android.com/training/gestures/edge-to-edge) mode and it changes view paddings. Since it's managed through `View` it's easier to change padding of this view.
-- `reanimated` allows to intercept `view` events using theirs `useEvent` hook and move the event handling into worklet runtime. Thus sending events via `view` allows to make an integration with `reanimated` package and handle events/animate everything directly on the UI thread.
+- the native driver of `Animated` can be attached to `view` events, so values are updated directly on the UI thread.
 
 ## What is the difference between `useAnimatedKeyboard` from `react-native-reanimated` and this library?
 
-`react-native-keyboard-controller` uses its own implementation for keyboard handling and leverages `react-native-reanimated` solely for performing UI thread updates using `SharedValue` (the library doesn't simply re-export `useAnimatedKeyboard` hook in any kind of form).
+`react-native-keyboard-controller` uses its own implementation for keyboard handling and doesn't depend on `react-native-reanimated`: styles are updated on the UI thread by the native driver of `Animated`, and scroll views are controlled by native code.
 
 While both `useAnimatedKeyboard` from `react-native-reanimated` and this library aims to provide the same functionality, there are some differences between them. Below you can find a comparison of the two libraries:
 

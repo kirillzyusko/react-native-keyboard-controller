@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
+  Animated,
   Image,
   Keyboard,
   StyleSheet,
@@ -8,33 +9,27 @@ import {
   TextInput,
   TouchableOpacity,
   TouchableWithoutFeedback,
+  useAnimatedValue,
 } from "react-native";
 import {
   KeyboardExtender,
   useKeyboardState,
 } from "react-native-keyboard-controller";
-import Reanimated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function KeyboardExtendExample() {
   const appearance = useKeyboardState((state) => state.appearance);
   const [showExtend, setShowExtend] = useState(true);
-  const opacity = useSharedValue(1);
+  const opacity = useAnimatedValue(1);
 
   useEffect(() => {
-    opacity.set(withTiming(showExtend ? 1 : 0));
+    Animated.timing(opacity, {
+      toValue: showExtend ? 1 : 0,
+      duration: 300,
+      useNativeDriver: true,
+    }).start();
   }, [showExtend]);
 
-  const animatedStyle = useAnimatedStyle(
-    () => ({
-      opacity: opacity.value,
-    }),
-    [],
-  );
   const textStyle = useMemo(
     () => [
       styles.priceText,
@@ -72,7 +67,7 @@ export default function KeyboardExtendExample() {
         </SafeAreaView>
       </TouchableWithoutFeedback>
       <KeyboardExtender enabled={showExtend}>
-        <Reanimated.View style={[styles.keyboardExtend, animatedStyle]}>
+        <Animated.View style={[styles.keyboardExtend, { opacity }]}>
           <TouchableOpacity
             testID="donation_10"
             onPress={() => Alert.alert("10 dollars")}
@@ -91,7 +86,7 @@ export default function KeyboardExtendExample() {
           >
             <Text style={textStyle}>50$</Text>
           </TouchableOpacity>
-        </Reanimated.View>
+        </Animated.View>
       </KeyboardExtender>
     </>
   );

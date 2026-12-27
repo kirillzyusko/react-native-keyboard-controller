@@ -52,6 +52,12 @@ const MOVED_PAGES = [
   ["/guides/interactive-keyboard-android", "/guides/interactive-keyboard"],
 ];
 
+/** Pages of `1.x` that don't exist in `next`: `{ [page]: replacement }`. */
+const NEXT_PAGES = {
+  "/api/hooks/keyboard/use-reanimated-keyboard-animation":
+    "/api/hooks/keyboard/use-keyboard-animation",
+};
+
 /**
  * @param {string} existingPath
  * @returns {string[] | undefined}
@@ -78,7 +84,7 @@ const redirects = MOVED_PAGES.flatMap(([from, to]) => [
     ],
     to: `/docs${to}`,
   },
-  { from: [`/docs/next${from}`], to: `/docs/next${to}` },
+  { from: [`/docs/next${from}`], to: `/docs/next${NEXT_PAGES[to] ?? to}` },
 ]);
 
 module.exports = { createRedirects, redirects };

@@ -11,21 +11,15 @@ keywords:
 
 # First animation
 
-To build your first animation you will need to use two hooks: [useKeyboardAnimation](../api/hooks/keyboard/use-keyboard-animation.md) or [useReanimatedKeyboardAnimation](../api/hooks/keyboard/use-reanimated-keyboard-animation.md).
-
-Both of them return an object with two properties: `progress` and `height` (depends on the hook used, values will be `Animated.Value` or `Reanimated.SharedValue`).
+To build your first animation you will need to use [useKeyboardAnimation](../api/hooks/keyboard/use-keyboard-animation.md) hook. It returns an object with two properties: `progress` and `height`, both of them are `Animated` values.
 
 :::info
-`useKeyboardAnimation` returns Animated values with enabled **Native Driver** (`useNativeDriver: true`). Thus some properties can not be animated, such as `height`, `backgroundColor`, etc.
-:::
-
-:::caution
-`useReanimatedKeyboardAnimation` works only with `SharedValues`, i.e. it is not compatible with Reanimated v1 API.
+`useKeyboardAnimation` returns `Animated` values with enabled **Native Driver** (`useNativeDriver: true`), so they are updated in sync with the keyboard even if JS thread is busy. Layout properties, such as `height` or `paddingBottom`, can be animated too.
 :::
 
 ## Example
 
-To see how to use these hooks let's consider example below (for more comprehensive usage you may find an [example](https://github.com/kirillzyusko/react-native-keyboard-controller/tree/main/example) app useful):
+To see how to use this hook let's consider example below (for more comprehensive usage you may find an [example](https://github.com/kirillzyusko/react-native-keyboard-controller/tree/main/FabricExample) app useful):
 
 ```tsx
 import React from "react";

@@ -1,13 +1,8 @@
 ---
 sidebar_position: 6
-description: Compatibility of library with different react-native versions and architectures, and react-native-reanimated versions
+description: Compatibility of library with different react-native versions and architectures
 keywords:
-  [
-    react-native-keyboard-controller,
-    compatibility,
-    react-native versions,
-    react-native-reanimated versions,
-  ]
+  [react-native-keyboard-controller, compatibility, react-native versions]
 ---
 
 # Compatibility
@@ -30,6 +25,7 @@ Below you can find a table with supported versions:
 
 | library version | react-native version |
 | --------------- | -------------------- |
+| 2.0.0+          | 0.89.0+              |
 | 1.18.0+         | 0.81.0+              |
 | 1.16.0+         | 0.77.0+              |
 | 1.13.0+         | 0.75.0+              |
@@ -42,23 +38,23 @@ Below you can find a table with supported versions:
 
 ### Paper (old) architecture
 
-This library supports as minimal `react-native` version as possible. However it was decided to drop a support for some really old versions for better development workflow and future support.
+Version `2.0.0` has dropped the support of the old architecture. Before that the library supported as minimal `react-native` version as possible. However it was decided to drop a support for some really old versions for better development workflow and future support.
 
 | library version | react-native version |
 | --------------- | -------------------- |
+| 2.0.0+          | not supported        |
 | 1.7.0+          | 0.65.0+              |
 | 1.0.0+          | 0.62.0+              |
 
 ## `react-native-reanimated`
 
-This library is heavily relies on `react-native-reanimated` primitives to bring advanced concepts for keyboard handling.
+Since `2.0.0` this library doesn't depend on `react-native-reanimated`. You still can use both of them in one application.
 
-The minimum supported version of `react-native-reanimated` is `3.0.0` (as officially supported by `react-native-reanimated` team).
-
-Below you can find a table with supported versions:
+Below you can find a table with versions required by previous releases:
 
 | library version | react-native-reanimated version |
 | --------------- | ------------------------------- |
+| 2.0.0+          | not required                    |
 | 1.13.0+         | 3.0.0+                          |
 | 1.12.0+         | 2.11.0+                         |
 | 1.0.0+          | 2.3.0+                          |

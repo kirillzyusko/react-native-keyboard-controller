@@ -2,38 +2,10 @@ import React from "react";
 import { Animated, TextInput, TouchableOpacity, View } from "react-native";
 import {
   KeyboardController,
-  useGenericKeyboardHandler,
   useKeyboardAnimation,
 } from "react-native-keyboard-controller";
-import Reanimated, {
-  useAnimatedStyle,
-  useSharedValue,
-} from "react-native-reanimated";
 
 import styles from "./styles";
-
-const useGradualKeyboardAnimation = () => {
-  const height = useSharedValue(0);
-
-  useGenericKeyboardHandler(
-    {
-      onMove: (e) => {
-        "worklet";
-
-        // eslint-disable-next-line react-compiler/react-compiler
-        height.value = e.height;
-      },
-      onEnd: (e) => {
-        "worklet";
-
-        height.value = e.height;
-      },
-    },
-    [],
-  );
-
-  return height;
-};
 
 type Props = {
   provider?: typeof useKeyboardAnimation;
@@ -45,24 +17,12 @@ export default function KeyboardAnimation({
 }: Props) {
   // eslint-disable-next-line react-compiler/react-compiler
   const { height, progress } = provider();
-  const keyboard = useGradualKeyboardAnimation();
-
-  const gradual = useAnimatedStyle(
-    () => ({
-      width: 50,
-      height: 50,
-      backgroundColor: "gray",
-      borderRadius: 25,
-      transform: [{ translateY: -keyboard.value }],
-    }),
-    [],
-  );
 
   return (
     <TouchableOpacity
       activeOpacity={1}
       style={styles.container}
-      onPress={KeyboardController.dismiss}
+      onPress={() => KeyboardController.dismiss()}
     >
       <>
         <View>
@@ -103,7 +63,14 @@ export default function KeyboardAnimation({
                 transform: [{ translateY: height }],
               }}
             />
-            <Reanimated.View style={gradual} />
+            <Animated.View
+              style={{
+                width: 50,
+                backgroundColor: "gray",
+                borderRadius: 25,
+                height: Animated.add(50, Animated.multiply(height, -1)),
+              }}
+            />
           </View>
         </View>
       </>

@@ -1,12 +1,7 @@
 import Lottie from "lottie-react-native";
 import React from "react";
-import { Platform, StyleSheet, TextInput, View } from "react-native";
-import { useKeyboardHandler } from "react-native-keyboard-controller";
-import Reanimated, {
-  interpolate,
-  useAnimatedProps,
-  useSharedValue,
-} from "react-native-reanimated";
+import { Animated, Platform, StyleSheet, TextInput, View } from "react-native";
+import { useKeyboardAnimation } from "react-native-keyboard-controller";
 
 // animation is taken from lottie public animations: https://lottiefiles.com/46216-lock-debit-card-morph
 import LockDebitCardMorph from "./animation.json";
@@ -28,40 +23,21 @@ const styles = StyleSheet.create({
   },
 });
 
-const ReanimatedLottieView = Reanimated.createAnimatedComponent(Lottie);
+const AnimatedLottieView = Animated.createAnimatedComponent(Lottie);
 
 function LottieAnimation() {
-  const progress = useSharedValue(0);
-
-  useKeyboardHandler(
-    {
-      onMove: (e) => {
-        "worklet";
-
-        // eslint-disable-next-line react-compiler/react-compiler
-        progress.value = e.progress;
-      },
-    },
-    [],
-  );
-
-  const animatedProps = useAnimatedProps(() => {
-    return {
-      progress: interpolate(
-        progress.value,
-        [0, 1],
-        // 104 - total frames
-        // 7 frame - transition begins
-        // 35 frame - transition ends
-        [7 / 104, 35 / 104],
-      ),
-    };
-  });
+  const { progress } = useKeyboardAnimation();
 
   return (
     <View style={styles.container}>
-      <ReanimatedLottieView
-        animatedProps={animatedProps}
+      <AnimatedLottieView
+        // 104 - total frames
+        // 7 frame - transition begins
+        // 35 frame - transition ends
+        progress={progress.interpolate({
+          inputRange: [0, 1],
+          outputRange: [7 / 104, 35 / 104],
+        })}
         renderMode={Platform.OS === "ios" ? "SOFTWARE" : "AUTOMATIC"}
         source={LockDebitCardMorph}
         style={styles.lottie}

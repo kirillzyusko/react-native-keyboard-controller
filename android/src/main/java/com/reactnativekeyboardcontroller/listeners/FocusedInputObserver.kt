@@ -11,7 +11,6 @@ import android.widget.EditText
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.uimanager.UIManagerHelper
-import com.facebook.react.views.view.ReactViewGroup
 import com.reactnativekeyboardcontroller.events.FocusedInputLayoutChangedEvent
 import com.reactnativekeyboardcontroller.events.FocusedInputLayoutChangedEventData
 import com.reactnativekeyboardcontroller.events.FocusedInputSelectionChangedEvent
@@ -29,6 +28,7 @@ import com.reactnativekeyboardcontroller.extensions.rootView
 import com.reactnativekeyboardcontroller.extensions.screenLocation
 import com.reactnativekeyboardcontroller.traversal.FocusedInputHolder
 import com.reactnativekeyboardcontroller.traversal.ViewHierarchyNavigator
+import com.reactnativekeyboardcontroller.views.EdgeToEdgeReactViewGroup
 
 val noFocusedInputEvent =
   FocusedInputLayoutChangedEventData(
@@ -47,7 +47,7 @@ val noFocusedInputEvent =
 @SuppressLint("ObsoleteSdkInt")
 class FocusedInputObserver(
   val view: View,
-  private val eventPropagationView: ReactViewGroup,
+  private val eventPropagationView: EdgeToEdgeReactViewGroup,
   private val context: ThemedReactContext?,
 ) {
   // constructor variables
@@ -85,24 +85,23 @@ class FocusedInputObserver(
   ) -> Unit = listener@{ start, end, startX, startY, endX, endY ->
     val input = lastFocusedInput ?: return@listener
 
+    val event =
+      FocusedInputSelectionChangedEventData(
+        target = input.id,
+        start = start,
+        end = end,
+        startX = startX,
+        startY = startY,
+        endX = endX,
+        endY = endY,
+      )
+
     syncUpLayout()
     context.dispatchEvent(
       eventPropagationView.id,
-      FocusedInputSelectionChangedEvent(
-        surfaceId,
-        eventPropagationView.id,
-        event =
-          FocusedInputSelectionChangedEventData(
-            target = input.id,
-            start = start,
-            end = end,
-            startX = startX,
-            startY = startY,
-            endX = endX,
-            endY = endY,
-          ),
-      ),
+      FocusedInputSelectionChangedEvent(surfaceId, eventPropagationView.id, event),
     )
+    eventPropagationView.observers.notify(event)
   }
   private val focusListener =
     OnGlobalFocusChangeListener { oldFocus, newFocus ->
@@ -132,7 +131,7 @@ class FocusedInputObserver(
       }
       // unfocused
       if (newFocus == null) {
-        dispatchLayoutEventToJS(noFocusedInputEvent)
+        dispatchLayoutEvent(noFocusedInputEvent)
       }
     }
   private val windowFocusListener =
@@ -176,7 +175,7 @@ class FocusedInputObserver(
         parentScrollViewTarget = parentScrollView.reactViewTag,
       )
 
-    dispatchLayoutEventToJS(event)
+    dispatchLayoutEvent(event)
   }
 
   fun destroy() {
@@ -207,7 +206,7 @@ class FocusedInputObserver(
     unsubscribeFromSelectionChanges?.invoke()
   }
 
-  private fun dispatchLayoutEventToJS(event: FocusedInputLayoutChangedEventData) {
+  private fun dispatchLayoutEvent(event: FocusedInputLayoutChangedEventData) {
     if (event != lastLayoutEventDispatched) {
       lastLayoutEventDispatched = event
       context.dispatchEvent(
@@ -218,6 +217,7 @@ class FocusedInputObserver(
           event = event,
         ),
       )
+      eventPropagationView.observers.notify(event.takeIf { it != noFocusedInputEvent })
     }
   }
 }

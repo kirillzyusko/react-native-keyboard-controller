@@ -9,10 +9,10 @@ export const options = {
   [ScreenNames.ANIMATED_EXAMPLE]: {
     title: "Keyboard animation ⌨️",
   },
-  [ScreenNames.REANIMATED_CHAT]: {
+  [ScreenNames.ANIMATED_CHAT]: {
     title: "Chat",
   },
-  [ScreenNames.REANIMATED_CHAT_FLAT_LIST]: {
+  [ScreenNames.CHAT_FLAT_LIST]: {
     title: "Chat FlatList",
   },
   [ScreenNames.EVENTS]: {
@@ -76,10 +76,6 @@ export const options = {
   [ScreenNames.USE_KEYBOARD_STATE]: {
     title: "useKeyboardState",
   },
-  [ScreenNames.LIQUID_KEYBOARD]: {
-    title: "Liquid keyboard",
-    headerShown: false,
-  },
   [ScreenNames.KEYBOARD_SHARED_TRANSITIONS]: {
     title: "Keyboard shared transitions",
     headerShown: false,
@@ -91,14 +87,7 @@ export const options = {
   [ScreenNames.CHATS_LIST]: chatsOptions,
   [ScreenNames.CHAT_KIT]: chatOptions,
   [ScreenNames.CHAT_KIT_PROFILE]: profileOptions,
-  [ScreenNames.AI_LEGEND_LIST_CHAT]: {
-    title: "AI LegendList Chat",
-  },
   [ScreenNames.KEYBOARD_EFFECTS]: {
     title: "Keyboard Effects",
-  },
-  [ScreenNames.AI_KEYBOARD]: {
-    title: "AI Keyboard",
-    headerShown: false,
   },
 };

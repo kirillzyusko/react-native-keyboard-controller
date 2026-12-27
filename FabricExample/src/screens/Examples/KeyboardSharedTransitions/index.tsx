@@ -1,45 +1,31 @@
 import React from "react";
-import { TextInput, View } from "react-native";
+import { Animated, TextInput, View } from "react-native";
 import {
   KeyboardBackgroundView,
   KeyboardStickyView,
-  useReanimatedKeyboardAnimation,
+  useKeyboardAnimation,
 } from "react-native-keyboard-controller";
-import Reanimated, {
-  interpolateColor,
-  useAnimatedStyle,
-} from "react-native-reanimated";
 import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
-const ReanimatedBackgroundView = Reanimated.createAnimatedComponent(
+const AnimatedBackgroundView = Animated.createAnimatedComponent(
   KeyboardBackgroundView,
 );
-const ReanimatedTextInput = Reanimated.createAnimatedComponent(TextInput);
+const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
 const KeyboardSharedTransitionExample = () => {
   const { bottom } = useSafeAreaInsets();
-  const { progress } = useReanimatedKeyboardAnimation();
+  const { progress } = useKeyboardAnimation();
 
-  const opacity = useAnimatedStyle(
-    () => ({
-      height: 291 + 70,
-      opacity: progress.value,
+  const opacity = { height: 291 + 70, opacity: progress };
+  const inputColor = {
+    backgroundColor: progress.interpolate({
+      inputRange: [0, 1],
+      outputRange: ["#323232", "#474747"],
     }),
-    [],
-  );
-  const inputColor = useAnimatedStyle(
-    () => ({
-      backgroundColor: interpolateColor(
-        progress.value,
-        [0, 1],
-        ["#323232", "#474747"],
-      ),
-    }),
-    [],
-  );
+  };
 
   return (
     <SafeAreaView
@@ -50,7 +36,7 @@ const KeyboardSharedTransitionExample = () => {
       }}
     >
       <KeyboardStickyView offset={{ closed: 291, opened: 291 + bottom }}>
-        <ReanimatedBackgroundView style={opacity} />
+        <AnimatedBackgroundView style={opacity} />
         <View
           style={{
             marginHorizontal: 30,
@@ -62,7 +48,7 @@ const KeyboardSharedTransitionExample = () => {
             top: 0,
           }}
         >
-          <ReanimatedTextInput
+          <AnimatedTextInput
             placeholder="127.0.0.1"
             placeholderTextColor="#ececec"
             style={[

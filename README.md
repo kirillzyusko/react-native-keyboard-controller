@@ -12,7 +12,7 @@ A universal keyboard handling solution for React Native — lightweight, fully c
 - 🧪 `keyboardWillShow` / `keyboardWillHide` events now available on Android
 - 🔮 Change soft input mode on Android
 - ⚡ Preload keyboard to avoid first-time focus lag
-- 🚀 Reanimated support
+- 🚀 Native driver animations out-of-the-box, no additional dependencies
 - 📱 Interactive keyboard dismissing 👆📱
 - 📚 Prebuilt components (`KeyboardStickyView`, `KeyboardAwareScrollView`, reworked `KeyboardAvoidingView`)
 - 📐 `KeyboardToolbar` with customizable _**previous**_, _**next**_, and _**done**_ buttons

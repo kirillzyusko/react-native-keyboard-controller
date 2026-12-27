@@ -47,9 +47,14 @@ npx expo install react-native-keyboard-controller
 </TabItem>
 </Tabs>
 
-:::warning Mandatory `react-native-reanimated` dependency
+:::info Requirements
 
-This library requires `react-native-reanimated` to work properly. If you don't have it in your project, you need to follow [installation guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started/#installation) and install it in your project before using this library.
+Version `2.x` requires `react-native@0.89+` with the new architecture. It doesn't have any additional dependencies. If you are upgrading from `1.x`, read the [migration guide](./guides/migration-to-v2.md).
+:::
+
+:::warning iOS support
+
+At the moment `KeyboardAwareScrollView`, `KeyboardChatScrollView` and `KeyboardAvoidingView` handle the keyboard only on Android. On iOS they are stubs: children are rendered, but nothing reacts to the keyboard.
 :::
 
 ### Linking

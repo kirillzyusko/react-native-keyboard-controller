@@ -9,6 +9,8 @@ module.exports = {
           "KeyboardBackgroundViewComponentDescriptor",
           "ClippingScrollViewDecoratorViewComponentDescriptor",
           "KeyboardToolbarGroupViewComponentDescriptor",
+          "KeyboardAwareScrollViewDecoratorViewComponentDescriptor",
+          "KeyboardChatScrollViewDecoratorViewComponentDescriptor",
         ],
         cmakeListsPath: "../android/src/main/jni/CMakeLists.txt",
       },

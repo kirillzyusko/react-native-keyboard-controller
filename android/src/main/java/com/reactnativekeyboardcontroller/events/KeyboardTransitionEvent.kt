@@ -23,7 +23,7 @@ class KeyboardTransitionEvent(
       putDouble("progress", progress)
       putDouble("height", height)
       putInt("duration", duration)
-      putInt("target", target)
+      putInt("inputTarget", target)
     }
 
   companion object {

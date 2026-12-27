@@ -3,7 +3,9 @@ import { View } from "react-native";
 import type {
   ClippingScrollViewProps,
   FocusedInputEventsModule,
+  KeyboardAwareScrollViewDecoratorProps,
   KeyboardBackgroundViewProps,
+  KeyboardChatScrollViewDecoratorProps,
   KeyboardControllerNativeModule,
   KeyboardControllerProps,
   KeyboardEventsModule,
@@ -108,3 +110,20 @@ export const ClippingScrollView =
  */
 export const RCTKeyboardToolbarGroupView =
   View as unknown as React.FC<KeyboardToolbarGroupViewProps>;
+/**
+ * A container of a `ScrollView` that scrolls to the focused input when the keyboard appears.
+ * For internal usage only, use `KeyboardAwareScrollView` instead.
+ */
+export const KeyboardAwareScrollViewDecorator =
+  View as unknown as React.FC<KeyboardAwareScrollViewDecoratorProps>;
+export const KeyboardAwareScrollViewDecoratorCommands = {
+  assureFocusedInputVisible: (
+    _ref: React.Component<KeyboardAwareScrollViewDecoratorProps>,
+  ) => {},
+};
+/**
+ * A container of a `ScrollView` that moves messages when the keyboard appears.
+ * For internal usage only, use `KeyboardChatScrollView` instead.
+ */
+export const KeyboardChatScrollViewDecorator =
+  View as unknown as React.FC<KeyboardChatScrollViewDecoratorProps>;

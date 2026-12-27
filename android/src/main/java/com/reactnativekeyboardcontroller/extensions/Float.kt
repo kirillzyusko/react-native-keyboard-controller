@@ -6,3 +6,5 @@ val Float.dp: Double
   get() = (this / Resources.getSystem().displayMetrics.density).toDouble()
 val Float.px: Double
   get() = (this * Resources.getSystem().displayMetrics.density).toDouble()
+val Int.dp: Double
+  get() = this.toFloat().dp

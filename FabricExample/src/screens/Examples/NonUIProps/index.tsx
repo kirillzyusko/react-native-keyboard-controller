@@ -1,55 +1,26 @@
 import React from "react";
-import { TextInput, View } from "react-native";
-import { useKeyboardHandler } from "react-native-keyboard-controller";
-import Reanimated, {
-  interpolate,
-  useAnimatedStyle,
-  useSharedValue,
-} from "react-native-reanimated";
-
-function useGradualKeyboardAnimation() {
-  const height = useSharedValue(0);
-  const progress = useSharedValue(0);
-
-  useKeyboardHandler(
-    {
-      onMove: (e) => {
-        "worklet";
-
-        // eslint-disable-next-line react-compiler/react-compiler
-        height.value = e.height;
-        progress.value = e.progress;
-      },
-      onEnd: (e) => {
-        "worklet";
-
-        height.value = e.height;
-        progress.value = e.progress;
-      },
-    },
-    [],
-  );
-
-  return { height, progress };
-}
+import { Animated, TextInput, View } from "react-native";
+import { useKeyboardAnimation } from "react-native-keyboard-controller";
 
 function NonUIProps() {
-  const { height, progress } = useGradualKeyboardAnimation();
-
-  const rStyle = useAnimatedStyle(() => {
-    return {
-      backgroundColor: "gray",
-      height: height.value,
-      width: interpolate(progress.value, [0, 1], [100, 200]),
-    };
-  });
+  const { height, progress } = useKeyboardAnimation();
 
   return (
     <View style={{ flex: 1 }}>
       <TextInput
         style={{ width: "100%", height: 50, backgroundColor: "red" }}
+        testID="non_ui_props_input"
       />
-      <Reanimated.View style={rStyle} />
+      <Animated.View
+        style={{
+          backgroundColor: "gray",
+          height: Animated.multiply(height, -1),
+          width: progress.interpolate({
+            inputRange: [0, 1],
+            outputRange: [100, 200],
+          }),
+        }}
+      />
     </View>
   );
 }
