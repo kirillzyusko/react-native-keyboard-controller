@@ -33,6 +33,19 @@ Version `2.x` doesn't depend on `react-native-reanimated`. Styles are animated b
 | a worklet in `onEndVisible`                             | a regular function, called on JS thread                                                     |
 | `target` in keyboard events of `KeyboardControllerView` | `inputTarget` (`target` is always the view itself). Events in hooks still contain `target`. |
 
+## Worklet handlers of scroll views
+
+`KeyboardAwareScrollView` and `KeyboardChatScrollView` render a regular `ScrollView` now. If you pass a handler created by `useAnimatedScrollHandler` (or `animatedProps`), render the one from `react-native-reanimated`, otherwise the handler is not called:
+
+```tsx
+import Reanimated from "react-native-reanimated";
+
+<KeyboardAwareScrollView
+  ScrollViewComponent={Reanimated.ScrollView}
+  onScroll={onScroll}
+/>;
+```
+
 ## Animations
 
 Replace animated styles with `interpolate`:
