@@ -101,7 +101,7 @@ In **Follow** the keyboard is hidden by a regular animation, and the only unusua
 `onStart` tells where the keyboard is going, and here it doesn't always get there. If the swipe gets cancelled, the keyboard returns to its place, and you get `onStart`/`onEnd` with its `height` when the screen is back (without animation, because the keyboard is already there).
 
 :::info Why not `onInteractive`?
-It looks like an [interactive dismissal](./interactive-keyboard.mdx), but it works in a different way. In an interactive dismissal the finger moves the keyboard itself: there is no animation, and nobody knows where the keyboard stops until the finger is lifted. Here the animation with a known destination exists from the very beginning, and the gesture only controls its progress. Both cases are compared in the [order of events](../api/hooks/keyboard/use-keyboard-handler/index.mdx#order-of-events).
+It looks like an [interactive dismissal](./interactive-keyboard.mdx), but it works in a different way. In an interactive dismissal the finger moves the keyboard itself: there is no animation, and nobody knows where the keyboard stops until the finger is lifted. Here the animation with a known destination exists from the very beginning, and the gesture only controls its progress.
 :::
 
 ## Android
