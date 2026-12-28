@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useRef } from "react";
 import { useEvent, useSharedValue } from "react-native-reanimated";
 
 import { useEventHandlerRegistration } from "../../internal";
@@ -39,6 +39,7 @@ const useScrollState = (
   const size = useSharedValue({ width: 0, height: 0 });
 
   const register = useEventHandlerRegistration(ref);
+  const cleanup = useRef<(() => void) | null>(null);
 
   const eventHandler = useEvent((event: ScrollEvent) => {
     "worklet";
@@ -49,13 +50,14 @@ const useScrollState = (
     size.value = event.contentSize;
   }, NATIVE_SCROLL_EVENT_NAMES);
 
-  useEffect(() => {
-    const cleanup = register(eventHandler);
-
-    return () => {
-      cleanup();
-    };
-  }, []);
+  // Android replaces the native ScrollView when refreshControl wraps or unwraps it.
+  const onScrollViewRef = useCallback(
+    (view: Reanimated.ScrollView | null) => {
+      cleanup.current?.();
+      cleanup.current = view ? register(eventHandler) : null;
+    },
+    [eventHandler, ref],
+  );
 
   // `onContentSizeChange` is synthesized in JS (from the content container's
   // onLayout) and `onLayout` has a different payload shape than scroll events,
@@ -78,7 +80,14 @@ const useScrollState = (
     [size],
   );
 
-  return { offset, layout, size, onLayout, onContentSizeChange };
+  return {
+    offset,
+    layout,
+    size,
+    onScrollViewRef,
+    onLayout,
+    onContentSizeChange,
+  };
 };
 
 export default useScrollState;
