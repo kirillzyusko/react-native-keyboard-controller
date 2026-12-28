@@ -102,6 +102,7 @@ const KeyboardAwareScrollView = forwardRef<
     {
       children,
       onLayout,
+      onContentSizeChange: onContentSizeChangeProp,
       bottomOffset = 0,
       disableScrollOnKeyboardHide = false,
       enabled = true,
@@ -122,6 +123,8 @@ const KeyboardAwareScrollView = forwardRef<
       layout: scrollViewLayout,
       size: scrollViewContentSize,
       onScrollViewRef,
+      onLayout: onLayoutInternal,
+      onContentSizeChange: onContentSizeChangeInternal,
     } = useScrollState(scrollViewAnimatedRef);
     const onRef = useCombinedRef(
       scrollViewAnimatedRef,
@@ -152,9 +155,17 @@ const KeyboardAwareScrollView = forwardRef<
     const onScrollViewLayout = useCallback(
       (e: LayoutChangeEvent) => {
         syncScrollViewTarget();
+        onLayoutInternal(e);
         onLayout?.(e);
       },
-      [onLayout, syncScrollViewTarget],
+      [onLayout, onLayoutInternal, syncScrollViewTarget],
+    );
+    const onContentSizeChange = useCallback(
+      (w: number, h: number) => {
+        onContentSizeChangeInternal(w, h);
+        onContentSizeChangeProp?.(w, h);
+      },
+      [onContentSizeChangeInternal, onContentSizeChangeProp],
     );
 
     useEffect(() => {
@@ -616,6 +627,9 @@ const KeyboardAwareScrollView = forwardRef<
         bottomPadding={padding}
         scrollEventThrottle={16}
         ScrollViewComponent={ScrollViewComponent}
+        onContentSizeChange={
+          mode === "insets" ? onContentSizeChange : onContentSizeChangeProp
+        }
         onLayout={onScrollViewLayout}
       >
         {children}

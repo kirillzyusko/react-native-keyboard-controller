@@ -83,6 +83,8 @@ jest.mock("../../hooks/useScrollState", () => ({
     offset: mockState().mockOffset,
     layout: mockState().mockLayout,
     size: mockState().mockSize,
+    onLayout: jest.fn(),
+    onContentSizeChange: jest.fn(),
   })),
 }));
 
