@@ -627,9 +627,7 @@ const KeyboardAwareScrollView = forwardRef<
         bottomPadding={padding}
         scrollEventThrottle={16}
         ScrollViewComponent={ScrollViewComponent}
-        onContentSizeChange={
-          mode === "insets" ? onContentSizeChange : onContentSizeChangeProp
-        }
+        onContentSizeChange={onContentSizeChange}
         onLayout={onScrollViewLayout}
       >
         {children}
