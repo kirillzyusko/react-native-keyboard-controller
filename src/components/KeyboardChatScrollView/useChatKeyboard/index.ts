@@ -24,19 +24,20 @@ import type Reanimated from "react-native-reanimated";
  * Calculates padding (extra scrollable space) and content shift values,
  * using per-frame scrollTo updates (Android and other platforms).
  *
- * @param scrollViewRef - Animated ref to the scroll view.
- * @param options - Configuration for inverted and keyboardLiftBehavior.
+ * @param options - Configuration for the chat and its animated scroll view ref.
  * @returns Shared values for padding and contentOffsetY (always `undefined`).
  * @example
  * ```tsx
- * const { padding } = useChatKeyboard(ref, { inverted: false, keyboardLiftBehavior: "always" });
+ * const { padding } = useChatKeyboard({ ...options, scrollViewRef });
  * ```
  */
 function useChatKeyboard(
-  scrollViewRef: AnimatedRef<Reanimated.ScrollView>,
-  options: UseChatKeyboardOptions,
+  options: UseChatKeyboardOptions & {
+    scrollViewRef: AnimatedRef<Reanimated.ScrollView>;
+  },
 ): UseChatKeyboardReturn {
   const {
+    scrollViewRef,
     inverted,
     keyboardLiftBehavior,
     freeze,

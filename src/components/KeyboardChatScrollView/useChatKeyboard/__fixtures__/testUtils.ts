@@ -4,6 +4,7 @@ import React from "react";
 import { sv } from "../../../../__fixtures__/sv";
 
 import type { useChatKeyboard } from "..";
+import type { UseChatKeyboardOptions } from "../types";
 import type {
   SharedValue,
   useAnimatedRef as useAnimatedRefType,
@@ -84,7 +85,7 @@ export function setupBeforeEach() {
 }
 
 type RenderOptions = Omit<
-  Parameters<typeof useChatKeyboard>[1],
+  UseChatKeyboardOptions,
   "freeze" | "offset" | "blankSpace" | "extraContentPadding"
 > & {
   freeze?: boolean | SharedValue<boolean>;
@@ -112,12 +113,13 @@ export function createRender(modulePath: string) {
     };
 
     return renderHook(() => {
-      const ref = useAnimatedRef<Reanimated.ScrollView>();
+      const scrollViewRef = useAnimatedRef<Reanimated.ScrollView>();
 
       const freeze = options.freeze ?? false;
 
-      return mod.useChatKeyboard(ref, {
+      return mod.useChatKeyboard({
         ...options,
+        scrollViewRef,
         freeze: typeof freeze === "boolean" ? sv(freeze) : freeze,
         offset: options.offset ?? 0,
         blankSpace: options.blankSpace ?? sv(0),

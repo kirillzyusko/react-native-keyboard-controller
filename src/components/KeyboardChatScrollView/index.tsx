@@ -47,6 +47,16 @@ const KeyboardChatScrollView: React.ForwardRefExoticComponent<
     const freezeSV = useDerivedValue(() =>
       typeof freeze === "boolean" ? freeze : freeze.value,
     );
+    const chatOptions = {
+      scrollViewRef,
+      inverted,
+      keyboardLiftBehavior,
+      freeze: freezeSV,
+      offset,
+      blankSpace,
+      extraContentPadding,
+      initialContentOffsetY: rest.contentOffset?.y,
+    };
     const {
       padding,
       currentHeight,
@@ -57,15 +67,7 @@ const KeyboardChatScrollView: React.ForwardRefExoticComponent<
       onScrollViewRef,
       onLayout: onLayoutInternal,
       onContentSizeChange: onContentSizeChangeInternal,
-    } = useChatKeyboard(scrollViewRef, {
-      inverted,
-      keyboardLiftBehavior,
-      freeze: freezeSV,
-      offset,
-      blankSpace,
-      extraContentPadding,
-      initialContentOffsetY: rest.contentOffset?.y,
-    });
+    } = useChatKeyboard(chatOptions);
     const onRef = useCombinedRef(ref, scrollViewRef, onScrollViewRef);
 
     useExtraContentPadding({
