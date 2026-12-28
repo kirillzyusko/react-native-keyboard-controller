@@ -104,7 +104,8 @@ const KeyboardChatScrollView: React.ForwardRefExoticComponent<
     // a bug for you, please open an issue.
     const totalPadding = useDerivedValue(() =>
       Math.min(
-        layout.value.height,
+        // the height is 0 until the first layout, the first frame needs the padding too
+        layout.value.height || Infinity,
         Math.max(blankSpace.value, padding.value + extraContentPadding.value),
       ),
     );

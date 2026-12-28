@@ -30,6 +30,14 @@ class ClippingScrollViewDecoratorView(
     decorateScrollView()
   }
 
+  override fun onViewAdded(child: View) {
+    super.onViewAdded(child)
+
+    // ScrollView applies (and clamps) the initial `contentOffset` during its first layout,
+    // and a screen can be laid out before it is attached to the window
+    decorateScrollView()
+  }
+
   override fun dispatchTouchEvent(event: MotionEvent): Boolean {
     val scrollView = findScrollView(this)
 
@@ -121,9 +129,10 @@ class ClippingScrollViewDecoratorView(
       (insetBottom + insetTop).toFloat().px.toInt(),
     )
 
-    // scroll by the delta to keep content visually in place
+    // scroll by the delta to keep content visually in place (there is nothing
+    // to keep before the first layout, a scroll would hide the content start)
     val delta = newTopInsetPx - appliedTopInsetPx
-    if (delta != 0) {
+    if (delta != 0 && contentView.height > 0) {
       scrollView.scrollBy(0, delta)
     }
 
