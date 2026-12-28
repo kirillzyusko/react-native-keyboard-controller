@@ -122,7 +122,7 @@ const KeyboardAwareScrollView = forwardRef<
       layout: scrollViewLayout,
       size: scrollViewContentSize,
       onScrollViewRef,
-    } = useScrollState();
+    } = useScrollState(scrollViewAnimatedRef);
     const onRef = useCombinedRef(
       scrollViewAnimatedRef,
       scrollViewRef,

@@ -1,10 +1,12 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useEvent, useSharedValue } from "react-native-reanimated";
 
-import { registerEventHandler } from "../../internal";
+import { useEventHandlerRegistration } from "../../internal";
 import { findNodeHandle } from "../../utils/findNodeHandle";
 
-import type { LayoutChangeEvent, ScrollView } from "react-native";
+import type { LayoutChangeEvent } from "react-native";
+import type { AnimatedRef } from "react-native-reanimated";
+import type Reanimated from "react-native-reanimated";
 
 const NATIVE_SCROLL_EVENT_NAMES = [
   "onScroll",
@@ -29,19 +31,21 @@ type ScrollEvent = {
   };
 };
 
-const useScrollState = (initialOffset = 0) => {
+const useScrollState = (
+  ref: AnimatedRef<Reanimated.ScrollView>,
+  initialOffset = 0,
+) => {
   const offset = useSharedValue(initialOffset);
   const layout = useSharedValue({ width: 0, height: 0 });
   const size = useSharedValue({ width: 0, height: 0 });
 
-  const registration = useRef<{ tag: number; cleanup: () => void } | null>(
-    null,
-  );
+  const register = useEventHandlerRegistration(ref);
+  const registeredTag = useRef<number | null>(null);
+  const cleanup = useRef<(() => void) | null>(null);
 
   const eventHandler = useEvent((event: ScrollEvent) => {
     "worklet";
 
-    // eslint-disable-next-line react-compiler/react-compiler
     offset.value = event.contentOffset.y;
     layout.value = event.layoutMeasurement;
     size.value = event.contentSize;
@@ -49,20 +53,31 @@ const useScrollState = (initialOffset = 0) => {
 
   // Android replaces the native ScrollView when refreshControl wraps or unwraps it.
   const onScrollViewRef = useCallback(
-    (view: ScrollView | null) => {
+    (view: Reanimated.ScrollView | null) => {
       const tag = view ? findNodeHandle(view) : null;
 
-      if (registration.current?.tag === tag) {
+      if (tag && registeredTag.current === tag) {
         return;
       }
 
-      registration.current?.cleanup();
-      registration.current = tag
-        ? { tag, cleanup: registerEventHandler(eventHandler, tag) }
-        : null;
+      cleanup.current?.();
+      registeredTag.current = tag;
+      cleanup.current = view ? register(eventHandler) : null;
     },
-    [eventHandler],
+    // register is recreated on every render and only captures ref.
+    [eventHandler, ref],
   );
+
+  useEffect(() => {
+    // Keep deferred registration when the view ref is still unavailable on mount.
+    cleanup.current ??= register(eventHandler);
+
+    return () => {
+      cleanup.current?.();
+      cleanup.current = null;
+      registeredTag.current = null;
+    };
+  }, []);
 
   // `onContentSizeChange` is synthesized in JS (from the content container's
   // onLayout) and `onLayout` has a different payload shape than scroll events,

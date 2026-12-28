@@ -21,32 +21,6 @@ type WorkletHandlerContainer =
     };
 
 /**
- * Register a Reanimated event handler on a mounted native view.
- *
- * @param handler - Handler returned by useEvent.
- * @param viewTag - Native tag of the event source.
- * @returns A cleanup function bound to the same view.
- * @example
- * ```ts
- * const cleanup = registerEventHandler(eventHandler, viewTag);
- * ```
- */
-export function registerEventHandler(
-  handler: EventHandlerProcessed<never, never>,
-  viewTag: number,
-) {
-  const container = handler as unknown as WorkletHandlerContainer;
-  const worklet =
-    "workletEventHandler" in container
-      ? container.workletEventHandler
-      : container.current;
-
-  worklet.registerForEvents(viewTag);
-
-  return () => worklet.unregisterFromEvents(viewTag);
-}
-
-/**
  * An internal hook that helps to register workletized event handlers.
  *
  * @param viewTagRef - Ref to the view that produces events.
@@ -63,7 +37,8 @@ export function useEventHandlerRegistration(
   viewTagRef: React.MutableRefObject<ComponentOrHandle>,
 ) {
   const onRegisterHandler = (handler: EventHandlerProcessed<never, never>) => {
-    let cleanup: (() => void) | undefined;
+    const currentHandler = handler as unknown as WorkletHandlerContainer;
+    let registeredViewTag: number | null = null;
     let isRegistrationCancelled = false;
     const attachWorkletHandlers = () => {
       if (isRegistrationCancelled) {
@@ -79,7 +54,13 @@ export function useEventHandlerRegistration(
       }
 
       if (viewTag) {
-        cleanup = registerEventHandler(handler, viewTag);
+        if ("workletEventHandler" in currentHandler) {
+          currentHandler.workletEventHandler.registerForEvents(viewTag);
+        } else {
+          currentHandler.current.registerForEvents(viewTag);
+        }
+
+        registeredViewTag = viewTag;
       }
     };
 
@@ -92,7 +73,16 @@ export function useEventHandlerRegistration(
 
     return () => {
       isRegistrationCancelled = true;
-      cleanup?.();
+
+      if (registeredViewTag) {
+        if ("workletEventHandler" in currentHandler) {
+          currentHandler.workletEventHandler.unregisterFromEvents(
+            registeredViewTag,
+          );
+        } else {
+          currentHandler.current.unregisterFromEvents(registeredViewTag);
+        }
+      }
     };
   };
 

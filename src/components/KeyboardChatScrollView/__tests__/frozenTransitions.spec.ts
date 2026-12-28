@@ -117,9 +117,8 @@ function render(
   const freeze: SharedValue<boolean> = sv(false);
 
   const { result } = renderHook(() => {
-    const scrollViewRef = useAnimatedRef<Reanimated.ScrollView>();
-    const chat = mod.useChatKeyboard({
-      scrollViewRef,
+    const ref = useAnimatedRef<Reanimated.ScrollView>();
+    const chat = mod.useChatKeyboard(ref, {
       inverted: options.inverted ?? false,
       keyboardLiftBehavior: options.keyboardLiftBehavior ?? "always",
       freeze,
