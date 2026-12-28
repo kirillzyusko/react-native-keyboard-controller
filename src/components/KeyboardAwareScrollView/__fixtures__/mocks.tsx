@@ -45,7 +45,6 @@ jest.mock("react-native-reanimated", () => {
     // The stock mock creates a new shared value on every render.
     useSharedValue: (init: unknown) =>
       useState(() => reanimatedMock.useSharedValue(init))[0],
-    useAnimatedRef: () => useState(() => reanimatedMock.useAnimatedRef())[0],
     scrollTo: (...args: unknown[]) => mockState().mockScrollTo(...args),
     interpolate: mockInterpolateFn,
     clamp: (value: number, min: number, max: number) =>
@@ -87,30 +86,29 @@ jest.mock("../../hooks/useScrollState", () => ({
   })),
 }));
 
+jest.mock("../../hooks/useCombinedRef", () => ({
+  __esModule: true,
+  default: jest.fn(() => jest.fn()),
+}));
+
 jest.mock("../../../utils/findNodeHandle", () => ({
   findNodeHandle: jest.fn(() => MOCK_SV),
 }));
 
 jest.mock("../../ScrollViewWithBottomPadding", () => {
   const { forwardRef, createElement } = require("react");
+  const { View: MockView } = require("react-native");
 
   return {
     __esModule: true,
     default: forwardRef(
       (
-        props: {
-          onLayout?: (e: never) => void;
-          children?: unknown;
-          refreshControl?: unknown;
-        },
+        props: { onLayout?: (e: never) => void; children?: unknown },
         ref: unknown,
       ) => {
         mockState().mockCapturedOnLayout.current = props.onLayout ?? null;
 
-        // Android mounts a new native ScrollView when SwipeRefreshLayout is added or removed.
-        const key = props.refreshControl ? "wrapped" : "plain";
-
-        return createElement("View", { ref, key }, props.children);
+        return createElement(MockView, { ref }, props.children);
       },
     ),
   };
