@@ -122,6 +122,7 @@ const KeyboardAwareScrollView = forwardRef<
       offset: position,
       layout: scrollViewLayout,
       size: scrollViewContentSize,
+      syncRegistration,
     } = useScrollState(scrollViewAnimatedRef);
     const currentKeyboardFrameHeight = useSharedValue(0);
     const keyboardHeight = useSharedValue(0);
@@ -141,9 +142,12 @@ const KeyboardAwareScrollView = forwardRef<
     const { height } = useWindowDimensions();
 
     const syncScrollViewTarget = useCallback(() => {
+      const target = findNodeHandle(scrollViewAnimatedRef.current);
+
       // eslint-disable-next-line react-compiler/react-compiler
-      scrollViewTarget.value = findNodeHandle(scrollViewAnimatedRef.current);
-    }, []);
+      scrollViewTarget.value = target;
+      syncRegistration.current?.(target);
+    }, [syncRegistration]);
     const onScrollViewLayout = useCallback(
       (e: LayoutChangeEvent) => {
         syncScrollViewTarget();

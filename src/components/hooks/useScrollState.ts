@@ -1,7 +1,8 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useEvent, useSharedValue } from "react-native-reanimated";
 
 import { useEventHandlerRegistration } from "../../internal";
+import { findNodeHandle } from "../../utils/findNodeHandle";
 
 import type { LayoutChangeEvent } from "react-native";
 import type { AnimatedRef } from "react-native-reanimated";
@@ -39,6 +40,7 @@ const useScrollState = (
   const size = useSharedValue({ width: 0, height: 0 });
 
   const register = useEventHandlerRegistration(ref);
+  const syncRegistration = useRef<((tag: number | null) => void) | null>(null);
 
   const eventHandler = useEvent((event: ScrollEvent) => {
     "worklet";
@@ -50,9 +52,28 @@ const useScrollState = (
   }, NATIVE_SCROLL_EVENT_NAMES);
 
   useEffect(() => {
-    const cleanup = register(eventHandler);
+    // Android replaces the native ScrollView when refreshControl wraps or
+    // unwraps it. Reanimated cleans up the previous observer before reattaching.
+    if (typeof ref.observe === "function") {
+      return ref.observe(() => register(eventHandler));
+    }
+
+    // Reanimated < 3.18.1: check the native tag when the new view lays out.
+    let registeredTag = findNodeHandle(ref.current);
+    let cleanup = register(eventHandler);
+
+    syncRegistration.current = (tag) => {
+      if (!tag || tag === registeredTag) {
+        return;
+      }
+
+      cleanup();
+      registeredTag = tag;
+      cleanup = register(eventHandler);
+    };
 
     return () => {
+      syncRegistration.current = null;
       cleanup();
     };
   }, []);
@@ -63,12 +84,13 @@ const useScrollState = (
   // Instead we expose callbacks for the consumer to attach as props.
   const onLayout = useCallback(
     (e: LayoutChangeEvent) => {
+      syncRegistration.current?.(findNodeHandle(ref.current));
       layout.value = {
         width: e.nativeEvent.layout.width,
         height: e.nativeEvent.layout.height,
       };
     },
-    [layout],
+    [layout, ref],
   );
 
   const onContentSizeChange = useCallback(
@@ -78,7 +100,14 @@ const useScrollState = (
     [size],
   );
 
-  return { offset, layout, size, onLayout, onContentSizeChange };
+  return {
+    offset,
+    layout,
+    size,
+    onLayout,
+    onContentSizeChange,
+    syncRegistration,
+  };
 };
 
 export default useScrollState;
