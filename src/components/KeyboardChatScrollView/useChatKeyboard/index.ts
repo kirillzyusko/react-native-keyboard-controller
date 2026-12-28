@@ -56,9 +56,10 @@ function useChatKeyboard(
     layout,
     size,
     offset: scroll,
+    onScrollViewRef,
     onLayout,
     onContentSizeChange,
-  } = useScrollState(scrollViewRef);
+  } = useScrollState();
   const clampScrollIfNeeded = useCallback(
     (effective: number, totalPaddingForMaxScroll?: number) => {
       "worklet";
@@ -380,6 +381,7 @@ function useChatKeyboard(
     scroll,
     layout,
     size,
+    onScrollViewRef,
     onLayout,
     onContentSizeChange,
   };

@@ -1,12 +1,10 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
 import { useEvent, useSharedValue } from "react-native-reanimated";
 
-import { useEventHandlerRegistration } from "../../internal";
+import { registerEventHandler } from "../../internal";
 import { findNodeHandle } from "../../utils/findNodeHandle";
 
-import type { LayoutChangeEvent } from "react-native";
-import type { AnimatedRef } from "react-native-reanimated";
-import type Reanimated from "react-native-reanimated";
+import type { LayoutChangeEvent, ScrollView } from "react-native";
 
 const NATIVE_SCROLL_EVENT_NAMES = [
   "onScroll",
@@ -31,16 +29,14 @@ type ScrollEvent = {
   };
 };
 
-const useScrollState = (
-  ref: AnimatedRef<Reanimated.ScrollView>,
-  initialOffset = 0,
-) => {
+const useScrollState = (initialOffset = 0) => {
   const offset = useSharedValue(initialOffset);
   const layout = useSharedValue({ width: 0, height: 0 });
   const size = useSharedValue({ width: 0, height: 0 });
 
-  const register = useEventHandlerRegistration(ref);
-  const syncRegistration = useRef<((tag: number | null) => void) | null>(null);
+  const registration = useRef<{ tag: number; cleanup: () => void } | null>(
+    null,
+  );
 
   const eventHandler = useEvent((event: ScrollEvent) => {
     "worklet";
@@ -51,32 +47,22 @@ const useScrollState = (
     size.value = event.contentSize;
   }, NATIVE_SCROLL_EVENT_NAMES);
 
-  useEffect(() => {
-    // Android replaces the native ScrollView when refreshControl wraps or
-    // unwraps it. Reanimated cleans up the previous observer before reattaching.
-    if (typeof ref.observe === "function") {
-      return ref.observe(() => register(eventHandler));
-    }
+  // Android replaces the native ScrollView when refreshControl wraps or unwraps it.
+  const onScrollViewRef = useCallback(
+    (view: ScrollView | null) => {
+      const tag = view ? findNodeHandle(view) : null;
 
-    // Reanimated < 3.18.1: check the native tag when the new view lays out.
-    let registeredTag = findNodeHandle(ref.current);
-    let cleanup = register(eventHandler);
-
-    syncRegistration.current = (tag) => {
-      if (!tag || tag === registeredTag) {
+      if (registration.current?.tag === tag) {
         return;
       }
 
-      cleanup();
-      registeredTag = tag;
-      cleanup = register(eventHandler);
-    };
-
-    return () => {
-      syncRegistration.current = null;
-      cleanup();
-    };
-  }, []);
+      registration.current?.cleanup();
+      registration.current = tag
+        ? { tag, cleanup: registerEventHandler(eventHandler, tag) }
+        : null;
+    },
+    [eventHandler],
+  );
 
   // `onContentSizeChange` is synthesized in JS (from the content container's
   // onLayout) and `onLayout` has a different payload shape than scroll events,
@@ -84,13 +70,12 @@ const useScrollState = (
   // Instead we expose callbacks for the consumer to attach as props.
   const onLayout = useCallback(
     (e: LayoutChangeEvent) => {
-      syncRegistration.current?.(findNodeHandle(ref.current));
       layout.value = {
         width: e.nativeEvent.layout.width,
         height: e.nativeEvent.layout.height,
       };
     },
-    [layout, ref],
+    [layout],
   );
 
   const onContentSizeChange = useCallback(
@@ -104,9 +89,9 @@ const useScrollState = (
     offset,
     layout,
     size,
+    onScrollViewRef,
     onLayout,
     onContentSizeChange,
-    syncRegistration,
   };
 };
 

@@ -39,9 +39,9 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-it.each([true, false])(
-  "tracks the new ScrollView after adding refreshControl (AnimatedRef.observe: %s)",
-  async (hasObserve) => {
+it.each(["workletEventHandler", "current"])(
+  "tracks the new ScrollView after adding refreshControl (%s)",
+  async (handlerKey) => {
     reset();
     jest
       .mocked(useScrollState)
@@ -50,54 +50,44 @@ it.each([true, false])(
           "../../hooks/useScrollState",
         ).default,
       );
-    let notify: ((tag: number) => void) | undefined;
-    const observe = (observer: (tag: number) => () => void) => {
-      let cleanup = observer(MOCK_SV_TARGET);
-
-      notify = (tag) => {
-        cleanup();
-        cleanup = observer(tag);
-      };
-
-      return () => cleanup();
-    };
-    const ref = {
-      current: MOCK_SV_TARGET,
-      observe: hasObserve ? observe : undefined,
-    };
     const registerForEvents = jest.fn();
     const unregisterFromEvents = jest.fn();
     const onLayout = jest.fn();
 
-    jest
-      .spyOn(reanimated, "useAnimatedRef")
-      .mockReturnValue(
-        ref as unknown as ReturnType<typeof reanimated.useAnimatedRef>,
-      );
     jest.mocked(findNodeHandle).mockImplementation((view) => view as number);
     const useEvent = jest.spyOn(reanimated, "useEvent").mockReturnValue({
-      workletEventHandler: { registerForEvents, unregisterFromEvents },
+      [handlerKey]: { registerForEvents, unregisterFromEvents },
     } as unknown as ReturnType<typeof reanimated.useEvent>);
     const { rerender, unmount } = render(
       <KeyboardAwareScrollView
         bottomOffset={BOTTOM_OFFSET}
         onLayout={onLayout}
       />,
+      {
+        createNodeMock: jest
+          .fn()
+          .mockReturnValueOnce(MOCK_SV_TARGET)
+          .mockReturnValue(newTarget),
+      },
     );
 
-    // Android wraps the scroll view in a SwipeRefreshLayout, replacing its native tag.
-    ref.current = newTarget;
-    rerender(
+    const withRefreshControl = (refreshing: boolean) => (
       <KeyboardAwareScrollView
         bottomOffset={BOTTOM_OFFSET}
-        refreshControl={<RefreshControl refreshing={false} />}
+        refreshControl={<RefreshControl refreshing={refreshing} />}
         onLayout={onLayout}
-      />,
+      />
     );
-    notify?.(newTarget);
-    expect(registerForEvents).toHaveBeenLastCalledWith(
-      hasObserve ? newTarget : MOCK_SV_TARGET,
-    );
+
+    rerender(withRefreshControl(false));
+    // The new view can start scrolling before its first onLayout.
+    expect(unregisterFromEvents.mock.calls).toEqual([[MOCK_SV_TARGET]]);
+    expect(registerForEvents.mock.calls).toEqual([
+      [MOCK_SV_TARGET],
+      [newTarget],
+    ]);
+
+    rerender(withRefreshControl(true));
     await act(async () => {
       mockCapturedOnLayout.current?.(layoutEvent);
       mockCapturedOnLayout.current?.(layoutEvent);
@@ -108,11 +98,7 @@ it.each([true, false])(
       });
     });
 
-    expect(registerForEvents.mock.calls).toEqual([
-      [MOCK_SV_TARGET],
-      [newTarget],
-    ]);
-    expect(unregisterFromEvents.mock.calls).toEqual([[MOCK_SV_TARGET]]);
+    expect(registerForEvents).toHaveBeenCalledTimes(2);
     expect(onLayout).toHaveBeenCalledTimes(2);
     expect(onLayout).toHaveBeenCalledWith(layoutEvent);
 
