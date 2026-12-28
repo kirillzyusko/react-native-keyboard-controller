@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
 import { useEvent, useSharedValue } from "react-native-reanimated";
 
 import { useEventHandlerRegistration } from "../../internal";
@@ -46,6 +46,7 @@ const useScrollState = (
   const eventHandler = useEvent((event: ScrollEvent) => {
     "worklet";
 
+    // eslint-disable-next-line react-compiler/react-compiler
     offset.value = event.contentOffset.y;
     layout.value = event.layoutMeasurement;
     size.value = event.contentSize;
@@ -64,20 +65,8 @@ const useScrollState = (
       registeredTag.current = tag;
       cleanup.current = view ? register(eventHandler) : null;
     },
-    // register is recreated on every render and only captures ref.
     [eventHandler, ref],
   );
-
-  useEffect(() => {
-    // Keep deferred registration when the view ref is still unavailable on mount.
-    cleanup.current ??= register(eventHandler);
-
-    return () => {
-      cleanup.current?.();
-      cleanup.current = null;
-      registeredTag.current = null;
-    };
-  }, []);
 
   // `onContentSizeChange` is synthesized in JS (from the content container's
   // onLayout) and `onLayout` has a different payload shape than scroll events,
