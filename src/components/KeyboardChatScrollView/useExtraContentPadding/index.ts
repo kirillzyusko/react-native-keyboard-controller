@@ -1,9 +1,8 @@
 import { useCallback } from "react";
 import { Platform } from "react-native";
-import { useSharedValue } from "react-native-reanimated";
 
 import { IS_FABRIC } from "../../../architecture";
-import { useAnimatedReaction } from "../../../reanimated";
+import { useAnimatedReaction, useSharedValue } from "../../../reanimated";
 import { safeScrollTo } from "../../utils/safeScrollTo";
 import { isScrollAtEnd, shouldShiftContent } from "../useChatKeyboard/helpers";
 

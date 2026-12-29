@@ -1,3 +1,5 @@
+import Reanimated from "./module";
+
 import type {
   EventWithName,
   FocusedInputLayoutChangedEvent,
@@ -6,15 +8,30 @@ import type {
   FocusedInputSelectionHandlerHook,
   KeyboardHandlerHook,
   NativeEvent,
-} from "./types";
+} from "../types";
 
 export {
+  Easing,
+  clamp,
+  interpolate,
+  isReanimatedAvailable,
+  makeMutable,
+  runOnJS,
+  runOnUI,
+  scrollTo,
   useAnimatedProps,
   useAnimatedReaction,
+  useAnimatedRef,
   useAnimatedStyle,
   useDerivedValue,
+  useEvent,
   useHandler,
-} from "react-native-reanimated";
+  useSharedValue,
+  warnReanimatedNotInstalled,
+  withDelay,
+  withTiming,
+} from "./module";
+export default Reanimated;
 
 const NOOP = () => () => {};
 

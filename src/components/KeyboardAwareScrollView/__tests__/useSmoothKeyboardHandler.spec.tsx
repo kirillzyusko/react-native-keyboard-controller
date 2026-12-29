@@ -50,9 +50,10 @@ jest.mock("react-native-reanimated/src/core", () => ({
   stopMapper: jest.fn(),
 }));
 
-jest.mock("../../../reanimated", () =>
-  jest.requireActual("react-native-reanimated/src/hook/useAnimatedReaction"),
-);
+jest.mock("../../../reanimated", () => ({
+  ...jest.requireActual("../../../reanimated"),
+  ...jest.requireActual("react-native-reanimated/src/hook/useAnimatedReaction"),
+}));
 
 const event = (height: number, target = 1): NativeEvent => ({
   height,

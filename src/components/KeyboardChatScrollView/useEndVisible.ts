@@ -1,7 +1,10 @@
 import { useMemo } from "react";
-import { runOnJS } from "react-native-reanimated";
 
-import { useAnimatedReaction, useDerivedValue } from "../../reanimated";
+import {
+  runOnJS,
+  useAnimatedReaction,
+  useDerivedValue,
+} from "../../reanimated";
 
 import { isScrollAtEnd } from "./useChatKeyboard/helpers";
 

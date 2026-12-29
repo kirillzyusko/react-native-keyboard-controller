@@ -11,7 +11,6 @@ import {
   controlEdgeToEdgeValues,
   isEdgeToEdge,
 } from "react-native-is-edge-to-edge";
-import Reanimated, { useSharedValue } from "react-native-reanimated";
 
 import {
   FocusedInputEvents,
@@ -21,10 +20,12 @@ import {
 import { KeyboardContext } from "./context";
 import { useAnimatedValue, useEventHandlerRegistration } from "./internal";
 import { KeyboardController } from "./module";
-import {
+import Reanimated, {
+  isReanimatedAvailable,
   useAnimatedKeyboardHandler,
   useFocusedInputLayoutHandler,
   useFocusedInputSelectionHandler,
+  useSharedValue,
 } from "./reanimated";
 
 import type { KeyboardAnimationContext } from "./context";
@@ -239,13 +240,19 @@ export const KeyboardProvider = (props: KeyboardProviderProps) => {
         preserveEdgeToEdge={IS_EDGE_TO_EDGE || preserveEdgeToEdge}
         style={styles.container}
         // on*Reanimated prop must precede animated handlers to work correctly
-        onKeyboardMoveReanimated={keyboardHandler}
+        onKeyboardMoveReanimated={
+          isReanimatedAvailable ? keyboardHandler : undefined
+        }
         onKeyboardMoveStart={OS === "ios" ? onKeyboardMove : undefined}
         onKeyboardMove={OS === "android" ? onKeyboardMove : undefined}
         onKeyboardMoveInteractive={onKeyboardMove}
         onKeyboardMoveEnd={OS === "android" ? onKeyboardMove : undefined}
-        onFocusedInputLayoutChangedReanimated={inputLayoutHandler}
-        onFocusedInputSelectionChangedReanimated={inputSelectionHandler}
+        onFocusedInputLayoutChangedReanimated={
+          isReanimatedAvailable ? inputLayoutHandler : undefined
+        }
+        onFocusedInputSelectionChangedReanimated={
+          isReanimatedAvailable ? inputSelectionHandler : undefined
+        }
       >
         {children}
       </KeyboardControllerViewAnimated>

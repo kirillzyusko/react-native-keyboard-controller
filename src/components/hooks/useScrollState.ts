@@ -1,7 +1,7 @@
 import { useCallback, useEffect } from "react";
-import { useEvent, useSharedValue } from "react-native-reanimated";
 
 import { useEventHandlerRegistration } from "../../internal";
+import { useEvent, useSharedValue } from "../../reanimated";
 
 import type { LayoutChangeEvent } from "react-native";
 import type { AnimatedRef } from "react-native-reanimated";

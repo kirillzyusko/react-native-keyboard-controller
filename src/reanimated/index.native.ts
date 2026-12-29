@@ -1,11 +1,24 @@
-import {
+import Reanimated, {
+  Easing,
+  clamp,
+  interpolate,
+  isReanimatedAvailable,
+  makeMutable,
+  useAnimatedProps as reanimatedAnimatedProps,
+  useAnimatedReaction as reanimatedAnimatedReaction,
+  useAnimatedStyle as reanimatedAnimatedStyle,
+  useDerivedValue as reanimatedDerivedValue,
+  useHandler as reanimatedHandler,
+  runOnJS,
+  runOnUI,
+  scrollTo,
+  useAnimatedRef,
   useEvent,
-  useAnimatedProps as useReanimatedAnimatedProps,
-  useAnimatedReaction as useReanimatedAnimatedReaction,
-  useAnimatedStyle as useReanimatedAnimatedStyle,
-  useDerivedValue as useReanimatedDerivedValue,
-  useHandler as useReanimatedHandler,
-} from "react-native-reanimated";
+  useSharedValue,
+  warnReanimatedNotInstalled,
+  withDelay,
+  withTiming,
+} from "./module";
 
 import type {
   EventWithName,
@@ -15,29 +28,49 @@ import type {
   FocusedInputSelectionHandlerHook,
   KeyboardHandlerHook,
   NativeEvent,
-} from "./types";
+} from "../types";
 
 type EventContext = Record<string, unknown>;
 
+const NOOP = () => () => {};
+
+export {
+  Easing,
+  clamp,
+  interpolate,
+  isReanimatedAvailable,
+  makeMutable,
+  runOnJS,
+  runOnUI,
+  scrollTo,
+  useAnimatedRef,
+  useEvent,
+  useSharedValue,
+  warnReanimatedNotInstalled,
+  withDelay,
+  withTiming,
+};
+export default Reanimated;
+
 // Dependencies are only needed on Web when the Babel plugin is unavailable.
-export const useAnimatedProps: typeof useReanimatedAnimatedProps = (
+export const useAnimatedProps: typeof reanimatedAnimatedProps = (
   updater,
   _dependencies,
   adapters,
   isAnimatedProps,
-) => useReanimatedAnimatedProps(updater, undefined, adapters, isAnimatedProps);
-export const useAnimatedReaction: typeof useReanimatedAnimatedReaction = (
+) => reanimatedAnimatedProps(updater, undefined, adapters, isAnimatedProps);
+export const useAnimatedReaction: typeof reanimatedAnimatedReaction = (
   prepare,
   react,
-) => useReanimatedAnimatedReaction(prepare, react);
-export const useAnimatedStyle: typeof useReanimatedAnimatedStyle = (updater) =>
-  useReanimatedAnimatedStyle(updater);
-export const useDerivedValue: typeof useReanimatedDerivedValue = (updater) =>
-  useReanimatedDerivedValue(updater);
-export const useHandler: typeof useReanimatedHandler = (handlers) =>
-  useReanimatedHandler(handlers);
+) => reanimatedAnimatedReaction(prepare, react);
+export const useAnimatedStyle: typeof reanimatedAnimatedStyle = (updater) =>
+  reanimatedAnimatedStyle(updater);
+export const useDerivedValue: typeof reanimatedDerivedValue = (updater) =>
+  reanimatedDerivedValue(updater);
+export const useHandler: typeof reanimatedHandler = (handlers) =>
+  reanimatedHandler(handlers);
 
-export const useAnimatedKeyboardHandler: KeyboardHandlerHook<
+const useReanimatedKeyboardHandler: KeyboardHandlerHook<
   EventContext,
   EventWithName<NativeEvent>
 > = (handlers, dependencies) => {
@@ -85,7 +118,7 @@ export const useAnimatedKeyboardHandler: KeyboardHandlerHook<
   );
 };
 
-export const useFocusedInputLayoutHandler: FocusedInputLayoutHandlerHook<
+const useReanimatedFocusedInputLayoutHandler: FocusedInputLayoutHandlerHook<
   EventContext,
   EventWithName<FocusedInputLayoutChangedEvent>
 > = (handlers, dependencies) => {
@@ -108,7 +141,7 @@ export const useFocusedInputLayoutHandler: FocusedInputLayoutHandlerHook<
   );
 };
 
-export const useFocusedInputSelectionHandler: FocusedInputSelectionHandlerHook<
+const useReanimatedFocusedInputSelectionHandler: FocusedInputSelectionHandlerHook<
   EventContext,
   EventWithName<FocusedInputSelectionChangedEvent>
 > = (handlers, dependencies) => {
@@ -130,3 +163,18 @@ export const useFocusedInputSelectionHandler: FocusedInputSelectionHandlerHook<
     doDependenciesDiffer,
   );
 };
+
+export const useAnimatedKeyboardHandler: KeyboardHandlerHook<
+  EventContext,
+  EventWithName<NativeEvent>
+> = isReanimatedAvailable ? useReanimatedKeyboardHandler : NOOP;
+
+export const useFocusedInputLayoutHandler: FocusedInputLayoutHandlerHook<
+  EventContext,
+  EventWithName<FocusedInputLayoutChangedEvent>
+> = isReanimatedAvailable ? useReanimatedFocusedInputLayoutHandler : NOOP;
+
+export const useFocusedInputSelectionHandler: FocusedInputSelectionHandlerHook<
+  EventContext,
+  EventWithName<FocusedInputSelectionChangedEvent>
+> = isReanimatedAvailable ? useReanimatedFocusedInputSelectionHandler : NOOP;

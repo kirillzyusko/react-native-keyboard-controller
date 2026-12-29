@@ -1,14 +1,15 @@
 import React, { forwardRef, useCallback, useMemo } from "react";
 import { View } from "react-native";
-import Reanimated, {
-  interpolate,
-  runOnUI,
-  useSharedValue,
-} from "react-native-reanimated";
 
 import { KeyboardControllerNative } from "../../bindings";
 import { useWindowDimensions } from "../../hooks";
-import { useAnimatedStyle, useDerivedValue } from "../../reanimated";
+import Reanimated, {
+  interpolate,
+  runOnUI,
+  useAnimatedStyle,
+  useDerivedValue,
+  useSharedValue,
+} from "../../reanimated";
 import { findNodeHandle } from "../../utils/findNodeHandle";
 import useCombinedRef from "../hooks/useCombinedRef";
 

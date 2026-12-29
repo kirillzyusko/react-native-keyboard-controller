@@ -1,7 +1,5 @@
-import { useSharedValue } from "react-native-reanimated";
-
 import { useKeyboardHandler } from "../../../hooks";
-import { useAnimatedReaction } from "../../../reanimated";
+import { useAnimatedReaction, useSharedValue } from "../../../reanimated";
 import { getEffectiveHeight } from "../useChatKeyboard/helpers";
 
 import type { SharedValue } from "react-native-reanimated";
