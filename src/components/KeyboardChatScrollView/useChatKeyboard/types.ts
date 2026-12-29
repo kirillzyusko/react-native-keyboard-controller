@@ -1,4 +1,5 @@
-import type { LayoutChangeEvent } from "react-native";
+import type { RefCallback } from "react";
+import type { LayoutChangeEvent, ScrollView } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
 
 type KeyboardLiftBehavior = "always" | "whenAtEnd" | "persistent" | "never";
@@ -28,6 +29,8 @@ type UseChatKeyboardReturn = {
   layout: SharedValue<{ width: number; height: number }>;
   /** Total content dimensions. */
   size: SharedValue<{ width: number; height: number }>;
+  /** Callback ref that tracks the native ScrollView's scroll events. */
+  onScrollViewRef: RefCallback<ScrollView>;
   /** Callback to attach to ScrollView's onLayout prop to capture initial viewport dimensions. */
   onLayout: (e: LayoutChangeEvent) => void;
   /** Callback to attach to ScrollView's onContentSizeChange prop to capture initial content dimensions. */
