@@ -8,6 +8,8 @@ import { PNG } from "pngjs";
 import { delay } from "../helpers";
 import parseDeviceName from "../utils/parseDeviceName";
 
+import { measureComparison } from "./comparisonTime";
+
 const getDirFromFilePath = (path: string) =>
   path.substring(0, path.lastIndexOf("/"));
 
@@ -54,13 +56,10 @@ const checkIsScreenShotMatch = (
   const totalPixels = width * height;
   const allowableError = (totalPixels / 100) * acceptableDiffPercent;
   const diff = new PNG({ width, height });
-  const diffPixels = pixelmatch(
-    img1.data,
-    img2.data,
-    diff.data,
-    width,
-    height,
-    { threshold: 0.1 },
+  const diffPixels = measureComparison(() =>
+    pixelmatch(img1.data, img2.data, diff.data, width, height, {
+      threshold: 0.1,
+    }),
   );
   const percentDiff = ((diffPixels / totalPixels) * 100).toFixed(2);
 
