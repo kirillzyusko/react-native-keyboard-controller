@@ -302,4 +302,31 @@ describe("`useChatKeyboard` — Android closing behaviors", () => {
       expect(y).toBe(1200);
     }
   });
+
+  // --- interrupted opening ---
+
+  it("always inverted: should finish the move when the opening is interrupted", () => {
+    render({ inverted: true, keyboardLiftBehavior: "always" });
+
+    handlers.onStart({ height: KEYBOARD });
+    // the new inset moves the list by the keyboard height
+    mockOffset.value = KEYBOARD;
+    handlers.onMove({ height: 180 });
+    expect(mockScrollTo).toHaveBeenLastCalledWith(
+      expect.anything(),
+      0,
+      KEYBOARD - 180,
+      false,
+    );
+    mockOffset.value = KEYBOARD - 180;
+
+    // the keyboard closes before the last frame of the opening
+    handlers.onEnd({ height: KEYBOARD });
+    expect(mockScrollTo).toHaveBeenLastCalledWith(
+      expect.anything(),
+      0,
+      0,
+      false,
+    );
+  });
 });

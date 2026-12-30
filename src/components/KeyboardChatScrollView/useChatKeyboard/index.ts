@@ -16,6 +16,7 @@ import {
 } from "./helpers";
 
 import type { UseChatKeyboardOptions, UseChatKeyboardReturn } from "./types";
+import type { NativeEvent } from "../../../types";
 import type { AnimatedRef } from "react-native-reanimated";
 import type Reanimated from "react-native-reanimated";
 
@@ -78,6 +79,106 @@ function useChatKeyboard(
       }
     },
     [scrollViewRef, scroll, layout, size],
+  );
+
+  const moveInverted = useCallback(
+    (e: NativeEvent) => {
+      "worklet";
+
+      // Skip post-interactive snap-back (duration === -1)
+      if (e.duration === -1) {
+        return;
+      }
+
+      const effective = getEffectiveHeight(
+        e.height,
+        targetKeyboardHeight.value,
+        offset,
+      );
+
+      const minimumPaddingAbsorbed =
+        getMinimumPaddingAbsorbed(blankSpace.value, extraContentPadding.value) *
+        minimumPaddingFractionOnOpen.value;
+      const scrollEffective = getScrollEffective(
+        effective,
+        minimumPaddingAbsorbed,
+      );
+      const actualTotalPadding = Math.max(
+        blankSpace.value,
+        effective + extraContentPadding.value,
+      );
+
+      // Check if we should shift content based on position when keyboard started
+      const wasAtEnd = isScrollAtEnd(
+        offsetBeforeScroll.value,
+        layout.value.height,
+        size.value.height,
+        inverted,
+      );
+
+      // "never" at end: scroll along when keyboard closes to avoid jump
+      if (
+        keyboardLiftBehavior === "never" &&
+        wasAtEnd &&
+        effective < padding.value
+      ) {
+        padding.value = effective;
+
+        if (scrollEffective === 0 && minimumPaddingAbsorbed > 0) {
+          return;
+        }
+
+        safeScrollTo(scrollViewRef, 0, 0, false);
+
+        return;
+      }
+
+      if (!shouldShiftContent(keyboardLiftBehavior, wasAtEnd)) {
+        // Closing, not shifting: reduce padding to avoid gap
+        if (closing.value && effective < padding.value) {
+          padding.value = effective;
+          clampScrollIfNeeded(effective, actualTotalPadding);
+        }
+
+        return;
+      }
+
+      // When blankSpace fully absorbs the keyboard, skip scroll
+      if (scrollEffective === 0 && minimumPaddingAbsorbed > 0) {
+        return;
+      }
+
+      // Persistent: don't let shift decrease
+      if (keyboardLiftBehavior === "persistent") {
+        const currentShift =
+          offsetBeforeScroll.value + padding.value - scroll.value;
+
+        if (effective < currentShift) {
+          // When at end, allow scrolling back (snap to end + reduce padding)
+          if (wasAtEnd) {
+            padding.value = effective;
+            safeScrollTo(scrollViewRef, 0, 0, false);
+          } else if (closing.value) {
+            // Not at end: reduce padding to avoid gap
+            padding.value = effective;
+            clampScrollIfNeeded(effective, actualTotalPadding);
+          }
+
+          return;
+        }
+      }
+
+      const target = offsetBeforeScroll.value + padding.value - scrollEffective;
+
+      safeScrollTo(scrollViewRef, 0, target, false);
+    },
+    [
+      scrollViewRef,
+      keyboardLiftBehavior,
+      offset,
+      inverted,
+      clampScrollIfNeeded,
+    ],
   );
 
   useKeyboardHandler(
@@ -182,95 +283,7 @@ function useChatKeyboard(
         currentHeight.value = e.height;
 
         if (inverted) {
-          // Skip post-interactive snap-back (duration === -1)
-          if (e.duration === -1) {
-            return;
-          }
-
-          const effective = getEffectiveHeight(
-            e.height,
-            targetKeyboardHeight.value,
-            offset,
-          );
-
-          const minimumPaddingAbsorbed =
-            getMinimumPaddingAbsorbed(
-              blankSpace.value,
-              extraContentPadding.value,
-            ) * minimumPaddingFractionOnOpen.value;
-          const scrollEffective = getScrollEffective(
-            effective,
-            minimumPaddingAbsorbed,
-          );
-          const actualTotalPadding = Math.max(
-            blankSpace.value,
-            effective + extraContentPadding.value,
-          );
-
-          // Check if we should shift content based on position when keyboard started
-          const wasAtEnd = isScrollAtEnd(
-            offsetBeforeScroll.value,
-            layout.value.height,
-            size.value.height,
-            inverted,
-          );
-
-          // "never" at end: scroll along when keyboard closes to avoid jump
-          if (
-            keyboardLiftBehavior === "never" &&
-            wasAtEnd &&
-            effective < padding.value
-          ) {
-            padding.value = effective;
-
-            if (scrollEffective === 0 && minimumPaddingAbsorbed > 0) {
-              return;
-            }
-
-            safeScrollTo(scrollViewRef, 0, 0, false);
-
-            return;
-          }
-
-          if (!shouldShiftContent(keyboardLiftBehavior, wasAtEnd)) {
-            // Closing, not shifting: reduce padding to avoid gap
-            if (closing.value && effective < padding.value) {
-              padding.value = effective;
-              clampScrollIfNeeded(effective, actualTotalPadding);
-            }
-
-            return;
-          }
-
-          // When blankSpace fully absorbs the keyboard, skip scroll
-          if (scrollEffective === 0 && minimumPaddingAbsorbed > 0) {
-            return;
-          }
-
-          // Persistent: don't let shift decrease
-          if (keyboardLiftBehavior === "persistent") {
-            const currentShift =
-              offsetBeforeScroll.value + padding.value - scroll.value;
-
-            if (effective < currentShift) {
-              // When at end, allow scrolling back (snap to end + reduce padding)
-              if (wasAtEnd) {
-                padding.value = effective;
-                safeScrollTo(scrollViewRef, 0, 0, false);
-              } else if (closing.value) {
-                // Not at end: reduce padding to avoid gap
-                padding.value = effective;
-                clampScrollIfNeeded(effective, actualTotalPadding);
-              }
-
-              return;
-            }
-          }
-
-          const target =
-            offsetBeforeScroll.value + padding.value - scrollEffective;
-
-          safeScrollTo(scrollViewRef, 0, target, false);
+          moveInverted(e);
         } else {
           const effective = getEffectiveHeight(
             e.height,
@@ -358,6 +371,12 @@ function useChatKeyboard(
           targetKeyboardHeight.value,
           offset,
         );
+
+        if (inverted) {
+          // An interrupted animation ends without a frame at its final height.
+          // Finish the move, or the next transition keeps the missing part.
+          moveInverted(e);
+        }
 
         padding.value = effective;
 
