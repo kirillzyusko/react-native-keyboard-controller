@@ -132,7 +132,7 @@ class ClippingScrollViewDecoratorView(
     // scroll by the delta to keep content visually in place (there is nothing
     // to keep before the first layout, a scroll would hide the content start)
     val delta = newTopInsetPx - appliedTopInsetPx
-    if (delta != 0 && contentView.height > 0) {
+    if (delta != 0 && scrollView.height > 0) {
       scrollView.scrollBy(0, delta)
     }
 

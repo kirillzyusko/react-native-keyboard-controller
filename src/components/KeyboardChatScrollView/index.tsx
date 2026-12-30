@@ -102,13 +102,16 @@ const KeyboardChatScrollView: React.ForwardRefExoticComponent<
     // larger values only allow scrolling to a fully blank screen which is not
     // the use case for this library. If you found this comment and it causes
     // a bug for you, please open an issue.
-    const totalPadding = useDerivedValue(() =>
-      Math.min(
-        // the height is 0 until the first layout, the first frame needs the padding too
-        layout.value.height || Infinity,
-        Math.max(blankSpace.value, padding.value + extraContentPadding.value),
-      ),
-    );
+    const totalPadding = useDerivedValue(() => {
+      const contentPadding = padding.value + extraContentPadding.value;
+
+      return Math.min(
+        // the height is 0 until the first layout: the first frame needs the padding
+        // too, and `blankSpace` waits until it can be limited
+        layout.value.height || contentPadding,
+        Math.max(blankSpace.value, contentPadding),
+      );
+    });
 
     // Scroll indicator inset = keyboard + extraContentPadding (excludes blankSpace).
     // Apps that render into the unsafe area can supply a negative
