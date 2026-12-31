@@ -1,7 +1,10 @@
 import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Platform, Text, View } from "react-native";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import {
+  KeyboardAwareScrollView,
+  KeyboardExtender,
+} from "react-native-keyboard-controller";
 
 import Switch from "../../../components/Switch";
 import TextInput from "../../../components/TextInput";
@@ -43,6 +46,8 @@ export default function AwareScrollView({ navigation }: Props) {
     useState(false);
   const [enabled, setEnabled] = useState(true);
   const [snapToOffsetsEnabled, setSnapToOffsetsEnabled] = useState(false);
+  const [extenderEnabled, setExtenderEnabled] = useState(false);
+  const [inputFocused, setInputFocused] = useState(false);
 
   useEffect(() => {
     navigation.setOptions({
@@ -96,7 +101,9 @@ export default function AwareScrollView({ navigation }: Props) {
             contextMenuHidden={i === 4 && Platform.OS === "ios"}
             keyboardType={i % 2 === 0 ? "numeric" : "default"}
             placeholder={`TextInput#${i}`}
+            onBlur={() => setInputFocused(false)}
             onChangeText={setText}
+            onFocus={() => setInputFocused(true)}
           />
         ))}
         <TextInput
@@ -106,6 +113,13 @@ export default function AwareScrollView({ navigation }: Props) {
           onChangeText={setText}
         />
       </KeyboardAwareScrollView>
+      {extenderEnabled && (
+        <KeyboardExtender enabled={inputFocused}>
+          <View style={styles.keyboardExtender}>
+            <Text>KeyboardExtender</Text>
+          </View>
+        </KeyboardExtender>
+      )}
       <BottomSheet ref={bottomSheetModalRef} index={-1} snapPoints={["40%"]}>
         <BottomSheetView style={styles.bottomSheetContent}>
           <Button
@@ -141,6 +155,17 @@ export default function AwareScrollView({ navigation }: Props) {
               value={snapToOffsetsEnabled}
               onChange={() => {
                 setSnapToOffsetsEnabled(!snapToOffsetsEnabled);
+              }}
+            />
+          </View>
+
+          <View style={styles.switchContainer}>
+            <Text>Toggle KeyboardExtender</Text>
+            <Switch
+              testID="bottom_sheet_toggle_keyboard_extender"
+              value={extenderEnabled}
+              onChange={() => {
+                setExtenderEnabled(!extenderEnabled);
               }}
             />
           </View>

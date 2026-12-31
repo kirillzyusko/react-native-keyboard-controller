@@ -121,6 +121,38 @@ describe("KeyboardAwareScrollView — keyboard size change (emoji toggle)", () =
     expect(mockScrollTo.mock.calls[0][3]).toBe(false);
   });
 
+  it("should not repeat the scroll when keyboard grows before the input is measured again", async () => {
+    await renderKeyboardAwareScrollView();
+    mockInput.value = inputEvent(INPUT_TARGET_B, INPUT_LAYOUT_B);
+
+    // Focus — text keyboard opens and scrolls the input above it (188.67)
+    mockSelectionHandler.current(selectionEvent(INPUT_TARGET_B));
+    mockKeyboardHandlers.current.onStart(
+      kbEvent(KEYBOARD_HEIGHT, INPUT_TARGET_B),
+    );
+    mockKeyboardHandlers.current.onMove(
+      kbEvent(KEYBOARD_HEIGHT, INPUT_TARGET_B),
+    );
+    mockKeyboardHandlers.current.onEnd(
+      kbEvent(KEYBOARD_HEIGHT, INPUT_TARGET_B),
+    );
+    mockOffset.value = 188.67;
+
+    // A `KeyboardExtender` gets enabled and the keyboard grows by 52px. The
+    // input still has the layout measured before scrolling (absoluteY = 695.67).
+    // Its real position is 695.67 - 188.67 = 507, so point = 507 + 47 = 554
+    // relativeScrollTo = 364 - (928 - 554) + 62 = 52
+    mockScrollTo.mockClear();
+    mockKeyboardHandlers.current.onStart(
+      kbEvent(KEYBOARD_HEIGHT + 52, INPUT_TARGET_B),
+    );
+    mockKeyboardHandlers.current.onEnd(
+      kbEvent(KEYBOARD_HEIGHT + 52, INPUT_TARGET_B),
+    );
+
+    expect(lastScrollToY()).toBeCloseTo(240.67, 1);
+  });
+
   it("should correctly adjust scroll across multiple emoji ↔ text keyboard toggles", async () => {
     await renderKeyboardAwareScrollView();
     mockInput.value = inputEvent(INPUT_TARGET_B, INPUT_LAYOUT_B);

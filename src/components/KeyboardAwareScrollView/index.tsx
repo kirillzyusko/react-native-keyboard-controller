@@ -139,6 +139,9 @@ const KeyboardAwareScrollView = forwardRef<
     const initialKeyboardSize = useSharedValue(0);
     const scrollBeforeKeyboardMovement = useSharedValue(0);
     const { input, update } = useReanimatedFocusedInput();
+    // `absoluteY` of `input` is not updated when ScrollView scrolls, so we
+    // remember the scroll position it was measured at
+    const inputScrollPosition = useSharedValue(0);
     const layout = useSharedValue<FocusedInputLayoutChangedEvent | null>(null);
     const lastSelection =
       useSharedValue<FocusedInputSelectionChangedEvent | null>(null);
@@ -189,7 +192,9 @@ const KeyboardAwareScrollView = forwardRef<
         }
 
         const visibleRect = height - keyboardHeight.value;
-        const absoluteY = layout.value?.layout.absoluteY || 0;
+        const absoluteY =
+          (layout.value?.layout.absoluteY || 0) -
+          (scrollPosition.value - inputScrollPosition.value);
         const inputHeight = layout.value?.layout.height || 0;
         const point = absoluteY + inputHeight;
 
@@ -590,6 +595,8 @@ const KeyboardAwareScrollView = forwardRef<
     useAnimatedReaction(
       () => input.value,
       (current, previous) => {
+        inputScrollPosition.value = position.value;
+
         if (
           current?.target === previous?.target &&
           current?.layout.height !== previous?.layout.height
