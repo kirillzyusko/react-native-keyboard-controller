@@ -21,6 +21,19 @@ extension KeyboardMovementObserver {
     displayLink.isPaused = true
   }
 
+  /// iOS 26+: when a keyboard with `inputAccessoryView` hides, `keyboardLayoutGuide` stops at the height of that view
+  /// instead of the bottom of the screen. One animation moves both, so we stretch the way of the guide to the bottom
+  private func stretchedToBottom(_ position: Double) -> Double {
+    guard let from = hidingFrom, let view = keyboardTrackingView.view, let window = view.window else {
+      return position
+    }
+    // where the guide stops
+    let rest = Double(window.bounds.height - view.frame.origin.y)
+    guard rest > 0, from > rest else { return position }
+
+    return (position - rest) * from / (from - rest)
+  }
+
   @objc func updateKeyboardFrame(link: CADisplayLink) {
     // UIKit didn't move a released keyboard, so `onStart` can't wait any longer
     pendingStart?()
@@ -30,7 +43,7 @@ extension KeyboardMovementObserver {
     }
 
     let (visibleKeyboardHeight, keyboardFrameY) = keyboardTrackingView.view.frameTransitionInWindow
-    var keyboardPosition = visibleKeyboardHeight - KeyboardAreaExtender.shared.offset
+    var keyboardPosition = stretchedToBottom(visibleKeyboardHeight) - KeyboardAreaExtender.shared.offset
     // the view that we track doesn't move with a transition, but the keyboard itself does
     if let position = transitionKeyboardPosition {
       keyboardPosition = position
