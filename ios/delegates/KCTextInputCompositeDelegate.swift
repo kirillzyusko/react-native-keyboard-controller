@@ -7,13 +7,17 @@
 
 import Foundation
 
+/// `KeyboardAwareScrollView` adds the caret to the layout of the input, which `FocusedInputObserver` reads from the
+/// responder's superview, so y is measured from the superview's top. The responder can start lower than that: React
+/// Native, for example, insets it by the border width.
+///
 /// `caretRect(for:)` is in `textInputView`'s coordinates. For a `UITextField` that is its inner text area, which
-/// starts below the field's top padding, so the caret came out higher than it is. Android measures y from the
-/// field's top, and so does `KeyboardAwareScrollView` when it adds the caret to the input's layout.
+/// starts below the field's top padding, so that inset is added too. Android measures y from the field's top as well.
 func caretYOffset(in textInput: UITextInput) -> CGFloat {
-  guard let textField = textInput as? UITextField else { return 0 }
+  guard let view = textInput as? UIView else { return 0 }
+  guard let textField = view as? UITextField else { return view.frame.origin.y }
 
-  return textField.textInputView.convert(CGPoint.zero, to: textField).y
+  return textField.frame.origin.y + textField.textInputView.convert(CGPoint.zero, to: textField).y
 }
 
 func textSelection(in textInput: UITextInput) -> NSDictionary? {
