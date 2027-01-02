@@ -1,17 +1,14 @@
 /* eslint react/jsx-sort-props: off */
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Animated, Platform, StyleSheet } from "react-native";
 import {
   controlEdgeToEdgeValues,
   isEdgeToEdge,
 } from "react-native-is-edge-to-edge";
-import Reanimated, { useSharedValue } from "react-native-reanimated";
+import Reanimated, {
+  useAnimatedRef,
+  useSharedValue,
+} from "react-native-reanimated";
 
 import {
   FocusedInputEvents,
@@ -86,7 +83,7 @@ export const KeyboardProvider = (props: KeyboardProviderProps) => {
     preload = true,
   } = props;
   // ref
-  const viewRef = useRef<React.Component<KeyboardControllerProps>>(null);
+  const viewRef = useAnimatedRef<React.Component<KeyboardControllerProps>>();
   // state
   const [enabled, setEnabled] = useState(initiallyEnabled);
   // animated values
@@ -128,6 +125,7 @@ export const KeyboardProvider = (props: KeyboardProviderProps) => {
       setKeyboardHandlers,
       setInputHandlers,
       setEnabled,
+      view: viewRef,
     }),
     [enabled],
   );

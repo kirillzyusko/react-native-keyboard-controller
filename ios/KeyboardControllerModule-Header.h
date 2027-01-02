@@ -7,8 +7,11 @@
 //
 
 #import <React/RCTEventEmitter.h>
+#import <React/RCTSurfacePresenterStub.h>
 
 @interface KeyboardController : RCTEventEmitter
+/// Set by React Native when the module is created.
+@property (nonatomic, weak) id<RCTSurfacePresenterStub> surfacePresenter;
 + (KeyboardController *)shared;
 - (void)sendEvent:(NSString *)name body:(id)body;
 - (void)keepShadowNodesInSync:(NSNumber *)reactTag;

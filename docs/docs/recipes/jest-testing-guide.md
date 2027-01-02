@@ -67,3 +67,13 @@ describe("basic keyboard interaction", () => {
   });
 });
 ```
+
+## Mocking `useKeyboardStyle` <Since version="1.26.0" />
+
+The mock of [`useKeyboardStyle`](../api/hooks/keyboard/use-keyboard-style.md) calls your function with a closed keyboard (`{ height: 0, progress: 0 }`) and returns its result, so a component is rendered with its "keyboard closed" style. To render the style for an opened keyboard, override the implementation:
+
+```tsx
+(useKeyboardStyle as jest.Mock).mockImplementation((style) =>
+  style({ height: 300, progress: 1 }),
+);
+```
