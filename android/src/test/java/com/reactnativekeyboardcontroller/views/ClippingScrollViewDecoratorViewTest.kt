@@ -172,9 +172,9 @@ class ClippingScrollViewDecoratorViewTest {
 
     scrollView.overScrollMode = View.OVER_SCROLL_NEVER
     scrollView.clipToPadding = false
-    scrollView.setPadding(0, 0, 0, paddingBottom)
     scrollView.addView(content, FrameLayout.LayoutParams(400, contentHeight))
     decorator.addView(scrollView)
+    decorator.setContentInsetBottom(paddingBottom.toDouble() / Resources.getSystem().displayMetrics.density)
 
     val widthSpec = View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY)
     val heightSpec = View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY)
