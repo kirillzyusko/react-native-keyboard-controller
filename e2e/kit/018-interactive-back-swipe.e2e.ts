@@ -17,7 +17,6 @@ import {
 import {
   duringBackSwipe,
   prepareBackSwipe,
-  releaseBackSwipe,
   swipeBack,
 } from "./helpers/backGesture/ios";
 import { getKeyboardTop } from "./helpers/keyboard";
@@ -31,8 +30,6 @@ const MODES = [
 
 // a scenario has many swipes, and every swipe is held for several seconds
 const SCENARIO_TIMEOUT = 10 * 60 * 1000;
-// the first launch builds the runner of `agent-device`
-const PREPARATION_TIMEOUT = 10 * 60 * 1000;
 // On iOS 15-18 the home indicator (0.2% of the screen) is tinted by the content
 // under it, and it keeps the tint of the swiped screen after the gesture.
 const ACCEPTABLE_DIFF_PERCENT = 0.3;
@@ -101,12 +98,6 @@ const openChatWithMode = async (mode: string) => {
 };
 
 describe("Interactive back swipe", () => {
-  afterAll(async () => {
-    if (device.getPlatform() === "ios") {
-      await releaseBackSwipe();
-    }
-  });
-
   beforeEach(async () => {
     // modes don't depend on each other: the app always starts with "slide" mode
     await device.launchApp({ newInstance: true });
@@ -117,7 +108,7 @@ describe("Interactive back swipe", () => {
     await scrollDownUntilElementIsVisible("main_scroll_view", "chat_kit");
     await waitAndTap("chat_kit");
     await openChat();
-  }, PREPARATION_TIMEOUT);
+  });
 
   MODES.forEach(({ mode, prefix }) => {
     itOnIOS(

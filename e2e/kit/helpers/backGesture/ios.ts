@@ -1,39 +1,39 @@
-// cspell:ignore libexec udid
-import { execFile, execFileSync } from "child_process";
-import path from "path";
+// cspell:ignore udid
+import { execFile } from "child_process";
 import { promisify } from "util";
 
-import { config } from "detox/internals";
-
 import { delay } from "../actions";
-import { waitForCompletion } from "../awaitable";
 
 // Detox creates touches inside of the app, and the system "swipe back" gesture
-// doesn't react to them. `agent-device` sends touches through the system.
-const AGENT_DEVICE = path.join(
-  __dirname,
-  "../../../node_modules/.bin/agent-device",
-);
+// doesn't react to them. Argent sends touches to the simulator itself.
 
-// Points. The gesture starts on the left edge of the screen, above the keyboard.
-const EDGE = 4;
-const Y = 300;
+// Fractions of the screen. The gesture starts on the left edge, above the keyboard.
+const EDGE = 0.01;
+const Y = 0.34;
 // The first move is one jump followed by a stop: the system measures the distance
 // from the point where it recognizes the gesture, and with a moving finger this
 // point is different every time.
-const START = 34;
+const START = 0.085;
 // less than a half of the screen: the swipe is cancelled when the finger is lifted
-const HELD = 104;
-const FINISHED = 340;
+const HELD = 0.26;
+const FINISHED = 0.85;
 // Milliseconds from the touch.
 const STARTED = 350;
 const MOVED = 750;
 const LIFTED = 7000;
-// The touch comes in about 1s, then the finger reaches its place, and the
-// keyboard finishes its animation.
+// The finger reaches its place, and the keyboard finishes its animation.
 const SETTLE_DURATION = 2500;
+// The screen returns to its place after a cancelled swipe.
+const RETURN_DURATION = 1000;
+const FRAME_DURATION = 16;
 
 type Sample = [offsetMs: number, x: number];
+type TouchEvent = {
+  type: "Down" | "Move" | "Up";
+  x: number;
+  y: number;
+  delayMs: number;
+};
 
 const WAY_TO_HELD: Sample[] = [
   [0, EDGE],
@@ -42,56 +42,58 @@ const WAY_TO_HELD: Sample[] = [
   [MOVED, HELD],
 ];
 
-const agentDevice = (...args: string[]) =>
-  promisify(execFile)(AGENT_DEVICE, [
-    ...args,
-    "--platform",
-    "ios",
-    "--udid",
-    device.id,
+const argent = (tool: string, args: Record<string, unknown>) =>
+  promisify(execFile)("argent", [
+    "run",
+    tool,
+    "--args",
+    JSON.stringify({ udid: device.id, ...args }),
+    "--json",
   ]);
 
-const moveFinger = (samples: Sample[]) =>
-  agentDevice(
-    "gesture",
-    "path",
-    JSON.stringify({
-      durationMs: samples[samples.length - 1][0],
-      samples: samples.map(([offsetMs, x]) => ({
-        offsetMs,
-        point: { x, y: Y },
-      })),
-    }),
-  );
+// one touch that goes through the samples: a moving finger gets a point per frame
+const toTouchEvents = (samples: Sample[]): TouchEvent[] => {
+  const events: TouchEvent[] = [
+    { type: "Down", x: samples[0][1], y: Y, delayMs: 0 },
+  ];
 
-const getAppId = () => {
-  const [app] = Object.values(config.apps) as { binaryPath: string }[];
+  for (let i = 1; i < samples.length; i++) {
+    const [previousOffset, from] = samples[i - 1];
+    const [offset, to] = samples[i];
+    const duration = offset - previousOffset;
+    const steps =
+      from === to ? 1 : Math.max(1, Math.round(duration / FRAME_DURATION));
 
-  return execFileSync(
-    "/usr/libexec/PlistBuddy",
-    [
-      "-c",
-      "Print :CFBundleIdentifier",
-      path.join(app.binaryPath, "Info.plist"),
-    ],
-    { encoding: "utf8" },
-  ).trim();
+    for (let step = 1; step <= steps; step++) {
+      events.push({
+        type: "Move",
+        x: from + ((to - from) * step) / steps,
+        y: Y,
+        delayMs: duration / steps,
+      });
+    }
+  }
+
+  events.push({
+    type: "Up",
+    x: samples[samples.length - 1][1],
+    y: Y,
+    delayMs: 0,
+  });
+
+  return events;
 };
+
+// resolves when the finger is lifted
+const moveFinger = (samples: Sample[]) =>
+  argent("gesture-custom", { edge: "left", events: toTouchEvents(samples) });
 
 /**
- * Attaches `agent-device` to the launched app and starts its runner in advance:
- * otherwise the first gesture waits for it for a long time.
+ * Starts the services of Argent in advance: otherwise the first gesture waits
+ * for them.
  */
 export const prepareBackSwipe = async (): Promise<void> => {
-  await agentDevice("open", getAppId());
-  // the first start on a fresh simulator may be interrupted
-  await waitForCompletion(async () => {
-    await agentDevice("prepare", "ios-runner");
-  });
-};
-
-export const releaseBackSwipe = async (): Promise<void> => {
-  await agentDevice("close");
+  await argent("screenshot", {});
 };
 
 /**
@@ -102,7 +104,6 @@ export const releaseBackSwipe = async (): Promise<void> => {
 export const duringBackSwipe = async (
   action: () => Promise<void>,
 ): Promise<void> => {
-  // resolves only when the finger is lifted
   const swipe = moveFinger([...WAY_TO_HELD, [LIFTED, HELD]]);
   const runAction = async () => {
     await delay(SETTLE_DURATION);
@@ -110,12 +111,15 @@ export const duringBackSwipe = async (
   };
 
   await Promise.all([swipe, runAction()]);
+  // Detox doesn't know about this touch, so it doesn't wait for the transition
+  await delay(RETURN_DURATION);
 };
 
 /**
  * Swipes back to the previous screen. The way to the middle is the same as in
- * the held swipe: a faster finger doesn't start the system gesture.
+ * the held swipe.
  */
 export const swipeBack = async (): Promise<void> => {
   await moveFinger([...WAY_TO_HELD, [MOVED + 300, FINISHED]]);
+  await delay(RETURN_DURATION);
 };
