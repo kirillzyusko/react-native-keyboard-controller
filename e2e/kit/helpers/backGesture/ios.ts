@@ -30,6 +30,7 @@ const SETTLE_DURATION = 2500;
 const RETURN_DURATION = 1000;
 const MOVE_DURATION = 300;
 const FRAME_DURATION = 16;
+const REPEAT_INTERVAL = 50;
 
 type Sample = [offsetMs: number, x: number];
 type TouchEvent = {
@@ -56,7 +57,10 @@ const argent = (tool: string, args: Record<string, unknown>) =>
     "--json",
   ]);
 
-// one touch that goes through the samples: a moving finger gets a point per frame
+// One touch that goes through the samples. A moving finger gets a point per frame.
+// A standing finger sends its point again and again: the system recognizes the
+// gesture at one of the events that follow the jump, and this event has to be at
+// the same point.
 const toTouchEvents = (samples: Sample[], y: number): TouchEvent[] => {
   const events: TouchEvent[] = [
     { type: "Down", x: samples[0][1], y, delayMs: 0 },
@@ -66,8 +70,8 @@ const toTouchEvents = (samples: Sample[], y: number): TouchEvent[] => {
     const [previousOffset, from] = samples[i - 1];
     const [offset, to] = samples[i];
     const duration = offset - previousOffset;
-    const steps =
-      from === to ? 1 : Math.max(1, Math.round(duration / FRAME_DURATION));
+    const interval = from === to ? REPEAT_INTERVAL : FRAME_DURATION;
+    const steps = Math.max(1, Math.round(duration / interval));
 
     for (let step = 1; step <= steps; step++) {
       events.push({
