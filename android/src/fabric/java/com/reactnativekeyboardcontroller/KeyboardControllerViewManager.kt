@@ -20,11 +20,6 @@ class KeyboardControllerViewManager :
   // region Lifecycle
   override fun createViewInstance(context: ThemedReactContext): ReactViewGroup = manager.createViewInstance(context)
 
-  override fun invalidate() {
-    super.invalidate()
-    manager.invalidate()
-  }
-
   override fun onAfterUpdateTransaction(view: ReactViewGroup) {
     super.onAfterUpdateTransaction(view)
     manager.setEdgeToEdge(view as EdgeToEdgeReactViewGroup)

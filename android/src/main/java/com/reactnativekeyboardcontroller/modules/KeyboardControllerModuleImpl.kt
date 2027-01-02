@@ -17,6 +17,7 @@ import com.reactnativekeyboardcontroller.extensions.screenLocation
 import com.reactnativekeyboardcontroller.extensions.uiManager
 import com.reactnativekeyboardcontroller.extensions.windowSoftInputMode
 import com.reactnativekeyboardcontroller.interactive.KeyboardAnimationController
+import com.reactnativekeyboardcontroller.listeners.WindowDimensionListener
 import com.reactnativekeyboardcontroller.log.Logger
 import com.reactnativekeyboardcontroller.traversal.FocusedInputHolder
 import com.reactnativekeyboardcontroller.traversal.ViewHierarchyNavigator
@@ -29,14 +30,30 @@ class KeyboardControllerModuleImpl(
   private val uiManager = mReactContext.uiManager
   private val controller = KeyboardAnimationController()
   private val mDefaultMode: Int = mReactContext.windowSoftInputMode
+  private var windowDimensionListener: WindowDimensionListener? = null
+
+  fun addListener(eventName: String?) {
+    if (eventName == WindowDimensionListener.EVENT_NAME && windowDimensionListener == null) {
+      windowDimensionListener = WindowDimensionListener(mReactContext)
+    }
+  }
+
+  fun invalidate() {
+    windowDimensionListener?.invalidate()
+    windowDimensionListener = null
+  }
 
   // region Module methods
   fun setInputMode(mode: Int) {
-    setSoftInputMode(mode)
+    UiThreadUtil.runOnUiThread {
+      if (mReactContext.windowSoftInputMode != mode) {
+        mReactContext.currentActivity?.window?.setSoftInputMode(mode)
+      }
+    }
   }
 
   fun setDefaultMode() {
-    setSoftInputMode(mDefaultMode)
+    setInputMode(mDefaultMode)
   }
 
   fun preload() {
@@ -127,16 +144,6 @@ class KeyboardControllerModuleImpl(
         Choreographer.getInstance().postFrameCallback { UiThreadUtil.runOnUiThread(measure) }
       } else {
         measure.run()
-      }
-    }
-  }
-  // endregion
-
-  // region Helpers
-  private fun setSoftInputMode(mode: Int) {
-    UiThreadUtil.runOnUiThread {
-      if (mReactContext.windowSoftInputMode != mode) {
-        mReactContext.currentActivity?.window?.setSoftInputMode(mode)
       }
     }
   }

@@ -56,10 +56,14 @@ class KeyboardControllerModule(
     module.viewPositionInWindow(viewTag, promise)
   }
 
-  @Suppress("detekt:UnusedParameter")
   @ReactMethod
   fun addListener(eventName: String?) {
-    // Required for RN built-in Event Emitter Calls
+    module.addListener(eventName)
+  }
+
+  override fun invalidate() {
+    module.invalidate()
+    super.invalidate()
   }
 
   @Suppress("detekt:UnusedParameter")

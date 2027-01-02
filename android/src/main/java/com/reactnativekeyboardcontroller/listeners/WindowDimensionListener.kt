@@ -3,7 +3,9 @@ package com.reactnativekeyboardcontroller.listeners
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import com.facebook.react.bridge.Arguments
-import com.facebook.react.uimanager.ThemedReactContext
+import com.facebook.react.bridge.LifecycleEventListener
+import com.facebook.react.bridge.ReactApplicationContext
+import com.facebook.react.bridge.UiThreadUtil
 import com.reactnativekeyboardcontroller.extensions.content
 import com.reactnativekeyboardcontroller.extensions.dp
 import com.reactnativekeyboardcontroller.extensions.emitEvent
@@ -14,40 +16,49 @@ data class Dimensions(
 )
 
 class WindowDimensionListener(
-  private val context: ThemedReactContext?,
-) {
-  private var lastDispatchedDimensions = Dimensions(0.0, 0.0)
-  private var layoutListener: ViewTreeObserver.OnGlobalLayoutListener? = null
+  private val context: ReactApplicationContext,
+) : LifecycleEventListener,
+  ViewTreeObserver.OnGlobalLayoutListener {
+  private var lastDispatchedDimensions: Dimensions? = null
   private var attachedContent: ViewGroup? = null
 
-  public fun attachListener() {
-    // attach to content view only once per app instance
-    if (context != null && listenerID != context.hashCode()) {
-      listenerID = context.hashCode()
+  @Volatile private var invalidated = false
 
-      val content = context.content
+  init {
+    context.addLifecycleEventListener(this)
+  }
+
+  override fun onHostResume() {
+    val content = context.content ?: context.currentActivity?.findViewById<ViewGroup>(android.R.id.content)
+    if (attachedContent !== content) {
+      detachListener()
       attachedContent = content
-
-      updateWindowDimensions(content)
-
-      layoutListener =
-        ViewTreeObserver.OnGlobalLayoutListener {
-          updateWindowDimensions(content)
-        }
-
-      content?.viewTreeObserver?.addOnGlobalLayoutListener(layoutListener)
+      content?.viewTreeObserver?.addOnGlobalLayoutListener(this)
     }
+    onGlobalLayout()
   }
 
-  public fun detachListener() {
-    attachedContent?.viewTreeObserver?.removeOnGlobalLayoutListener(layoutListener)
+  override fun onHostPause() = Unit
+
+  override fun onHostDestroy() {
+    detachListener()
+  }
+
+  fun invalidate() {
+    // The module can be invalidated off the UI thread, before the listener is removed.
+    invalidated = true
+    context.removeLifecycleEventListener(this)
+    UiThreadUtil.runOnUiThread { detachListener() }
+  }
+
+  private fun detachListener() {
+    attachedContent?.viewTreeObserver?.removeOnGlobalLayoutListener(this)
     attachedContent = null
-    layoutListener = null
-    listenerID = -1
   }
 
-  private fun updateWindowDimensions(content: ViewGroup?) {
-    if (content == null) {
+  override fun onGlobalLayout() {
+    val content = attachedContent ?: return
+    if (invalidated || content.width == 0 || content.height == 0) {
       return
     }
 
@@ -61,7 +72,7 @@ class WindowDimensionListener(
       lastDispatchedDimensions = newDimensions
 
       context.emitEvent(
-        "KeyboardController::windowDidResize",
+        EVENT_NAME,
         Arguments.createMap().apply {
           putDouble("height", newDimensions.height)
           putDouble("width", newDimensions.width)
@@ -71,6 +82,6 @@ class WindowDimensionListener(
   }
 
   companion object {
-    private var listenerID = -1
+    const val EVENT_NAME = "KeyboardController::windowDidResize"
   }
 }

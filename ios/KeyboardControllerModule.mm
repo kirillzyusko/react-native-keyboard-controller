@@ -23,6 +23,73 @@
 #import <React/RCTUIManager.h>
 #endif
 
+// The app window can resize independently of the screen and of the React view tree.
+// Read its bounds during layout, when UIKit has applied the new size.
+@interface RNKCWindowSizeObserver : UIView
+- (instancetype)initWithController:(KeyboardController *)controller;
+- (void)invalidate;
+@end
+
+@implementation RNKCWindowSizeObserver {
+  __weak KeyboardController *_controller;
+  CGSize _lastSize;
+}
+
+- (instancetype)initWithController:(KeyboardController *)controller
+{
+  if (self = [super initWithFrame:CGRectZero]) {
+    _controller = controller;
+    self.userInteractionEnabled = NO;
+    self.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+
+    NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
+    [center addObserver:self
+               selector:@selector(attachToWindow:)
+                   name:UIWindowDidBecomeKeyNotification
+                 object:nil];
+    [center addObserver:self
+               selector:@selector(attachToWindow:)
+                   name:UIApplicationDidBecomeActiveNotification
+                 object:nil];
+    [self attachToWindow:nil];
+  }
+  return self;
+}
+
+- (void)attachToWindow:(NSNotification *)notification
+{
+  UIWindow *window = UIApplication.sharedApplication.activeWindow;
+  if (!window || window == self.window) {
+    return;
+  }
+
+  self.frame = window.bounds;
+  [window insertSubview:self atIndex:0];
+  [self setNeedsLayout];
+}
+
+- (void)layoutSubviews
+{
+  [super layoutSubviews];
+
+  UIWindow *window = self.window;
+  if (!window || CGRectIsEmpty(window.bounds) || CGSizeEqualToSize(_lastSize, window.bounds.size)) {
+    return;
+  }
+
+  _lastSize = window.bounds.size;
+  [_controller sendEvent:@"KeyboardController::windowDidResize"
+                    body:@{@"width" : @(_lastSize.width), @"height" : @(_lastSize.height)}];
+}
+
+- (void)invalidate
+{
+  [NSNotificationCenter.defaultCenter removeObserver:self];
+  [self removeFromSuperview];
+}
+
+@end
+
 #ifdef RCT_NEW_ARCH_ENABLED
 @interface KeyboardController () <NativeKeyboardControllerSpec>
 @end
@@ -30,6 +97,7 @@
 
 @implementation KeyboardController {
   bool hasListeners;
+  RNKCWindowSizeObserver *_windowSizeObserver;
 }
 
 static KeyboardController *shared = nil;
@@ -169,11 +237,18 @@ RCT_EXPORT_METHOD(viewPositionInWindow
 - (void)startObserving
 {
   hasListeners = YES;
+  dispatch_async(dispatch_get_main_queue(), ^{
+    self->_windowSizeObserver = [[RNKCWindowSizeObserver alloc] initWithController:self];
+  });
 }
 
 - (void)stopObserving
 {
   hasListeners = NO;
+  dispatch_async(dispatch_get_main_queue(), ^{
+    [self->_windowSizeObserver invalidate];
+    self->_windowSizeObserver = nil;
+  });
 }
 
 - (void)sendEvent:(NSString *)name body:(id)body

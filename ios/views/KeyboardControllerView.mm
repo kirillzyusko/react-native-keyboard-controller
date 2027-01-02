@@ -234,10 +234,6 @@ using namespace facebook::react;
   }
 
   _lastScreenSize = screenSize;
-
-  NSDictionary *data = @{@"width" : @(screenSize.width), @"height" : @(screenSize.height)};
-
-  [KeyboardController.shared sendEvent:@"KeyboardController::windowDidResize" body:data];
   [keyboardObserver windowDidResize];
 }
 
