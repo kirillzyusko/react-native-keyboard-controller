@@ -169,6 +169,16 @@ public final class KeyboardTrackingView: UIView {
     return round(keyboardView.frame.minY) < bottomEdge && round(keyboardView.frame.maxY) > bottomEdge
   }
 
+  /// `true` when the keyboard itself is below its final position. On iOS 26 a gesture that releases
+  /// the keyboard moves the guide there at once, and the keyboard returns later
+  var isKeyboardViewLowered: Bool {
+    guard let keyboardView = UIWindow.keyboardView, let window = keyboardView.window,
+          abs(keyboardView.bounds.height - keyboardHeight) < 1
+    else { return false }
+
+    return round(window.bounds.height - keyboardView.frame.minY) < round(keyboardHeight)
+  }
+
   func interactive(point: CGPoint) -> CGFloat {
     guard let trackedView = view else { return Self.invalidPosition }
 
@@ -185,6 +195,11 @@ public final class KeyboardTrackingView: UIView {
       // when we are the top position KVO takes `inputAccessoryView` into consideration,
       // so we handle it here
       if round(keyboardPosition) == round(keyboardHeight) {
+        // the guide of a released keyboard is here before the keyboard itself (iOS 27 animates it)
+        if UIView.inheritedAnimationDuration == 0, isKeyboardViewLowered {
+          return Self.invalidPosition
+        }
+
         return keyboardPosition - KeyboardAreaExtender.shared.offset
       }
       // the guide also moves when the keyboard gets smaller, and it's not an interactive movement
