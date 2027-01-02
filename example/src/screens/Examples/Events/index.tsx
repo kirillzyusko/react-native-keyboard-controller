@@ -1,5 +1,12 @@
 import React, { useEffect } from "react";
-import { StyleSheet, TextInput } from "react-native";
+import {
+  Button,
+  InputAccessoryView,
+  Keyboard,
+  Platform,
+  StyleSheet,
+  TextInput,
+} from "react-native";
 import {
   KeyboardEvents,
   useResizeMode,
@@ -9,8 +16,11 @@ import Toast from "react-native-toast-message";
 const styles = StyleSheet.create({
   input: {
     height: 50,
-    width: "100%",
-    backgroundColor: "#3c3c3c",
+    paddingHorizontal: 16,
+    backgroundColor: "white",
+    color: "black",
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "#ccc",
   },
 });
 
@@ -63,7 +73,44 @@ function EventsListener() {
     };
   }, []);
 
-  return <TextInput keyboardType="numeric" style={styles.input} />;
+  return (
+    <>
+      <TextInput
+        keyboardType="numeric"
+        placeholder="Numeric"
+        style={styles.input}
+      />
+      {Platform.OS === "ios" && (
+        <>
+          <TextInput
+            keyboardType="number-pad"
+            placeholder="Number pad with Done"
+            returnKeyType="done"
+            style={styles.input}
+            testID="events.done"
+          />
+          <TextInput
+            inputAccessoryViewID="accessory"
+            placeholder="InputAccessoryView"
+            style={styles.input}
+            testID="events.accessory"
+          />
+          <TextInput
+            placeholder="Text"
+            style={styles.input}
+            testID="events.text"
+          />
+          <InputAccessoryView backgroundColor="white" nativeID="accessory">
+            <Button
+              testID="events.dismiss"
+              title="Dismiss"
+              onPress={Keyboard.dismiss}
+            />
+          </InputAccessoryView>
+        </>
+      )}
+    </>
+  );
 }
 
 export default function Events() {

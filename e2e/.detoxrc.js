@@ -5,6 +5,8 @@ module.exports = {
       $0: "jest",
       config: "kit/jest.config.js",
     },
+    // Jest would consume the failed file paths as extra ignore patterns.
+    noRetryArgs: ["shard", "testPathIgnorePatterns"],
     jest: {
       setupTimeout: 240000,
     },

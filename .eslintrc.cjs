@@ -151,6 +151,21 @@ module.exports = {
   },
   overrides: [
     {
+      files: ["e2e/kit/*.e2e.ts"],
+      rules: {
+        "jest/no-standalone-expect": [
+          "error",
+          {
+            additionalTestBlockFunctions: [
+              "test.ios",
+              "test.android",
+              "test.when",
+            ],
+          },
+        ],
+      },
+    },
+    {
       files: ["src/specs/**"],
       rules: {
         "@typescript-eslint/ban-types": [
