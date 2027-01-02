@@ -179,12 +179,14 @@ class KeyboardAnimationCallback(
     // always verify insets, because sometimes default lifecycle methods may not be invoked
     // (when we press "Share" on Android 16, when Modal closes keyboard, when permission Alert presented etc.)
     val newHeight = getCurrentKeyboardHeight(insets)
-    if (prevKeyboardHeight != newHeight && !isMoving && !isSuspended) {
+    val isVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
+    val hasStateChanged = prevKeyboardHeight != newHeight || isKeyboardVisible != isVisible
+    if (hasStateChanged && !isMoving && !isSuspended) {
       Logger.w(
         TAG,
         "detected desynchronized state - force updating it: $newHeight",
       )
-      this.syncKeyboardPosition(newHeight, newHeight > 0)
+      this.syncKeyboardPosition(newHeight, isVisible)
     }
 
     return insets
