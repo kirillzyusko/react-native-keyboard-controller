@@ -20,6 +20,8 @@ type WorkletHandlerContainer =
       workletEventHandler: WorkletHandler;
     };
 
+const NOOP = () => {};
+
 /**
  * An internal hook that helps to register workletized event handlers.
  *
@@ -37,7 +39,18 @@ export function useEventHandlerRegistration(
   viewTagRef: React.MutableRefObject<ComponentOrHandle>,
 ) {
   const onRegisterHandler = (handler: EventHandlerProcessed<never, never>) => {
-    const currentHandler = handler as unknown as WorkletHandlerContainer;
+    const currentHandler = handler as unknown as
+      | WorkletHandlerContainer
+      | undefined;
+
+    if (
+      !currentHandler ||
+      (!("workletEventHandler" in currentHandler) &&
+        !("current" in currentHandler))
+    ) {
+      return NOOP;
+    }
+
     let registeredViewTag: number | null = null;
     let isRegistrationCancelled = false;
     const attachWorkletHandlers = () => {
@@ -55,9 +68,9 @@ export function useEventHandlerRegistration(
 
       if (viewTag) {
         if ("workletEventHandler" in currentHandler) {
-          currentHandler.workletEventHandler.registerForEvents(viewTag);
+          currentHandler.workletEventHandler?.registerForEvents(viewTag);
         } else {
-          currentHandler.current.registerForEvents(viewTag);
+          currentHandler.current?.registerForEvents(viewTag);
         }
 
         registeredViewTag = viewTag;
@@ -76,11 +89,11 @@ export function useEventHandlerRegistration(
 
       if (registeredViewTag) {
         if ("workletEventHandler" in currentHandler) {
-          currentHandler.workletEventHandler.unregisterFromEvents(
+          currentHandler.workletEventHandler?.unregisterFromEvents(
             registeredViewTag,
           );
         } else {
-          currentHandler.current.unregisterFromEvents(registeredViewTag);
+          currentHandler.current?.unregisterFromEvents(registeredViewTag);
         }
       }
     };

@@ -1,4 +1,4 @@
-import { interpolate } from "react-native-reanimated";
+import { interpolate } from "../../../reanimated";
 
 import type { KeyboardLiftBehavior } from "./types";
 

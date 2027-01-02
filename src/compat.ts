@@ -1,6 +1,5 @@
-import { useSharedValue } from "react-native-reanimated";
-
 import { useKeyboardHandler } from "./hooks";
+import { useSharedValue } from "./reanimated";
 
 export const KeyboardState = {
   UNKNOWN: 0,

@@ -1,4 +1,4 @@
-import { scrollTo } from "react-native-reanimated";
+import { scrollTo } from "../../reanimated";
 
 /**
  * Scrolls only while the animated ref has a native view attached.

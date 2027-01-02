@@ -1,9 +1,12 @@
 import React, { forwardRef, useCallback, useMemo } from "react";
 import { StyleSheet } from "react-native";
-import { makeMutable, useAnimatedRef } from "react-native-reanimated";
-import Reanimated from "react-native-reanimated";
 
-import { useAnimatedStyle, useDerivedValue } from "../../reanimated";
+import Reanimated, {
+  makeMutable,
+  useAnimatedRef,
+  useAnimatedStyle,
+  useDerivedValue,
+} from "../../reanimated";
 import useCombinedRef from "../hooks/useCombinedRef";
 import ScrollViewWithBottomPadding from "../ScrollViewWithBottomPadding";
 
@@ -17,6 +20,7 @@ import type {
   KeyboardChatScrollViewRef,
 } from "./types";
 import type { LayoutChangeEvent } from "react-native";
+import type ReanimatedType from "react-native-reanimated";
 
 const ZERO_CONTENT_PADDING = makeMutable(0);
 const ZERO_BLANK_SPACE = makeMutable(0);
@@ -43,7 +47,7 @@ const KeyboardChatScrollView: React.ForwardRefExoticComponent<
     },
     ref,
   ) => {
-    const scrollViewRef = useAnimatedRef<Reanimated.ScrollView>();
+    const scrollViewRef = useAnimatedRef<ReanimatedType.ScrollView>();
     const freezeSV = useDerivedValue(() =>
       typeof freeze === "boolean" ? freeze : freeze.value,
     );

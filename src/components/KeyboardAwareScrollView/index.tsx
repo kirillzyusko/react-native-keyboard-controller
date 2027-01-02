@@ -5,24 +5,22 @@ import React, {
   useImperativeHandle,
   useMemo,
 } from "react";
-import Reanimated, {
-  clamp,
-  interpolate,
-  runOnUI,
-  scrollTo,
-  useAnimatedRef,
-  useSharedValue,
-} from "react-native-reanimated";
 
 import {
   useFocusedInputHandler,
   useReanimatedFocusedInput,
   useWindowDimensions,
 } from "../../hooks";
-import {
+import Reanimated, {
+  clamp,
+  interpolate,
+  runOnUI,
+  scrollTo,
   useAnimatedReaction,
+  useAnimatedRef,
   useAnimatedStyle,
   useDerivedValue,
+  useSharedValue,
 } from "../../reanimated";
 import { findNodeHandle } from "../../utils/findNodeHandle";
 import useCombinedRef from "../hooks/useCombinedRef";
@@ -40,6 +38,7 @@ import type {
   KeyboardAwareScrollViewRef,
   NativeEvent,
 } from "react-native-keyboard-controller";
+import type ReanimatedType from "react-native-reanimated";
 
 // Everything begins from `onStart` handler. This handler is called every time,
 // when keyboard changes its size or when focused `TextInput` was changed. In
@@ -114,7 +113,7 @@ const KeyboardAwareScrollView = forwardRef<
     },
     ref,
   ) => {
-    const scrollViewAnimatedRef = useAnimatedRef<Reanimated.ScrollView>();
+    const scrollViewAnimatedRef = useAnimatedRef<ReanimatedType.ScrollView>();
     const scrollViewRef = React.useRef<ScrollView>(null);
     const scrollViewTarget = useSharedValue<number | null>(null);
     const scrollPosition = useSharedValue(0);

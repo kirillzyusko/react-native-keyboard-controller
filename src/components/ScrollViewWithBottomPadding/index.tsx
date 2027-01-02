@@ -1,17 +1,19 @@
 import React, { forwardRef, useEffect } from "react";
 import { Platform } from "react-native";
-import Reanimated, { runOnJS, useSharedValue } from "react-native-reanimated";
 
 import { ClippingScrollView } from "../../bindings";
-import {
+import Reanimated, {
+  runOnJS,
   useAnimatedProps,
   useAnimatedReaction,
   useDerivedValue,
+  useSharedValue,
 } from "../../reanimated";
 
 import styles from "./styles";
 
 import type { ScrollViewProps } from "react-native";
+import type ReanimatedType from "react-native-reanimated";
 import type { SharedValue } from "react-native-reanimated";
 
 const OS = Platform.OS;
@@ -21,11 +23,11 @@ const ReanimatedClippingScrollView =
     : ClippingScrollView;
 
 type AnimatedScrollViewProps = React.ComponentProps<
-  typeof Reanimated.ScrollView
+  typeof ReanimatedType.ScrollView
 >;
 
 export type AnimatedScrollViewComponent = React.ForwardRefExoticComponent<
-  AnimatedScrollViewProps & React.RefAttributes<Reanimated.ScrollView>
+  AnimatedScrollViewProps & React.RefAttributes<ReanimatedType.ScrollView>
 >;
 
 export type ScrollViewContentInsets = {
@@ -54,7 +56,7 @@ type ScrollViewWithBottomPaddingProps = {
 } & ScrollViewProps;
 
 const ScrollViewWithBottomPadding = forwardRef<
-  Reanimated.ScrollView,
+  ReanimatedType.ScrollView,
   ScrollViewWithBottomPaddingProps
 >(
   (

@@ -1,9 +1,13 @@
 import { useMemo } from "react";
 import { Platform } from "react-native";
-import { Easing, useSharedValue, withTiming } from "react-native-reanimated";
 
 import { useKeyboardHandler } from "../../hooks";
-import { useAnimatedReaction } from "../../reanimated";
+import {
+  Easing,
+  useAnimatedReaction,
+  useSharedValue,
+  withTiming,
+} from "../../reanimated";
 
 const IS_ANDROID_ELEVEN_OR_HIGHER =
   Platform.OS === "android" && Platform.Version >= 30;

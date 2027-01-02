@@ -1,12 +1,12 @@
 import { Platform } from "react-native";
+
+import { useKeyboardHandler } from "../../hooks";
 import {
   Easing,
   useSharedValue,
   withDelay,
   withTiming,
-} from "react-native-reanimated";
-
-import { useKeyboardHandler } from "../../hooks";
+} from "../../reanimated";
 
 import type { NativeEvent } from "../../types";
 

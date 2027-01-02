@@ -219,4 +219,18 @@ describe("useEventHandlerRegistration", () => {
     expect(workletEventHandler.registerForEvents).not.toHaveBeenCalled();
     expect(workletEventHandler.unregisterFromEvents).not.toHaveBeenCalled();
   });
+
+  it("should safely ignore stub event handlers without worklet properties", async () => {
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    const viewTagRef = { current: VIEW };
+    const register = renderRegistration(viewTagRef);
+    const stubHandler = (() => {}) as unknown as EventHandler;
+
+    const cleanup = register(stubHandler);
+
+    await Promise.resolve();
+    expect(() => cleanup()).not.toThrow();
+    expect(mockedFindNodeHandle).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
+  });
 });

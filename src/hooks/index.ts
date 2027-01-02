@@ -1,10 +1,15 @@
 import { useEffect, useLayoutEffect } from "react";
-import { runOnUI, useEvent, useSharedValue } from "react-native-reanimated";
 
 import { AndroidSoftInputModes } from "../constants";
 import { useKeyboardContext } from "../context";
 import { KeyboardController } from "../module";
-import { useHandler } from "../reanimated";
+import {
+  runOnUI,
+  useEvent,
+  useHandler,
+  useSharedValue,
+  warnReanimatedNotInstalled,
+} from "../reanimated";
 
 import type { AnimatedContext, ReanimatedContext } from "../context";
 import type {
@@ -75,6 +80,7 @@ export const useKeyboardAnimation = (): AnimatedContext => {
  * ```
  */
 export const useReanimatedKeyboardAnimation = (): ReanimatedContext => {
+  warnReanimatedNotInstalled();
   useResizeMode();
   const context = useKeyboardContext();
 
@@ -116,6 +122,7 @@ export function useGenericKeyboardHandler(
   handler: KeyboardHandler,
   deps?: unknown[],
 ) {
+  warnReanimatedNotInstalled();
   const context = useKeyboardContext();
 
   const { doDependenciesDiffer } = useHandler(handler, deps);
@@ -257,6 +264,7 @@ export function useKeyboardController() {
  * ```
  */
 export function useReanimatedFocusedInput() {
+  warnReanimatedNotInstalled();
   const context = useKeyboardContext();
 
   return {
@@ -286,6 +294,7 @@ export function useFocusedInputHandler(
   handler: FocusedInputHandler,
   deps?: unknown[],
 ) {
+  warnReanimatedNotInstalled();
   const context = useKeyboardContext();
   const isSelectionReceived = useSharedValue(false);
 
