@@ -5,7 +5,6 @@ import {
   clearField,
   delay,
   doActionNTimes,
-  nativeGoBack,
   scrollDownUntilElementIsVisible,
   waitAndTap,
   waitForElementById,
@@ -14,7 +13,12 @@ import {
 import {
   duringBackGesture,
   isPredictiveBackEnabled,
-} from "./helpers/backGesture";
+} from "./helpers/backGesture/android";
+import {
+  duringBackSwipe,
+  prepareBackSwipe,
+  swipeBack,
+} from "./helpers/backGesture/ios";
 import { getKeyboardTop } from "./helpers/keyboard";
 
 // in the order in which the config sheet switches them ("slide" is the default)
@@ -26,13 +30,6 @@ const MODES = [
 
 // a scenario has many swipes, and every swipe is held for several seconds
 const SCENARIO_TIMEOUT = 10 * 60 * 1000;
-// less than a half of the screen: the swipe is cancelled when the finger is lifted
-const SWIPE_DISTANCE = 0.25;
-// Includes the swipe itself (less than 1s). The screen is compared in the middle
-// of this time.
-const HOLD_DURATION = 6000;
-// The finger reaches its place, and the keyboard finishes its animation.
-const SETTLE_DURATION = 1500;
 // On iOS 15-18 the home indicator (0.2% of the screen) is tinted by the content
 // under it, and it keeps the tint of the swiped screen after the gesture.
 const ACCEPTABLE_DIFF_PERCENT = 0.3;
@@ -57,30 +54,9 @@ const waitForKeyboard = () =>
  * lifts the finger, which cancels the swipe. There are no retries, because the
  * second swipe may look different: the keyboard of the revealed screen is
  * restored only for the first one.
- *
- * The speed is "slow", because Detox moves the finger once more after the hold,
- * and with the "fast" speed this last move is 5 times longer.
  */
-const expectScreenDuringBackSwipe = async (id: string, name: string) => {
-  const screen = element(by.id(id));
-  // resolves only when the finger is lifted
-  const swipe = screen.longPressAndDrag(
-    0,
-    0,
-    0.35,
-    screen,
-    SWIPE_DISTANCE,
-    0.35,
-    "slow",
-    HOLD_DURATION,
-  );
-  const expectHeldScreen = async () => {
-    await delay(SETTLE_DURATION);
-    await expectBitmapsToBeEqual(name, ACCEPTABLE_DIFF_PERCENT);
-  };
-
-  await Promise.all([swipe, expectHeldScreen()]);
-};
+const expectScreenDuringBackSwipe = (name: string) =>
+  duringBackSwipe(() => expectBitmapsToBeEqual(name, ACCEPTABLE_DIFF_PERCENT));
 
 const openChat = async () => {
   await waitAndTap("chats.ksu");
@@ -124,11 +100,11 @@ const openChatWithMode = async (mode: string) => {
 describe("Interactive back swipe", () => {
   beforeEach(async () => {
     // modes don't depend on each other: the app always starts with "slide" mode
-    await device.launchApp({
-      newInstance: true,
-      // see `setup/RealTouches.m`
-      launchArgs: { realTouches: "YES" },
-    });
+    await device.launchApp({ newInstance: true });
+
+    if (device.getPlatform() === "ios") {
+      await prepareBackSwipe();
+    }
     await scrollDownUntilElementIsVisible("main_scroll_view", "chat_kit");
     await waitAndTap("chat_kit");
     await openChat();
@@ -143,33 +119,24 @@ describe("Interactive back swipe", () => {
         // cancelled swipe: chat with keyboard
         await focusChatInput();
         await expectScreen("BackSwipeChat");
-        await expectScreenDuringBackSwipe("chat.scroll", `${prefix}ChatHeld`);
+        await expectScreenDuringBackSwipe(`${prefix}ChatHeld`);
         await expectScreen("BackSwipeChat");
 
         // cancelled swipe: profile without keyboard over the chat with keyboard
         await openProfile();
         await expectScreen("BackSwipeProfile");
-        await expectScreenDuringBackSwipe(
-          "profile.scroll",
-          `${prefix}ProfileHeld`,
-        );
+        await expectScreenDuringBackSwipe(`${prefix}ProfileHeld`);
         await expectScreen("BackSwipeProfile");
 
         // cancelled swipes: both screens have keyboard
         await waitAndTap("profile.name");
         await expectScreen("BackSwipeProfileKeyboardIsShown");
-        await expectScreenDuringBackSwipe(
-          "profile.scroll",
-          `${prefix}ProfileKeyboardHeld`,
-        );
+        await expectScreenDuringBackSwipe(`${prefix}ProfileKeyboardHeld`);
         await expectScreen("BackSwipeProfileKeyboardIsShown");
-        await expectScreenDuringBackSwipe(
-          "profile.scroll",
-          `${prefix}ProfileKeyboardHeld`,
-        );
+        await expectScreenDuringBackSwipe(`${prefix}ProfileKeyboardHeld`);
 
         // finished swipe: back to the chat
-        await nativeGoBack("profile.scroll");
+        await swipeBack();
         await expectScreen(`${prefix}ChatAfterSwipe`);
 
         // the same screens without a gesture
@@ -183,7 +150,7 @@ describe("Interactive back swipe", () => {
         // finished swipe: back to the screen without inputs
         await focusChatInput();
         await expectScreen("BackSwipeChat");
-        await nativeGoBack("chat.scroll");
+        await swipeBack();
         await expectScreen("BackSwipeChats");
       },
       SCENARIO_TIMEOUT,
