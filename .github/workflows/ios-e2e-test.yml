@@ -124,29 +124,24 @@ jobs:
         run: yarn install --cwd e2e
       - name: Use software keyboard
         run: defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool NO
-      - name: Lower the deployment target of the agent-device runner
-        if: ${{ matrix.devices.ios == 15 }}
-        run: sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 15.6/IPHONEOS_DEPLOYMENT_TARGET = 15.0/g' e2e/node_modules/agent-device/dist/apple/runner/AgentDeviceRunner/AgentDeviceRunner.xcodeproj/project.pbxproj
-      - name: Send path gestures of agent-device as screen-edge touches
+      - name: Install Argent
         run: |
-          python3 - <<'PY'
-          p = "e2e/node_modules/agent-device/dist/src/c0m00.js"
-          s = open(p).read()
-          old = "{topology:`single`,intent:`pan`,executionProfile:`timed-pan`,durationMs:e.durationMs,viewport:r,pointers:[{pointerId:0,samples:t}]}"
-          assert s.count(old) == 1
-          open(p, "w").write(s.replace(old, old[:-1] + ",contactOrigin:`screen-edge`}"))
-          PY
+          node --version
+          npm install --global @swmansion/argent@0.40.0
+          argent telemetry disable
+          argent --version
+          argent run list-devices --json || true
       - name: Test app
         working-directory: e2e
         run: |
           SOFT_CHECK=false yarn test-example:ios-${{ matrix.devices.ios }} kit/018-interactive-back-swipe.e2e.ts
           mkdir -p generated && cp kit/assets/ios/*/BackSwipe*.png generated/
           SOFT_CHECK=false yarn test-example:ios-${{ matrix.devices.ios }} kit/018-interactive-back-swipe.e2e.ts
-      - name: Collect agent-device logs
+      - name: Collect Argent logs
         if: ${{ always() }}
         run: |
-          mkdir -p e2e/artifacts/agent-device
-          cp -R ~/.agent-device/daemon.log ~/.agent-device/sessions e2e/artifacts/agent-device/ || true
+          mkdir -p e2e/artifacts/argent
+          cp ~/.argent/*.log e2e/artifacts/argent/ || true
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
@@ -232,29 +227,24 @@ jobs:
         run: yarn install --cwd e2e
       - name: Use software keyboard
         run: defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool NO
-      - name: Lower the deployment target of the agent-device runner
-        if: ${{ matrix.devices.ios == 15 }}
-        run: sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 15.6/IPHONEOS_DEPLOYMENT_TARGET = 15.0/g' e2e/node_modules/agent-device/dist/apple/runner/AgentDeviceRunner/AgentDeviceRunner.xcodeproj/project.pbxproj
-      - name: Send path gestures of agent-device as screen-edge touches
+      - name: Install Argent
         run: |
-          python3 - <<'PY'
-          p = "e2e/node_modules/agent-device/dist/src/c0m00.js"
-          s = open(p).read()
-          old = "{topology:`single`,intent:`pan`,executionProfile:`timed-pan`,durationMs:e.durationMs,viewport:r,pointers:[{pointerId:0,samples:t}]}"
-          assert s.count(old) == 1
-          open(p, "w").write(s.replace(old, old[:-1] + ",contactOrigin:`screen-edge`}"))
-          PY
+          node --version
+          npm install --global @swmansion/argent@0.40.0
+          argent telemetry disable
+          argent --version
+          argent run list-devices --json || true
       - name: Test app
         working-directory: e2e
         run: |
           SOFT_CHECK=false yarn test-example:ios-${{ matrix.devices.ios }} kit/018-interactive-back-swipe.e2e.ts
           mkdir -p generated && cp kit/assets/ios/*/BackSwipe*.png generated/
           SOFT_CHECK=false yarn test-example:ios-${{ matrix.devices.ios }} kit/018-interactive-back-swipe.e2e.ts
-      - name: Collect agent-device logs
+      - name: Collect Argent logs
         if: ${{ always() }}
         run: |
-          mkdir -p e2e/artifacts/agent-device
-          cp -R ~/.agent-device/daemon.log ~/.agent-device/sessions e2e/artifacts/agent-device/ || true
+          mkdir -p e2e/artifacts/argent
+          cp ~/.argent/*.log e2e/artifacts/argent/ || true
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
