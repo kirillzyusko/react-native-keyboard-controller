@@ -48,7 +48,7 @@ class EdgeToEdgeReactViewGroup(
   private var isPreservingEdgeToEdge = false
   var active: Boolean = false
     set(value) {
-      field = value
+      val changed = field != value; field = value; if (!changed) return
       if (value) {
         enable()
       } else {
@@ -58,7 +58,6 @@ class EdgeToEdgeReactViewGroup(
 
   // internal class members
   private var eventView: ReactViewGroup? = null
-  private var wasMounted = false
   internal var callback: KeyboardAnimationCallback? = null
   private val config =
     KeyboardAnimationCallbackConfig(
@@ -79,13 +78,7 @@ class EdgeToEdgeReactViewGroup(
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
 
-    if (!wasMounted) {
-      // skip logic with callback re-creation if it was first render/mount
-      wasMounted = true
-      return
-    }
-
-    this.activate()
+    if (active) enable() else disable()
   }
 
   override fun onDetachedFromWindow() {
@@ -198,12 +191,12 @@ class EdgeToEdgeReactViewGroup(
   // endregion
 
   // region State managers
-  private fun enable() {
+  private fun enable() { if (!isAttachedToWindow) return;
     this.setupWindowInsets()
-    this.activate()
+    if (active) this.activate()
   }
 
-  private fun disable() {
+  private fun disable() { if (!isAttachedToWindow) return;
     this.setupWindowInsets()
     this.deactivate()
   }
