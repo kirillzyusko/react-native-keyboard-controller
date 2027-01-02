@@ -135,7 +135,6 @@ jobs:
         working-directory: e2e
         run: |
           SOFT_CHECK=false yarn test-example:ios-${{ matrix.devices.ios }} kit/018-interactive-back-swipe.e2e.ts
-          mkdir -p generated && cp kit/assets/ios/*/BackSwipe*.png generated/
           SOFT_CHECK=false yarn test-example:ios-${{ matrix.devices.ios }} kit/018-interactive-back-swipe.e2e.ts
       - name: Collect Argent logs
         if: ${{ always() }}
@@ -238,7 +237,6 @@ jobs:
         working-directory: e2e
         run: |
           SOFT_CHECK=false yarn test-example:ios-${{ matrix.devices.ios }} kit/018-interactive-back-swipe.e2e.ts
-          mkdir -p generated && cp kit/assets/ios/*/BackSwipe*.png generated/
           SOFT_CHECK=false yarn test-example:ios-${{ matrix.devices.ios }} kit/018-interactive-back-swipe.e2e.ts
       - name: Collect Argent logs
         if: ${{ always() }}
