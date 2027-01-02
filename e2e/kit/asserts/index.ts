@@ -1,8 +1,8 @@
 import fs from "fs";
 
+import pixelmatch from "@blazediff/core/pixelmatch";
 import colors from "colors/safe";
 import { device } from "detox";
-import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
 
 import { delay } from "../helpers";
