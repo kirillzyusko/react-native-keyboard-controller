@@ -15,6 +15,7 @@ import InteractiveKeyboardIOS from "../../screens/Examples/InteractiveKeyboardIO
 import KeyboardAnimation from "../../screens/Examples/KeyboardAnimation";
 import KeyboardAvoidingViewExample from "../../screens/Examples/KeyboardAvoidingView";
 import KeyboardAvoidingViewAutomaticExample from "../../screens/Examples/KeyboardAvoidingViewAutomatic";
+import KeyboardChatContentChanges from "../../screens/Examples/KeyboardChatContentChanges";
 import KeyboardChatScrollViewPlayground from "../../screens/Examples/KeyboardChatScrollView";
 import KeyboardChatScrollViewChats from "../../screens/Examples/KeyboardChatScrollView/chats";
 import KeyboardChatScrollViewProfile from "../../screens/Examples/KeyboardChatScrollView/profile";
@@ -70,6 +71,7 @@ export type ExamplesStackParamList = {
   [ScreenNames.AI_LEGEND_LIST_CHAT]: undefined;
   [ScreenNames.KEYBOARD_EFFECTS]: undefined;
   [ScreenNames.AI_KEYBOARD]: undefined;
+  [ScreenNames.CHAT_CONTENT_CHANGES]: undefined;
 };
 
 const ExamplesStack = (
@@ -233,6 +235,11 @@ const ExamplesStack = (
       component={AIKeyboard}
       name={ScreenNames.AI_KEYBOARD}
       options={options[ScreenNames.AI_KEYBOARD]}
+    />
+    <Stack.Screen
+      component={KeyboardChatContentChanges}
+      name={ScreenNames.CHAT_CONTENT_CHANGES}
+      options={options[ScreenNames.CHAT_CONTENT_CHANGES]}
     />
   </Stack.Group>
 );

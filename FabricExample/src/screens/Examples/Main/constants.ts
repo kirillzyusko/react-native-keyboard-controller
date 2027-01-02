@@ -183,4 +183,10 @@ export const examples: Example[] = [
     info: ScreenNames.AI_KEYBOARD,
     icons: "🔮",
   },
+  {
+    title: "Chat content changes",
+    testID: "chat_content_changes",
+    info: ScreenNames.CHAT_CONTENT_CHANGES,
+    icons: "🔁 💬",
+  },
 ];
