@@ -102,6 +102,7 @@ const KeyboardAwareScrollView = forwardRef<
     {
       children,
       onLayout,
+      onContentSizeChange: onContentSizeChangeProp,
       bottomOffset = 0,
       disableScrollOnKeyboardHide = false,
       enabled = true,
@@ -115,14 +116,21 @@ const KeyboardAwareScrollView = forwardRef<
   ) => {
     const scrollViewAnimatedRef = useAnimatedRef<Reanimated.ScrollView>();
     const scrollViewRef = React.useRef<ScrollView>(null);
-    const onRef = useCombinedRef(scrollViewAnimatedRef, scrollViewRef);
     const scrollViewTarget = useSharedValue<number | null>(null);
     const scrollPosition = useSharedValue(0);
     const {
       offset: position,
       layout: scrollViewLayout,
       size: scrollViewContentSize,
+      onScrollViewRef,
+      onLayout: onLayoutInternal,
+      onContentSizeChange: onContentSizeChangeInternal,
     } = useScrollState(scrollViewAnimatedRef);
+    const onRef = useCombinedRef(
+      scrollViewAnimatedRef,
+      scrollViewRef,
+      onScrollViewRef,
+    );
     const currentKeyboardFrameHeight = useSharedValue(0);
     const keyboardHeight = useSharedValue(0);
     const keyboardWillAppear = useSharedValue(false);
@@ -147,9 +155,17 @@ const KeyboardAwareScrollView = forwardRef<
     const onScrollViewLayout = useCallback(
       (e: LayoutChangeEvent) => {
         syncScrollViewTarget();
+        onLayoutInternal(e);
         onLayout?.(e);
       },
-      [onLayout, syncScrollViewTarget],
+      [onLayout, onLayoutInternal, syncScrollViewTarget],
+    );
+    const onContentSizeChange = useCallback(
+      (w: number, h: number) => {
+        onContentSizeChangeInternal(w, h);
+        onContentSizeChangeProp?.(w, h);
+      },
+      [onContentSizeChangeInternal, onContentSizeChangeProp],
     );
 
     useEffect(() => {
@@ -611,6 +627,7 @@ const KeyboardAwareScrollView = forwardRef<
         bottomPadding={padding}
         scrollEventThrottle={16}
         ScrollViewComponent={ScrollViewComponent}
+        onContentSizeChange={onContentSizeChange}
         onLayout={onScrollViewLayout}
       >
         {children}

@@ -58,6 +58,7 @@ function useChatKeyboard(
     layout,
     size,
     offset: scroll,
+    onScrollViewRef,
     onLayout,
     onContentSizeChange,
   } = useScrollState(scrollViewRef, options.initialContentOffsetY);
@@ -282,6 +283,7 @@ function useChatKeyboard(
     scroll,
     layout,
     size,
+    onScrollViewRef,
     onLayout,
     onContentSizeChange,
   };
