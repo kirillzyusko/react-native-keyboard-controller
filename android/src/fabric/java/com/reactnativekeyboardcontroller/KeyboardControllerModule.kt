@@ -48,7 +48,12 @@ class KeyboardControllerModule(
   }
 
   override fun addListener(eventName: String?) {
-    // Required for RN built-in Event Emitter Calls.
+    module.addListener(eventName)
+  }
+
+  override fun invalidate() {
+    module.invalidate()
+    super.invalidate()
   }
 
   override fun removeListeners(count: Double) {

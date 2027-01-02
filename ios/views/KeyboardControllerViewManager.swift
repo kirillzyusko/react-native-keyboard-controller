@@ -109,11 +109,6 @@ class KeyboardControllerView: UIView {
     }
 
     lastScreenSize = screenSize
-
-    var data = [AnyHashable: Any]()
-    data["width"] = screenSize.width
-    data["height"] = screenSize.height
-    onNotify(event: "KeyboardController::windowDidResize", data: data)
     keyboardObserver?.windowDidResize()
   }
 

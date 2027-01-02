@@ -8,28 +8,11 @@ import com.reactnativekeyboardcontroller.events.FocusedInputSelectionChangedEven
 import com.reactnativekeyboardcontroller.events.FocusedInputTextChangedEvent
 import com.reactnativekeyboardcontroller.events.KeyboardTransitionEvent
 import com.reactnativekeyboardcontroller.extensions.emitEvent
-import com.reactnativekeyboardcontroller.listeners.WindowDimensionListener
 import com.reactnativekeyboardcontroller.views.EdgeToEdgeReactViewGroup
 
 class KeyboardControllerViewManagerImpl {
-  private var listener: WindowDimensionListener? = null
-  private var listenerContext: ThemedReactContext? = null
-
-  fun createViewInstance(reactContext: ThemedReactContext): EdgeToEdgeReactViewGroup {
-    if (listener == null || listenerContext !== reactContext) {
-      listener?.detachListener()
-      listener = WindowDimensionListener(reactContext)
-      listener?.attachListener()
-      listenerContext = reactContext
-    }
-    return EdgeToEdgeReactViewGroup(reactContext)
-  }
-
-  fun invalidate() {
-    listener?.detachListener()
-    listener = null
-    listenerContext = null
-  }
+  fun createViewInstance(reactContext: ThemedReactContext): EdgeToEdgeReactViewGroup =
+    EdgeToEdgeReactViewGroup(reactContext)
 
   fun synchronizeFocusedInputLayout(view: EdgeToEdgeReactViewGroup) {
     view.callback?.layoutObserver?.syncUpLayout()
