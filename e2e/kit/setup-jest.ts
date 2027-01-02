@@ -1,3 +1,4 @@
+import { printComparisonTotal } from "./asserts/comparisonTime";
 import setDemoMode from "./utils/setDemoMode";
 
 beforeAll(async () => {
@@ -6,5 +7,6 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  printComparisonTotal();
   await device.terminateApp();
 });
