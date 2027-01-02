@@ -15,6 +15,10 @@ import type {
   NativeEvent,
 } from "../types";
 
+// the window has a single soft input mode, so only the last mounted consumer
+// is allowed to restore the default one
+let resizeModeConsumers = 0;
+
 /**
  * Hook that sets the Android soft input mode to adjust resize on mount and
  * restores default mode on unmount. This ensures the keyboard behavior is consistent
@@ -31,11 +35,21 @@ import type {
  */
 export const useResizeMode = () => {
   useEffect(() => {
-    KeyboardController.setInputMode(
-      AndroidSoftInputModes.SOFT_INPUT_ADJUST_RESIZE,
-    );
+    resizeModeConsumers += 1;
 
-    return () => KeyboardController.setDefaultMode();
+    if (resizeModeConsumers === 1) {
+      KeyboardController.setInputMode(
+        AndroidSoftInputModes.SOFT_INPUT_ADJUST_RESIZE,
+      );
+    }
+
+    return () => {
+      resizeModeConsumers -= 1;
+
+      if (resizeModeConsumers === 0) {
+        KeyboardController.setDefaultMode();
+      }
+    };
   }, []);
 };
 
