@@ -1,8 +1,7 @@
 import React from "react";
-import { View } from "react-native";
+import { View, useWindowDimensions } from "react-native";
 
 import { RCTKeyboardExtender } from "../../bindings";
-import { useWindowDimensions } from "../../hooks";
 
 import type { KeyboardExtenderProps } from "../../types";
 import type { PropsWithChildren } from "react";
